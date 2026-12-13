@@ -20,6 +20,26 @@ Originally created by **Er_Mu1**. Centuria's original code and assets are open s
 - [Third-party licenses and notices](launcher/src/legal/THIRD-PARTY-NOTICES.txt)
 - [Publisher tasks before a public application release](docs/PUBLISHING.md)
 
+## Platforms, downloads and recommendations / Platformlar ve öneriler
+
+| Platform | Availability / Kullanılabilirlik | Verification / Doğrulama |
+| --- | --- | --- |
+| Windows 10/11 **x64** | [Portable Windows ZIP](https://github.com/ErMuuuu/centuria-client/releases/tag/windows-v1.0.0-dev.6), Java included; [instructions](docs/WINDOWS.md). **Windows 11 recommended.** | Clean Windows CI build and packaged launcher startup in light/dark themes passed. Windows 10/11 consumer installations and real-account gameplay still need testing. |
+| Linux **x86_64** | Build from source; [Linux/CachyOS instructions](docs/LINUX.md). No public Linux binary release yet. | Locally checked on **CachyOS/Hyprland**. Other distributions are not yet verified. |
+| macOS, ARM64, 32-bit systems | No supported public build at present. | Not verified; platform-related code alone does not establish support. |
+
+**Windows:** ZIP'i tamamen çıkarıp `Start-Centuria.cmd` veya `app/Centuria Launcher.exe` dosyasını aç. Java paket içindedir; ayrı Java kurulumu gerekmez. Paket geliştirme ön sürümüdür ve kod imzalı değildir. **Linux:** şu an kaynaktan derlenir; bu projede doğrulanan ortam CachyOS/Hyprland'dir.
+
+**Recommended setup / Önerilen kullanım:**
+
+- Use a maintained **Windows 11 x64** installation or an updated **Linux x86_64** desktop. Windows 10 is a compatibility target; [Microsoft's standard Windows 10 support has ended](https://support.microsoft.com/en-us/windows/deployment/updates-lifecycle/windows-10-support-has-ended-on-october-14-2025).
+- Use current graphics drivers and an SSD where possible. Minecraft version, mods, shaders and resource packs determine the actual CPU/GPU, memory and disk requirements; Centuria has no separately benchmarked hardware minimum. Check the [official Java Edition requirements](https://www.minecraft.net/en-us/article/minecraft-java-edition-system-requirements) for your game version.
+- Start with Centuria's **automatic RAM allocation** and leave memory for the operating system. Do not allocate all system RAM to Minecraft; see [Minecraft's memory-allocation guidance](https://help.minecraft.net/hc/en-us/articles/39083573916941).
+- On Linux, install **GTK 3**, graphics/OpenGL drivers, **X11/XWayland**, **libsecret** and a running **Secret Service keyring**. Building from source requires **JDK 21** on either platform. The launcher selects/downloads game Java runtimes separately when needed.
+- Internet is required for Microsoft sign-in and initial game/mod downloads; playing requires your own valid **Minecraft: Java Edition** entitlement. No game files or account credentials are supplied.
+
+These are development builds. A successful launcher startup is not a guarantee for every loader, Minecraft version, modpack or graphics driver; real-account sign-in and gameplay are not part of the Windows CI checks.
+
 ## Implemented in the development client
 
 - Microsoft account sign-in using the device-code flow, Java Edition entitlement checks and operating-system secure session storage.
