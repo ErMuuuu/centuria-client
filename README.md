@@ -7,7 +7,9 @@
 
 **NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.**
 
-Independent Minecraft: Java Edition launcher/client, in development.
+**A cross-platform Minecraft: Java Edition launcher/client for Windows and Linux. NixOS is excluded from the supported distribution target.**
+
+Windows and Linux are first-class platforms, with downloads published together in the same release. The project remains in development.
 Publisher and maintainer: **Er_Mu1**. Support/contact: **erimu5460@gmail.com**.
 
 Originally created by **Er_Mu1**. Centuria's original code and assets are open source under the [MIT license](LICENSE). You may use, modify, redistribute and sell them; retain the license and copyright notice. No additional permission or payment to the author is required. Third-party components retain their own licenses.
@@ -23,8 +25,8 @@ Originally created by **Er_Mu1**. Centuria's original code and assets are open s
 | Platform | Availability | Verification |
 | --- | --- | --- |
 | Windows 10/11 **x64** | [Portable Windows ZIP](https://github.com/ErMuuuu/centuria-client/releases/tag/v1.0.0), Java included; [instructions](docs/WINDOWS.md). **Windows 11 recommended.** | Clean Windows CI build and packaged launcher startup in light/dark themes passed. Windows 10/11 consumer installations and real-account gameplay still need testing. |
-| Linux **x86_64** | [Portable Linux archive](https://github.com/ErMuuuu/centuria-client/releases/tag/v1.0.0), Java included; [instructions](docs/LINUX.md). | Locally checked on **CachyOS/Hyprland**; release startup is also checked on an Ubuntu CI runner with Xvfb. Other distributions are not yet verified. |
-| macOS, ARM64, 32-bit systems | No supported public build at present. | Not verified; platform-related code alone does not establish support. |
+| Linux **x86_64** — all distributions targeted except NixOS | [Portable Linux archive](https://github.com/ErMuuuu/centuria-client/releases/tag/v1.0.0), Java included; [instructions](docs/LINUX.md). | Locally checked on **CachyOS/Hyprland**; release startup is also checked on an Ubuntu CI runner with Xvfb. Distribution coverage beyond these environments remains to be verified; NixOS is outside the support target. |
+| NixOS, macOS, ARM64, 32-bit systems | No supported public build at present. | Not verified; platform-related code alone does not establish support. |
 
 **Windows:** Extract the entire ZIP and open `Start-Centuria.cmd` or `app/Centuria Launcher.exe`. **Linux:** Extract the entire archive and run `bash ./Centuria-Client.sh`; optional shortcuts are installed with `bash ./Install-Shortcuts.sh`. Both packages include Java. The Windows build is unsigned. The shared [1.0.0 release](https://github.com/ErMuuuu/centuria-client/releases/tag/v1.0.0) includes both platforms, matching dependency sources and checksums.
 
@@ -33,6 +35,7 @@ Originally created by **Er_Mu1**. Centuria's original code and assets are open s
 - Use a maintained **Windows 11 x64** installation or an updated **Linux x86_64** desktop. Windows 10 is a compatibility target; [Microsoft's standard Windows 10 support has ended](https://support.microsoft.com/en-us/windows/deployment/updates-lifecycle/windows-10-support-has-ended-on-october-14-2025).
 - Use current graphics drivers and an SSD where possible. Minecraft version, mods, shaders and resource packs determine the actual CPU/GPU, memory and disk requirements; Centuria has no separately benchmarked hardware minimum. Check the [official Java Edition requirements](https://www.minecraft.net/en-us/article/minecraft-java-edition-system-requirements) for your game version.
 - Start with Centuria's **automatic RAM allocation** and leave memory for the operating system. Do not allocate all system RAM to Minecraft; see [Minecraft's memory-allocation guidance](https://help.minecraft.net/hc/en-us/articles/39083573916941).
+- Linux distribution support targets all distributions except **NixOS**, subject to the native runtime requirements. The current archive is for **x86_64 glibc-based desktops**; musl-only systems need a compatible runtime environment and have not been validated.
 - On Linux, install **GTK 3**, graphics/OpenGL drivers, **X11/XWayland**, **libsecret** and a running **Secret Service keyring**. Building from source requires **JDK 21** on either platform. The launcher selects/downloads game Java runtimes separately when needed.
 - Internet is required for Microsoft sign-in and initial game/mod downloads; playing requires your own valid **Minecraft: Java Edition** entitlement. No game files or account credentials are supplied.
 
