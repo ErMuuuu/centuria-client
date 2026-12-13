@@ -1,6 +1,6 @@
-# Centuria on Linux / CachyOS
+# Centuria on Linux
 
-The Linux port preserves the Windows code path. Public x86_64 packages are published alongside Windows in the [1.0.0 release](https://github.com/ErMuuuu/centuria-client/releases/tag/v1.0.0). Extract the entire archive, then run:
+Windows and Linux are first-class Centuria platforms. Linux distribution support targets all distributions except **NixOS**, subject to the package architecture and native runtime requirements. Public x86_64 packages are published alongside Windows in the [1.0.0 release](https://github.com/ErMuuuu/centuria-client/releases/tag/v1.0.0). Extract the entire archive, then run:
 
 ```sh
 bash ./Centuria-Client.sh
@@ -8,7 +8,15 @@ bash ./Centuria-Client.sh
 bash ./Install-Shortcuts.sh
 ```
 
-The portable package includes Java. GTK 3, X11/XWayland, a working OpenGL driver, libsecret and a running Secret Service provider are system dependencies. Local validation uses CachyOS/Hyprland; release startup is also checked with Xvfb on an Ubuntu runner. Other distributions, ARM and 32-bit systems are not certified.
+The portable package includes Java. GTK 3, X11/XWayland, a working OpenGL driver, libsecret and a running Secret Service provider are system dependencies. Local validation uses CachyOS/Hyprland; release startup is also checked with Xvfb on an Ubuntu runner. Other distribution environments remain to be validated; this is not a claim that every distribution has already passed testing. NixOS is outside the support target. ARM and 32-bit packages are not supplied.
+
+## Distribution compatibility
+
+The portable archive is distribution-neutral rather than tied to an Arch package manager. It targets **x86_64 glibc-based Linux desktops** with GTK 3, X11/XWayland, OpenGL drivers, libsecret and a Secret Service provider. Ubuntu/Debian, Fedora, Arch/CachyOS, openSUSE and other distributions are within the intended distribution coverage when those runtime requirements are met. A desktop keyring must be running and unlocked for account storage.
+
+**NixOS is excluded.** Musl-only environments do not automatically run the bundled glibc runtime; they need a compatible runtime environment or a separate native build and have not been validated. This limitation must not be described as verified out-of-the-box support. Architecture and native-library requirements apply independently of the distribution name.
+
+The verified environments are CachyOS/Hyprland locally and Ubuntu 22.04 under Xvfb in CI. Other distributions remain support targets rather than completed test results. No distribution-specific system settings are changed automatically.
 
 ## Build on CachyOS / Arch
 

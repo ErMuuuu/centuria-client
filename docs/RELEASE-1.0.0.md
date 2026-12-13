@@ -1,5 +1,7 @@
 # Centuria Client 1.0.0
 
+**Windows and Linux are both first-class platforms. Linux distribution support targets all distributions except NixOS, subject to the x86_64/native runtime requirements below.**
+
 A shared Windows and Linux development release, built from the same source commit. Original Centuria code/assets are MIT licensed.
 
 | Platform | Download | Start |
@@ -7,7 +9,7 @@ A shared Windows and Linux development release, built from the same source commi
 | Windows 10/11 x64 | `Centuria-Client-1.0.0-windows-x86_64.zip` | Extract the entire ZIP and open `Start-Centuria.cmd` or `app/Centuria Launcher.exe`. Windows 11 is recommended. |
 | Linux x86_64 | `Centuria-Client-1.0.0-linux-x86_64.tar.gz` | Extract the archive and run `bash ./Centuria-Client.sh`. Optional shortcuts: `bash ./Install-Shortcuts.sh`. |
 
-Java is included in both packages. Linux requires GTK 3, X11/XWayland, working graphics/OpenGL drivers, libsecret and a running Secret Service keyring. The shortcut helper requires Python 3. The Windows package is unsigned. macOS, ARM64 and 32-bit builds are not supplied.
+Java is included in both packages. Linux requires GTK 3, X11/XWayland, working graphics/OpenGL drivers, libsecret and a running Secret Service keyring. The Linux archive targets glibc-based desktops; musl-only systems need a compatible runtime environment and have not been validated. NixOS is excluded from the support target. The shortcut helper requires Python 3. The Windows package is unsigned. macOS, ARM64 and 32-bit builds are not supplied.
 
 ## Included features
 
