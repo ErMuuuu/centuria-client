@@ -29,6 +29,8 @@ def main():
     out = Path('release-assets')
     if args.verify_remote:
         remote = json.loads(args.verify_remote.read_text())
+        if remote['tag_name'] != 'v' + args.version or remote['target_commitish'] != os.environ['GITHUB_SHA']:
+            raise ValueError('Remote release provenance mismatch')
         expected = dict(line.split(None, 1)[::-1] for line in (out / 'SHA256SUMS.txt').read_text().splitlines())
         expected = {name.strip(): value for name, value in expected.items()}
         expected['SHA256SUMS.txt'] = digest(out / 'SHA256SUMS.txt')

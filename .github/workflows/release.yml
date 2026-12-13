@@ -53,6 +53,7 @@ jobs:
             --draft --prerelease --notes-file docs/RELEASE-1.0.0.md
       - name: Verify uploaded digests and publish
         run: |
-          gh api "repos/$GITHUB_REPOSITORY/releases/tags/v$APP_VERSION" > release-assets/remote-release.json
+          gh api "repos/$GITHUB_REPOSITORY/releases" --jq "map(select(.tag_name == \"v$APP_VERSION\")) | .[0]" > release-assets/remote-release.json
           python3 tools/collect-release-assets.py --version "$APP_VERSION" --verify-remote release-assets/remote-release.json
-          gh release edit "v$APP_VERSION" --repo "$GITHUB_REPOSITORY" --draft=false
+          release_id=$(python3 -c 'import json; print(json.load(open("release-assets/remote-release.json"))["id"])')
+          gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/$release_id" -F draft=false
