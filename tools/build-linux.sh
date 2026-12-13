@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
+if [[ $(uname -s) != Linux ]]; then
+    echo 'Bu betik Linux içindir.' >&2
+    exit 1
+fi
+if [[ -z ${JAVA_HOME:-} && -x /usr/lib/jvm/java-21-openjdk/bin/java ]]; then
+    export JAVA_HOME=/usr/lib/jvm/java-21-openjdk
+fi
+if [[ -z ${JAVA_HOME:-} ]]; then
+    for candidate in "$PWD"/.tools/jdk-21*; do
+        if [[ -x "$candidate/bin/javac" ]]; then
+            export JAVA_HOME="$candidate"
+            break
+        fi
+    done
+fi
+java_bin=${JAVA_HOME:+$JAVA_HOME/bin/}java
+if ! command -v "$java_bin" >/dev/null 2>&1; then
+    echo 'JDK 21 gerekli: sudo pacman -S --needed jdk21-openjdk' >&2
+    exit 1
+fi
+export GRADLE_USER_HOME=${GRADLE_USER_HOME:-"$PWD/.gradle-user-home"}
+exec ./gradlew :features-runtime:build :launcher:installDist :launcher:jpackage --configure-on-demand --console=plain "$@"

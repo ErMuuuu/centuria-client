@@ -1,0 +1,18 @@
+pluginManagement {
+    repositories {
+        maven { name = 'Fabric'; url = 'https://maven.fabricmc.net/' }
+        maven { name = 'LegacyFabric'; url = 'https://maven.legacyfabric.net/' }
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+rootProject.name = 'centuria'
+
+include 'core'
+include 'fabric-1.21.1'
+include 'fabric-1.8.9'
+include 'launcher'
+include 'centuriafeatures'
+include 'presence'
+include 'features-runtime'

@@ -1,45 +1,56 @@
 # Centuria Client
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="launcher/src/main/resources/images/centuria-logo-dark.png">
+  <img alt="Centuria Client" src="launcher/src/main/resources/images/centuria-logo-light.png" width="160">
+</picture>
+
 **NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.**
 
-A Java-based client and launcher for **Minecraft: Java Edition**, developed and maintained by **Er_Mu1**.
+Independent Minecraft: Java Edition launcher/client, in development.
+Publisher and maintainer: **Er_Mu1**. Support/contact: **erimu5460@gmail.com**.
 
-**Status: In development.** Features and supported Minecraft versions may change. Compatibility varies by Minecraft version, loader and installed mods; not every combination has been tested in a real game session.
+Originally created by **Er_Mu1**. Centuria's original code and assets are open source under the [MIT license](LICENSE). You may use, modify, redistribute and sell them; retain the license and copyright notice. No additional permission or payment to the author is required. Third-party components retain their own licenses.
 
-Support/contact: **erimu5460@gmail.com**.
+**Resmi bir Minecraft ürünü değildir. Mojang veya Microsoft tarafından onaylanmamıştır ve onlarla bağlantılı değildir.**
 
-## Privacy and terms / Gizlilik ve kullanım koşulları
-
-- [Privacy statement / Gizlilik bildirimi](PRIVACY.md)
-- [Terms of use / Kullanım koşulları](TERMS.md)
-
-These documents describe the current development application, its use of third-party services, local data storage and the available privacy controls.
+- [Privacy / Gizlilik](docs/legal/PRIVACY.md)
+- [Terms / Kullanım koşulları](docs/legal/TERMS.md)
+- [MIT license — original Centuria code/assets](LICENSE)
+- [Third-party licenses and notices](launcher/src/legal/THIRD-PARTY-NOTICES.txt)
+- [Publisher tasks before a public application release](docs/PUBLISHING.md)
 
 ## Implemented in the development client
 
-- Microsoft account sign-in through Microsoft's device-code flow; passwords are entered on Microsoft's website.
-- Minecraft: Java Edition entitlement verification before launch.
-- Account-session storage using the operating system's secure credential store.
-- Mod browsing and installation through Modrinth.
-- Modpack creation, management and one-time local imports from supported launchers.
-- Multiple loader/install paths, including Fabric, Forge, NeoForge and Quilt. Loader/version compatibility varies.
-- 3D skin preview, confirmed skin uploads, disk-backed skin history and account-specific privacy controls.
-- In-game features including zoom, freelook, toggle sprint, toggle sneak, fullbright, night vision and hurt-camera suppression. Availability depends on version compatibility and server rules.
-- Light, dark and system themes.
-- Optional Discord Rich Presence, disabled by default for new installations.
+- Microsoft account sign-in using the device-code flow, Java Edition entitlement checks and operating-system secure session storage.
+- Modrinth mod browsing, modpack management and one-time local imports from supported launchers.
+- Multiple loader/install paths, including Fabric, Forge, NeoForge and Quilt; supported combinations vary.
+- 3D skin preview, confirmed uploads, disk-backed history and account-specific privacy controls.
+- In-game zoom and other client features where supported, plus themed menus and interface animations.
+- Light/dark/system themes and optional Discord Rich Presence, disabled by default for new installations.
 
-## Development continues
+This repository contains the source code and build instructions. It does not include Minecraft game files, private account data or a prebuilt application download. The client remains in development.
 
-Broader version compatibility, loader coverage, usability and testing remain ongoing work. The features listed above describe implemented functionality, not a guarantee that every device or mod combination is supported.
+## Development
 
-## About this repository
+Use JDK 21 and the pinned Gradle wrapper. Dependencies are downloaded on the first build.
 
-This public repository currently provides project information and legal documents. It does not contain the application source code, application binaries, Minecraft game files, configuration files or account credentials. Describing a feature here does not make a public application download available.
+```sh
+chmod +x gradlew start-dev.sh start-linux.sh tools/*.sh
+./gradlew :launcher:installDist
+./start-dev.sh
+```
 
-Users need their own valid Minecraft: Java Edition entitlement. Centuria does not grant a Minecraft license or permission to redistribute Minecraft game files. Third-party components retain their own licenses.
+On Windows use `gradlew.bat :launcher:installDist`. Linux/CachyOS setup is described in [docs/LINUX.md](docs/LINUX.md). No Minecraft purchase, account, access token or private game data is included in the source. Playing requires the user's valid Java Edition entitlement and Microsoft sign-in.
 
-## Disclaimer / Açıklama
+Minecraft game files are obtained on the user's device from authorized sources; do not attach game JARs, game asset caches or modded game distributions to this repository's releases. Original Centuria mods are built from source. Third-party dependencies and the optional Fabulously Optimized preset retain their own licenses and credits. MIT does not relicense them.
 
-Centuria Client is an independent project. Its publisher provides application support; Mojang and Microsoft do not support or endorse Centuria.
+The fallback mannequin and abstract home artwork are original procedural assets, reproducible with `python3 tools/generate-original-assets.py`. Installed game artwork can be displayed locally; it is not bundled as fallback artwork. The supplied Centuria logo is separate from Minecraft/Microsoft branding.
 
-**Resmi bir Minecraft ürünü değildir. Mojang veya Microsoft tarafından onaylanmamıştır ve onlarla bağlantılı değildir.**
+## Data and privacy controls
+
+Account sessions use the operating system's secure credential store. The app provides its privacy notice, terms and licenses through **Legal & privacy** and **Settings → Privacy**. Skin history recording can be disabled. History clearing and account/local-skin removal require confirmation and never delete original user PNGs, worlds or modpacks.
+
+Game data, caches, verification files, release archives, credentials and local backups are excluded by `.gitignore`; see [GitHub source preparation](docs/GITHUB-PREPARATION.md). This repository's developer tests use synthetic accounts; never commit real credentials. Large/private local backup material must not be uploaded separately.
+
+The current development version supports multiple loader/install paths. Not every loader/version/mod combination has been tested in a real game session. No measured FPS gain or endorsement is claimed. See the documentation for [loaders](docs/LOADER-CATALOG.md), [skin history](docs/SKIN-HISTORY.md) and the [optional preset](docs/FABULOUSLY-OPTIMIZED.md).

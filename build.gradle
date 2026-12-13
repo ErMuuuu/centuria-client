@@ -1,0 +1,39 @@
+// Centuria Client — root build
+// Subprojects:
+//   core          : version-agnostic client core (events, modules, settings, config, UI logic)
+//   fabric-1.21.1 : modern adapter (Fabric 1.21.1, Java 21)
+//   fabric-1.8.9  : legacy adapter (Legacy Fabric 1.8.9, Java 8)
+
+// Discord RPC: FirstDarkDev repository
+// See: https://github.com/firstdarkdev/discord-rpc
+
+plugins {
+    id 'fabric-loom' version "${loomVersion}" apply false
+    id 'com.github.johnrengelman.shadow' version '8.1.1' apply false
+}
+
+repositories {
+    mavenCentral()
+    maven { url 'https://maven.fabricmc.net/' }
+    maven { url 'https://libraries.minecraft.net/' }
+    maven { url 'https://maven.legacyfabric.net/' }
+    maven { url 'https://maven.firstdarkdev.xyz/releases' }
+}
+
+subprojects {
+    apply plugin: 'java'
+    repositories {
+        mavenCentral()
+        maven { url 'https://maven.fabricmc.net/' }
+        maven { url 'https://libraries.minecraft.net/' }
+        maven { url 'https://maven.legacyfabric.net/' }
+        maven { url 'https://maven.firstdarkdev.xyz/releases' }
+    }
+
+    group = project.group
+    version = project.version
+
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+    }
+}

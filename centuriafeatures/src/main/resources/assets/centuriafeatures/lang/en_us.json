@@ -1,0 +1,14 @@
+{
+  "centuria.features.title": "Centuria Features",
+  "centuria.features.menu": "Features",
+  "centuria.features.section.visual": "Visual",
+  "centuria.features.section.camera": "Camera",
+  "centuria.features.section.movement": "Movement",
+  "centuria.features.fullbright": "Fullbright",
+  "centuria.features.nightvision": "Night Vision",
+  "centuria.features.nohurtcam": "No Hurt Cam",
+  "centuria.features.zoom": "Zoom",
+  "centuria.features.freelook": "Freelook",
+  "centuria.features.togglesprint": "Toggle Sprint",
+  "centuria.features.togglesneak": "Toggle Sneak"
+}

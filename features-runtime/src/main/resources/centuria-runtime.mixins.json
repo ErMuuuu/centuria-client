@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.freebuff.runtime.mixin",
+  "plugin": "dev.freebuff.runtime.RuntimePlugin",
+  "compatibilityLevel": "JAVA_8"
+}

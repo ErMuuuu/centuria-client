@@ -1,0 +1,18 @@
+{
+  "id": "performance-v1",
+  "revision": 2,
+  "name": "Centuria Performance",
+  "minecraft": "26.3",
+  "fabric": "0.20.1",
+  "upstream": {
+    "name": "Fabulously Optimized",
+    "project": "1KVo5zza",
+    "versionId": "2th14sUv",
+    "version": "15.0.0-beta.6",
+    "channel": "beta",
+    "source": "https://modrinth.com/modpack/fabulously-optimized/version/2th14sUv",
+    "url": "https://cdn.modrinth.com/data/1KVo5zza/versions/2th14sUv/Fabulously.Optimized-v15.0.0-beta.6.mrpack",
+    "size": 177251,
+    "sha512": "dfc8f704e9e97cb722f4f48ae47026449d6d2c7be0ecedf2f8562288030e24add3a51db119df4bcc3c45df3249bcb5add93f07cf78298ac2187b3f29f0a7dc44"
+  }
+}

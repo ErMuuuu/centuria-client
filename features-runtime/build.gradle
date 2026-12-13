@@ -1,0 +1,21 @@
+plugins { id 'java' }
+version = '1.6.1'
+base { archivesName = 'centuria-features' }
+java { sourceCompatibility = JavaVersion.VERSION_1_8; targetCompatibility = JavaVersion.VERSION_1_8 }
+tasks.withType(JavaCompile).configureEach { options.release = 8; options.compilerArgs += ['-proc:none'] }
+dependencies {
+    compileOnly('net.fabricmc:fabric-loader:0.16.10') { transitive = false }
+    compileOnly('net.fabricmc:sponge-mixin:0.17.5+mixin.0.8.7') { transitive = false }
+    compileOnly 'org.ow2.asm:asm-tree:9.9'
+    compileOnly 'com.google.code.gson:gson:2.10.1'
+}
+processResources { inputs.property 'version', project.version; filesMatching('fabric.mod.json') { expand version:project.version } }
+tasks.register('copyToLauncher', Copy) {
+    dependsOn tasks.named('jar')
+    from tasks.named('jar').flatMap { it.archiveFile }
+    into rootProject.file('launcher/src/main/resources/game')
+    rename { 'centuria-features.jar' }
+}
+tasks.named('build') { dependsOn 'copyToLauncher' }
+
+sourceSets.main.java.srcDir(rootProject.file('shared/src/main/java'))

@@ -1,0 +1,11 @@
+plugins { id 'java-library' }
+java {
+    sourceCompatibility = JavaVersion.VERSION_1_8
+    targetCompatibility = JavaVersion.VERSION_1_8
+    withSourcesJar()
+}
+dependencies {
+    compileOnly 'com.google.code.gson:gson:2.10.1'
+    implementation project(':presence')
+}
+tasks.withType(JavaCompile).configureEach { options.release = 8 }

@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "freebuff-core",
+  "version": "1.0.0",
+  "name": "Centuria Core",
+  "description": "Version-agnostic Centuria client core (events, modules, settings, config, UI).",
+  "environment": "*",
+  "license": "MIT"
+}

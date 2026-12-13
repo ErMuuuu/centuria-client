@@ -1,0 +1,8 @@
+plugins { id 'java-library' }
+java {
+    sourceCompatibility = JavaVersion.VERSION_1_8
+    targetCompatibility = JavaVersion.VERSION_1_8
+    withSourcesJar()
+}
+dependencies { api 'dev.firstdark.discordrpc:discord-rpc:1.0.4' }
+tasks.withType(JavaCompile).configureEach { options.release = 8 }

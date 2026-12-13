@@ -1,0 +1,19 @@
+{
+  "required": true,
+  "package": "dev.freebuff.modern.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "minVersion": "0.8",
+  "client": [
+    "MinecraftClientMixin",
+    "MouseMixin",
+    "InGameHudMixin",
+    "WorldRendererMixin",
+    "KeyboardMixin",
+    "ClientConnectionMixin",
+    "SimpleOptionAccessor",
+    "TitleScreenMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

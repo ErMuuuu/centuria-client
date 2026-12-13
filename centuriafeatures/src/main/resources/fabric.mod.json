@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "centuriafeatures",
+  "version": "${version}",
+  "name": "Centuria Features",
+  "description": "Centuria Client in-game features: Fullbright, Night Vision, No Hurt Cam, Zoom, Freelook, Toggle Sprint and Toggle Sneak, with a sectioned vanilla-styled Features screen in the pause menu.",
+  "authors": ["Centuria Client"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["dev.freebuff.centuria.CenturiaFeaturesClient"]
+  },
+  "mixins": [
+    "centuriafeatures.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "fabric-api": "*",
+    "minecraft": "~1.21.1",
+    "java": ">=21"
+  }
+}

@@ -1,0 +1,55 @@
+plugins {
+    id 'fabric-loom'
+}
+
+repositories {
+    mavenCentral()
+    maven {
+        url 'https://maven.fabricmc.net/'
+    }
+    maven {
+        url 'https://libraries.minecraft.net/'
+    }
+    maven {
+        url 'https://maven.legacyfabric.net/'
+    }
+    maven {
+        url 'https://maven.firstdarkdev.xyz/releases'
+    }
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+    withSourcesJar()
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.modernMinecraft}"
+    mappings "net.fabricmc:yarn:${project.modernYarn}:v2"
+    modImplementation "net.fabricmc:fabric-loader:${project.modernLoader}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.modernFabricApi}"
+
+    // Version-agnostic core, nested into the published jar.
+    implementation project(path: ':core')
+    include project(path: ':core')
+
+    // Discord RPC library
+    implementation 'dev.firstdark.discordrpc:discord-rpc:1.0.4'
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') {
+        expand 'version': project.version
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.release = 21
+}
+dependencies {
+    implementation project(':presence')
+    include project(':presence')
+    include 'dev.firstdark.discordrpc:discord-rpc:1.0.4'
+}

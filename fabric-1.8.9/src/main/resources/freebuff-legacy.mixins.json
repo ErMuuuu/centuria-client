@@ -1,0 +1,20 @@
+{
+  "required": true,
+  "package": "dev.freebuff.legacy.mixin",
+  "compatibilityLevel": "JAVA_8",
+  "minVersion": "0.8",
+  "client": [
+    "MinecraftMixin",
+    "GameRendererMixin",
+    "ClientPlayerEntityMixin",
+    "GuiIngameForgelessMixin",
+    "KeyboardMixin",
+    "MouseMixin",
+    "NetworkManagerMixin",
+    "GuiMainMenuMixin",
+    "GameSettingsAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

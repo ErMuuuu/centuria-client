@@ -1,0 +1,292 @@
+plugins {
+    id 'java'
+    id 'application'
+    id 'org.openjfx.javafxplugin' version '0.1.0'
+}
+
+// Build outputs stay inside the project (Gradle default: launcher/build),
+// so everything the launcher touches lives in this folder. If OneDrive's
+// on-demand placeholders ever corrupt them ("not a regular file" during
+// compile), right-click the project folder in Explorer →
+// "Always keep on this device" to pin sources + outputs locally.
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+def javafxVersion = '21.0.2'
+def osName = System.getProperty('os.name').toLowerCase()
+def fxPlatform = osName.startsWith('windows') ? 'win' : (osName.contains('mac') ? 'mac' : 'linux')
+def fxArm = System.getProperty('os.arch').toLowerCase() in ['aarch64', 'arm64']
+def fxClassifier = fxPlatform + (fxArm && fxPlatform != 'win' ? '-aarch64' : '')
+
+javafx {
+    version = javafxVersion
+    modules = ['javafx.controls', 'javafx.graphics', 'javafx.base']
+}
+
+dependencies {
+    implementation "org.openjfx:javafx-base:${javafxVersion}:${fxClassifier}"
+    implementation "org.openjfx:javafx-graphics:${javafxVersion}:${fxClassifier}"
+    implementation "org.openjfx:javafx-controls:${javafxVersion}:${fxClassifier}"
+
+    implementation 'com.google.code.gson:gson:2.14.0'
+    implementation('net.raphimc:MinecraftAuth:5.0.2') { version { strictly '5.0.2' } }
+    implementation 'org.slf4j:slf4j-api:2.0.17'
+    implementation 'org.xerial:sqlite-jdbc:3.51.3.0'
+    // Native Windows caption bar: opt into the dark immersive title bar
+    // instead of leaving a white strip above a dark app.
+    implementation 'net.java.dev.jna:jna:5.14.0'
+    implementation 'net.java.dev.jna:jna-platform:5.14.0'
+    runtimeOnly 'org.slf4j:slf4j-simple:2.0.17'
+}
+
+dependencyLocking { lockAllConfigurations() }
+
+// Verify the authentication libraries before compiling or packaging. This avoids
+// the existing Loom SNAPSHOT plugin's duplicate-component metadata generation bug.
+tasks.register('verifyAuthDependencies') {
+    inputs.file('auth-dependency-checksums.properties')
+    doLast {
+        def expected = new Properties()
+        file('auth-dependency-checksums.properties').withInputStream { expected.load(it) }
+        def groups = ['net.raphimc', 'net.lenni0451.commons', 'com.google.code.gson', 'com.google.errorprone']
+        def artifacts = configurations.runtimeClasspath.resolvedConfiguration.resolvedArtifacts.findAll {
+            groups.contains(it.moduleVersion.id.group)
+        }
+        if (artifacts.collect { it.file.name }.toSet() != expected.stringPropertyNames()) {
+            throw new GradleException('Authentication dependency set differs from the reviewed checksum manifest')
+        }
+        artifacts.each { artifact ->
+            def digest = java.security.MessageDigest.getInstance('SHA-256')
+            artifact.file.withInputStream { stream ->
+                byte[] buffer = new byte[8192]
+                int count
+                while ((count = stream.read(buffer)) != -1) { digest.update(buffer, 0, count) }
+            }
+            if (digest.digest().encodeHex().toString() != expected.getProperty(artifact.file.name)) {
+                throw new GradleException('Authentication dependency checksum mismatch: ' + artifact.file.name)
+            }
+        }
+        logger.lifecycle('Verified 5 pinned authentication artifacts against Maven Central SHA-256 checksums')
+    }
+}
+tasks.named('compileJava') { dependsOn 'verifyAuthDependencies' }
+tasks.named('installDist') { dependsOn 'verifyAuthDependencies' }
+
+application {
+    // Dev runs use the Application subclass directly (the JavaFX plugin
+    // supplies the module path); packaged builds (jpackage .exe,
+    // start scripts) use the plain bootstrap class — the JDK launcher
+    // refuses Application subclasses on the plain classpath.
+    mainClass = 'dev.freebuff.launcher.LauncherBootstrap'
+    applicationDefaultJvmArgs = [
+            '-Xms128m',
+            '-Xmx512m'
+    ]
+}
+
+// The Gradle run task keeps launching the real app class (the plugin wires
+// the JavaFX module path itself).
+tasks.named('run') {
+    mainClass = 'dev.freebuff.launcher.LauncherApp'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 21
+}
+
+run {
+    jvmArgs '--add-exports=javafx.graphics/com.sun.glass.ui=ALL-UNNAMED'
+    standardInput = System.in
+    workingDir = projectDir
+}
+
+// ----------------------------------------------------------------------
+// Distribution & packaging (spec 4): jpackage app-image + installers
+// ----------------------------------------------------------------------
+
+def iconFile = layout.projectDirectory.file(osName.startsWith('windows')
+        ? 'centuria.ico' : 'src/main/resources/images/centuria-logo.png')
+def appVersion = (project.findProperty('appVersion') ?: '1.0.0').toString()
+def isWindows = org.gradle.internal.os.OperatingSystem.current().isWindows()
+
+// jpackage ships inside the JDK (bin/) since 14 — use the JDK running Gradle.
+def jpackageExe = {
+    def name = isWindows ? 'jpackage.exe' : 'jpackage'
+    def candidate = new File(System.getProperty('java.home'), "bin/$name")
+    candidate.exists() ? candidate.absolutePath : name
+}.call()
+
+// Rebuild the Windows icon whenever the current Centuria artwork changes.
+tasks.register('generateIcon', Exec) {
+    onlyIf { isWindows }
+    inputs.files('tools/GenerateIcon.java', 'src/main/resources/images/centuria-logo.png')
+    outputs.file(layout.projectDirectory.file('centuria.ico'))
+    commandLine org.gradle.internal.jvm.Jvm.current().getExecutable('java'),
+            file('tools/GenerateIcon.java'), layout.projectDirectory.file('centuria.ico').asFile.absolutePath,
+            file('src/main/resources/images/centuria-logo.png').absolutePath
+}
+
+// Wraps the jar as a standalone .exe via jpackage --type app-image.
+def installDistTask = tasks.named('installDist')
+def jarTask = tasks.named('jar')
+
+// jlink lives beside jpackage in the JDK.
+def jlinkExe = {
+    def name = isWindows ? 'jlink.exe' : 'jlink'
+    def candidate = new File(System.getProperty('java.home'), "bin/$name")
+    candidate.exists() ? candidate.absolutePath : name
+}.call()
+
+// Use the modules shipped by this JDK: Windows-only modules such as
+// jdk.crypto.mscapi cannot be linked on Linux.
+def runtimeModules = fileTree(new File(System.getProperty('java.home'), 'jmods')) {
+    include '*.jmod'
+}.files.collect { it.name - '.jmod' }.sort().join(',')
+def javaExecutable = isWindows ? 'java.exe' : 'java'
+def packagedRuntimePath = isWindows ? 'runtime' : (osName.contains('mac')
+        ? 'Contents/runtime/Contents/Home' : 'lib/runtime')
+
+// Builds the bundled JRE ourselves. jpackage's INTERNAL runtime step was
+// observed losing the launcher executables on this machine (runtime/bin
+// ended up with every DLL but no java.exe), which made packaged builds
+// unable to start Minecraft. Feeding jpackage a pre-built runtime image
+// (--runtime-image) bypasses that broken layer entirely.
+tasks.register('jlinkRuntime', Exec) {
+    group = 'distribution'
+    description = 'Builds the bundled Java runtime image with jlink.'
+    def outDir = layout.buildDirectory.dir('jlink-runtime')
+    inputs.property('jdkHome', System.getProperty('java.home'))
+    inputs.property('modules', runtimeModules)
+    outputs.dir(outDir)
+    doFirst {
+        delete(outDir) // jlink refuses a non-empty output directory
+        commandLine jlinkExe,
+                '--module-path', new File(System.getProperty('java.home'), 'jmods').absolutePath,
+                '--add-modules', runtimeModules,
+                '--output', outDir.get().asFile.absolutePath
+    }
+}
+
+// jpackage resolves paths at execution time (Providers must be unwrapped
+// inside doFirst — Exec stringifies unresolved providers otherwise).
+tasks.register('jpackage', Exec) {
+    group = 'distribution'
+    description = 'Builds a standalone Centuria Launcher app image for the current OS.'
+    dependsOn installDistTask, tasks.named('generateIcon'), tasks.named('jlinkRuntime')
+    // Track the packaged jars as inputs so a code change re-runs jpackage
+    // instead of Gradle declaring the existing app image up-to-date.
+    inputs.files(installDistTask)
+    inputs.dir(layout.buildDirectory.dir('jlink-runtime'))
+    outputs.dir(layout.buildDirectory.dir('jpackage'))
+    onlyIf { isWindows || new File(System.getProperty('java.home'), 'bin/jpackage').exists() }
+    doFirst {
+        def inputDir = new File(installDistTask.get().outputs.files.singleFile, 'lib')
+        def runtimeDir = layout.buildDirectory.dir('jlink-runtime').get().asFile
+        if (!new File(runtimeDir, "bin/$javaExecutable").isFile()) {
+            throw new GradleException("jlink runtime image is missing bin/$javaExecutable — cannot package")
+        }
+        // jpackage refuses to build over an existing app folder and offers
+        // no overwrite flag. Rather than deleting the previous output, a
+        // rebuild lands in a timestamped sibling directory.
+        def destDir = layout.buildDirectory.dir('jpackage').get().asFile
+        if (new File(destDir, 'Centuria Launcher').exists()) {
+            destDir = new File(destDir.parentFile, 'jpackage-'
+                    + new java.text.SimpleDateFormat('yyyyMMdd-HHmmss').format(new Date()))
+        }
+        commandLine jpackageExe,
+                '--type', 'app-image',
+                '--name', 'Centuria Launcher',
+                '--app-version', appVersion,
+                '--vendor', 'Centuria',
+                '--input', inputDir.absolutePath,
+                '--runtime-image', runtimeDir.absolutePath,
+                '--main-jar', jarTask.get().archiveFileName.get(),
+                '--main-class', 'dev.freebuff.launcher.LauncherBootstrap',
+                '--icon', iconFile.getAsFile().absolutePath,
+                '--dest', destDir.absolutePath
+        // Remember the destination for the post-verification below.
+        ext.destDir = destDir
+    }
+    doLast {
+        // Safety net: verify the packaged runtime can actually run, and
+        // complete it from our jlink image if jpackage's copy dropped the
+        // launcher executables again.
+        def appDir = new File(ext.destDir, 'Centuria Launcher')
+        copy { from file('src/legal'); into new File(appDir, 'licenses') }
+        def packagedJava = new File(appDir, "$packagedRuntimePath/bin/$javaExecutable")
+        def jlinkJava = new File(layout.buildDirectory.dir('jlink-runtime').get().asFile, "bin/$javaExecutable")
+        if (!packagedJava.isFile() && jlinkJava.isFile()) {
+            copy {
+                from(new File(jlinkJava.parentFile)) {
+                    include javaExecutable
+                }
+                into new File(appDir, "$packagedRuntimePath/bin")
+            }
+            logger.lifecycle('jpackage: restored runtime launchers from the jlink image')
+        }
+        if (!packagedJava.isFile()) {
+            throw new GradleException("Packaged runtime lacks $javaExecutable")
+        } else {
+            providers.exec { commandLine packagedJava.absolutePath, '-version' }.result.get().assertNormalExitValue()
+            logger.lifecycle("jpackage: runtime verified ($javaExecutable)")
+        }
+    }
+}
+
+// Optional MSI/EXE installer (needs WiX Toolset 3 on PATH when run).
+tasks.register('jpackageInstaller', Exec) {
+    group = 'distribution'
+    description = 'Builds a Windows installer (exe) for Centuria Launcher.'
+    dependsOn installDistTask, tasks.named('generateIcon')
+    inputs.files(installDistTask)
+    outputs.dir(layout.buildDirectory.dir('jpackage-installer'))
+    onlyIf { isWindows }
+    doFirst {
+        def inputDir = new File(installDistTask.get().outputs.files.singleFile, 'lib')
+        // Same collision rule as the app-image task above.
+        def destDir = layout.buildDirectory.dir('jpackage-installer').get().asFile
+        if (destDir.exists() && destDir.listFiles()?.length > 0) {
+            destDir = new File(destDir.parentFile, 'jpackage-installer-'
+                    + new java.text.SimpleDateFormat('yyyyMMdd-HHmmss').format(new Date()))
+        }
+        commandLine jpackageExe,
+                '--type', 'exe',
+                '--name', 'Centuria Launcher',
+                '--app-version', appVersion,
+                '--vendor', 'Centuria',
+                '--input', inputDir.absolutePath,
+                '--main-jar', jarTask.get().archiveFileName.get(),
+                '--main-class', 'dev.freebuff.launcher.LauncherBootstrap',
+                '--icon', iconFile.getAsFile().absolutePath,
+                '--win-menu',
+                '--win-shortcut',
+                '--win-dir-chooser',
+                '--dest', destDir.absolutePath
+    }
+}
+// Generate the bundled mod before processing launcher resources.
+tasks.named('processResources') {
+    dependsOn ':centuriafeatures:copyJarToLauncherResources'
+    dependsOn ':features-runtime:copyToLauncher'
+}
+
+dependencies { implementation project(':presence') }
+
+tasks.named('installDist') {
+    inputs.dir('src/legal')
+    doLast { copy { from file('src/legal'); into new File(destinationDir, 'licenses') } }
+}
+
+
+sourceSets.main.java.srcDir(rootProject.file('shared/src/main/java'))
+
+// Canonical public legal documents are also readable without an Internet connection in the app.
+tasks.named('processResources') {
+    from(rootProject.file('docs/legal')) { into 'legal' }
+    from(rootProject.file('LICENSE')) { into 'legal'; rename { 'LICENSE.txt' } }
+    from(file('src/legal')) { into 'legal/licenses' }
+}

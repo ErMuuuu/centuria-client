@@ -1,0 +1,1726 @@
+/* ==================================================================
+   Centuria Launcher — modern design system
+   ------------------------------------------------------------------
+   All colors are looked-up tokens declared on .root. The Theme
+   service rewrites -accent / -accent-soft at runtime, so the whole
+   UI re-tints from one declaration. .root.light only swaps the
+   neutral tokens — every component follows automatically.
+   ================================================================== */
+
+.root {
+    /* --- palette ---------------------------------------------------- */
+    /* Modrinth dark palette: flat near-black surfaces, raised cards and
+       the signature mint-green accent. */
+    -bg:          #16181c;
+    -bg-panel:    #1a1c21;
+    -bg-card:     #23262d;
+    -bg-raised:   #2c3038;
+    -bg-inset:    #101216;
+    -border-soft: #2b2f37;
+    -text-1:      #ffffff;
+    -text-2:      #c3cad4;
+    -text-3:      #8790a1;
+    -accent:      #1bd96a;
+    -accent-soft: #1bd96a26;
+    -ok:          #1bd96a;
+    -danger:      #ff6b81;
+    /* Background pair kept for the (now flat) page paint. */
+    -grad-a:      #16181c;
+    -grad-b:      #101215;
+
+    /* NOTE: .root paints NOTHING here on purpose — popup windows
+       (context menus, combo dropdowns) share this stylesheet and their
+       CSS bridge also carries the .root class, which once bled the page
+       gradient around their rounded corners. The cosmic paint lives on
+       .app-background, attached to the main window's scene root only. */
+    -fx-font-family: "Inter", "Segoe UI Variable Text", "Segoe UI", "Helvetica Neue", sans-serif;
+    -fx-font-size: 13px;
+    -fx-text-fill: -text-1;
+}
+
+/* Main-window background: diagonal deep-cosmic gradient + ambient
+   glows (violet bloom top-left, purple nebula bottom-right, faint
+   blue haze mid-field). */
+.app-background {
+    -fx-background-color: -bg;
+}
+
+.root.light {
+    -bg:          #f9fafb;
+    -bg-panel:    #ffffff;
+    -bg-card:     #ffffff;
+    -bg-raised:   #eef0f3;
+    -bg-inset:    #eceef1;
+    -border-soft: #dfe2e7;
+    -text-1:      #111318;
+    -text-2:      #4b5563;
+    -text-3:      #8b95a5;
+    -grad-a:      #f9fafb;
+    -grad-b:      #eef0f3;
+    -fx-text-fill: -text-1;
+}
+
+.root.light .app-background {
+    -fx-background-color: -bg;
+}
+
+/* ------------------------------------------------------------------ */
+/* Sidebar                                                             */
+/* ------------------------------------------------------------------ */
+
+/* The old left sidebar is gone — navigation lives in the Play hub now. */
+
+.brand {
+    -fx-text-fill: -accent;
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-letter-spacing: 2;
+}
+
+.brand-sub {
+    -fx-text-fill: -text-3;
+    -fx-font-size: 10px;
+    -fx-letter-spacing: 4;
+}
+
+.nav-button {
+    -fx-background-color: -bg-card;
+    -fx-text-fill: -text-2;
+    -fx-alignment: center-left;
+    -fx-padding: 8 16 8 14;
+    -fx-background-radius: 12;
+    -fx-border-color: -border-soft;
+    -fx-border-radius: 12;
+    -fx-cursor: hand;
+    -fx-graphic-text-gap: 8;
+    -fx-font-size: 13px;
+}
+
+.nav-button:hover {
+    -fx-background-color: -bg-raised;
+    -fx-text-fill: -text-1;
+    -fx-border-color: -accent-soft;
+}
+
+.nav-button:hover .nav-icon { -fx-text-fill: -text-1; }
+
+/* The hub's back button: slightly rounder + softer than generic nav. */
+.back-button {
+    -fx-background-radius: 999;
+    -fx-border-radius: 999;
+    -fx-padding: 7 16 7 12;
+}
+
+/* Clickable accent link (e.g. the Ely.by skin-upload hint). */
+.accent-link {
+    -fx-underline: true;
+    -fx-cursor: hand;
+    -fx-text-fill: -accent;
+}
+
+.accent-link:hover { -fx-text-fill: -text-1; }
+
+/* Hub tiles on the Play screen: vertical stack of wide nav cards. */
+.hub-tile {
+    -fx-background-color: -bg-card;
+    -fx-text-fill: -text-2;
+    -fx-background-radius: 16;
+    -fx-border-color: -border-soft;
+    -fx-border-radius: 16;
+    -fx-border-width: 1;
+    -fx-padding: 15 22 15 20;
+    -fx-cursor: hand;
+    -fx-font-size: 15px;
+    -fx-alignment: center-left;
+    -fx-graphic-text-gap: 16;
+    -fx-min-width: 400;
+    -fx-pref-width: 400;
+    -fx-max-width: 400;
+}
+
+.hub-tile:hover {
+    -fx-background-color: -bg-raised;
+    -fx-text-fill: -text-1;
+    -fx-border-color: -accent-soft;
+}
+
+.hub-tile-icon {
+    -fx-text-fill: -accent;
+    -fx-font-size: 20px;
+}
+
+.hub-tile:hover .hub-tile-icon { -fx-text-fill: -text-1; }
+
+
+/* -------------------------------------------------------------- */
+/* Features tab: Lunar/Feather-style feature cards                 */
+/* -------------------------------------------------------------- */
+.feature-card {
+    -fx-background-color: -bg-card;
+    -fx-background-radius: 16;
+    -fx-border-color: -border-soft;
+    -fx-border-radius: 16;
+    -fx-border-width: 1;
+    -fx-max-width: 640;
+}
+
+.feature-card:hover {
+    -fx-background-color: -bg-raised;
+    -fx-border-color: -accent-soft;
+}
+
+.feature-toggle {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 999;
+    -fx-padding: 6 18 6 18;
+    -fx-cursor: hand;
+}
+
+.feature-toggle.feature-on {
+    -fx-background-color: -accent-soft;
+    -fx-text-fill: -accent;
+    -fx-border-color: -accent;
+    -fx-border-radius: 999;
+    -fx-border-width: 1;
+}
+
+.feature-toggle.feature-off {
+    -fx-background-color: transparent;
+    -fx-text-fill: -text-3;
+    -fx-border-color: -border-soft;
+    -fx-border-radius: 999;
+    -fx-border-width: 1;
+}
+
+.feature-toggle.feature-off:hover {
+    -fx-text-fill: -text-1;
+    -fx-border-color: -accent-soft;
+}
+
+.feature-spinner {
+    -fx-progress-color: -accent;
+}
+
+/* The theme-aware logo mark above the hub stack. */
+.brand-logo {
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.35), 18, 0.08, 0, 5);
+}
+
+/* The wordmark above the hub stack. */
+.hub-brand {
+    -fx-text-fill: -accent;
+    -fx-font-size: 26px;
+    -fx-font-weight: bold;
+    -fx-letter-spacing: 2;
+}
+
+.nav-icon {
+    -fx-text-fill: -text-3;
+    -fx-font-size: 12px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Top bar + account widget                                            */
+/* ------------------------------------------------------------------ */
+
+.top-bar {
+    -fx-background-color: rgba(10, 11, 14, 0.55);
+    -fx-border-color: transparent transparent -border-soft transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.account-widget {
+    -fx-background-color: -bg-card;
+    -fx-background-radius: 999;
+    -fx-border-color: -border-soft;
+    -fx-border-radius: 999;
+    -fx-padding: 5 14 5 6;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.35), 12, 0.1, 0, 3);
+}
+
+.account-widget:hover {
+    -fx-background-color: -bg-raised;
+    -fx-border-color: derive(-accent, 12%);
+}
+
+.account-widget-name { -fx-text-fill: -text-1; -fx-font-weight: bold; }
+.account-widget-name.muted { -fx-text-fill: -text-3; -fx-font-weight: normal; }
+
+.account-widget-arrow { -fx-text-fill: -text-3; -fx-font-size: 11px; }
+
+.account-menu-item { -fx-padding: 4 8 4 8; }
+
+/* Dropdown / context menus */
+.context-menu {
+    -fx-background-color: -bg-card;
+    -fx-background-radius: 12;
+    -fx-border-color: -border-soft;
+    -fx-border-radius: 12;
+    -fx-padding: 6;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.45), 18, 0.1, 0, 6);
+}
+
+.menu-item {
+    -fx-background-radius: 8;
+    -fx-padding: 6 10 6 10;
+}
+
+.menu-item:focused { -fx-background-color: -bg-raised; }
+.menu-item > .label { -fx-text-fill: -text-1; }
+
+/* ------------------------------------------------------------------ */
+/* Views                                                               */
+/* ------------------------------------------------------------------ */
+
+.view {
+    -fx-background-color: transparent;
+    -fx-padding: 22;
+}
+
+.view-title {
+    -fx-text-fill: -text-1;
+    -fx-font-size: 23px;
+    -fx-font-weight: bold;
+    -fx-letter-spacing: 0.2;
+}
+
+.label { -fx-text-fill: -text-2; }
+
+.section-title {
+    -fx-text-fill: -text-1;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+}
+
+.setting-label { -fx-min-width: 150; -fx-max-width: 150; }
+.setting-value { -fx-text-fill: -text-1; -fx-font-weight: bold; }
+
+/* ------------------------------------------------------------------ */
+/* Buttons                                                             */
+/* ------------------------------------------------------------------ */
+
+.launch-button {
+    -fx-background-color: derive(-accent, -4%);
+    -fx-text-fill: white;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 10;
+    -fx-padding: 12 24 12 24;
+    -fx-cursor: hand;
+    -fx-graphic-text-gap: 8;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.35), 14, 0.08, 0, 4);
+}
+
+.launch-button .nav-icon { -fx-text-fill: white; -fx-font-size: 12px; }
+
+.launch-button:hover {
+    -fx-background-color: derive(-accent, 9%);
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.42), 18, 0.1, 0, 6);
+    -fx-translate-y: -1;
+}
+
+.launch-button:pressed {
+    -fx-background-color: derive(-accent, -12%);
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.4), 8, 0.1, 0, 2);
+    -fx-translate-y: 0;
+}
+
+.launch-button:disabled {
+    -fx-background-color: -bg-raised;
+    -fx-text-fill: -text-3;
+    -fx-effect: null;
+}
+
+.install-button {
+    -fx-background-color: derive(-accent, -4%);
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-background-radius: 8;
+    -fx-padding: 6 14 6 14;
+    -fx-cursor: hand;
+}
+
+.install-button:hover { -fx-background-color: derive(-accent, 9%); }
+
+.action-button {
+    -fx-background-color: -bg-raised;
+    -fx-text-fill: -text-2;
+    -fx-background-radius: 9;
+    -fx-border-color: -border-soft;
+    -fx-border-radius: 9;
+    -fx-padding: 6 12 6 12;
+    -fx-cursor: hand;
+}
+
+.action-button:hover {
+    -fx-background-color: derive(-bg-raised, 10%);
+    -fx-text-fill: -text-1;
+    -fx-border-color: -accent-soft;
+}
+
+.action-button.set-active { -fx-text-fill: -ok; }
+.action-button.delete { -fx-text-fill: -danger; }
+.action-button.delete:hover { -fx-background-color: derive(-danger, -78%); }
+
+.remove-button {
+    -fx-background-color: derive(-danger, -78%);
+    -fx-text-fill: -danger;
+    -fx-background-radius: 8;
+    -fx-padding: 4 10 4 10;
+    -fx-cursor: hand;
+}
+
+.remove-button:hover { -fx-background-color: derive(-danger, -65%); }
+
+/* ------------------------------------------------------------------ */
+/* Cards                                                               */
+/* ------------------------------------------------------------------ */
+
+.account-card, .mod-card, .modpack-card {
+    -fx-background-color: -bg-card;
+    -fx-border-color: -border-soft;
+    -fx-border-radius: 12;
+    -fx-background-radius: 12;
+}
+
+.account-card:hover, .mod-card:hover, .modpack-card:hover, .modpack-card.card-hover {
+    -fx-background-color: -bg-raised;
+    -fx-translate-y: -1;
+    -fx-border-color: -accent-soft;
+}
+
+.account-card {
+    -fx-padding: 10 14 10 10;
+    -fx-cursor: hand;
+}
+
+/* The account whose skin the studio is previewing. */
+.account-card.previewed-card {
+    -fx-border-color: -text-3;
+    -fx-border-width: 1;
+}
+
+.account-card.active-card {
+    -fx-border-color: -accent;
+    -fx-effect: dropshadow(gaussian, rgba(124, 108, 255, 0.3), 16, 0.1, 0, 4);
+}
+
+.avatar { -fx-border-radius: 8; }
+
+.account-name {
+    -fx-text-fill: -text-1;
+    -fx-font-weight: bold;
+    -fx-font-size: 14px;
+}
+
+.account-uuid { -fx-text-fill: -text-3; -fx-font-size: 10px; }
+
+.badge {
+    -fx-background-color: -accent-soft;
+    -fx-text-fill: derive(-accent, 25%);
+    -fx-padding: 3 10 3 10;
+    -fx-background-radius: 999;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+}
+
+.badge-active { -fx-text-fill: -ok; -fx-background-color: derive(-ok, -80%); }
+
+.mod-card-title { -fx-text-fill: -text-1; -fx-font-weight: bold; -fx-font-size: 14px; }
+.mod-card-desc { -fx-text-fill: -text-2; -fx-font-size: 11px; }
+.mod-card-meta { -fx-text-fill: -text-3; -fx-font-size: 10px; }
+
+.mod-grid, .modpack-grid { -fx-background-color: transparent; }
+
+.modpack-name { -fx-text-fill: -text-1; -fx-font-weight: bold; -fx-font-size: 16px; }
+
+.modpack-versions, .modpack-mods, .modpack-played {
+    -fx-text-fill: -text-2;
+    -fx-font-size: 11px;
+}
+
+.modpack-card { -fx-cursor: hand; }
+
+.card-banner { -fx-background-color: linear-gradient(to bottom right, #171526, #251d44 55%, #33245c); }
+.pack-banner {
+    -fx-background-color: linear-gradient(to bottom right, #171526, #251d44 55%, #33245c);
+    -fx-background-radius: 12;
+}
+
+.modpack-card .card-banner {
+    -fx-border-radius: 14 14 0 0;
+    -fx-background-radius: 14 14 0 0;
+}
+
+.root.light .card-banner, .root.light .pack-banner {
+    -fx-background-color: linear-gradient(to bottom right, #e9e6ff, #f4e9ff);
+}
+
+.pack-header {
+    -fx-background-color: -bg-card;
+    -fx-border-color: -border-soft;
+    -fx-border-radius: 14;
+    -fx-background-radius: 14;
+    -fx-padding: 14;
+}
+
+.banner-title { -fx-text-fill: -text-1; -fx-font-size: 20px; -fx-font-weight: bold; }
+.banner-meta { -fx-text-fill: -text-2; -fx-font-size: 12px; }
+.banner-button { -fx-min-width: 130; }
+
+.card-scroller { -fx-background-color: transparent; -fx-border-color: transparent; }
+.card-scroller .viewport { -fx-background-color: transparent; }
+
+.empty-hint { -fx-text-fill: -text-3; -fx-font-size: 12px; }
+.form-error { -fx-text-fill: -danger; -fx-font-size: 11px; }
+
+/* ------------------------------------------------------------------ */
+/* Console                                                             */
+/* ------------------------------------------------------------------ */
+
+.console-pane { -fx-spacing: 6; }
+
+.console-status { -fx-text-fill: -text-3; -fx-font-size: 12px; }
+
+.log {
+    -fx-control-inner-background: -bg-inset;
+    -fx-text-fill: #7fd89b;
+    -fx-font-family: "Consolas", "Monospaced", monospace;
+    -fx-font-size: 11px;
+    -fx-background-color: -bg-inset;
+    -fx-background-radius: 12;
+    -fx-border-color: -border-soft;
+    -fx-border-radius: 12;
+}
+
+.root.light .log { -fx-text-fill: #1e7a44; }
+
+/* ------------------------------------------------------------------ */
+/* Inputs                                                              */
+/* ------------------------------------------------------------------ */
+
+.text-field, .combo-box, .spinner {
+    -fx-background-color: -bg-inset;
+    -fx-text-fill: -text-1;
+    -fx-background-radius: 10;
+    -fx-border-color: -border-soft;
+    -fx-border-radius: 10;
+    -fx-border-width: 1;
+    -fx-prompt-text-fill: -text-3;
+}
+
+.text-field { -fx-padding: 7 12 7 12; }
+
+.text-field:hover, .combo-box:hover, .spinner:hover { -fx-border-color: -text-3; }
+
+.text-field:focused, .combo-box:focused, .spinner:focused {
+    -fx-border-color: -accent;
+    -fx-background-color: -bg-inset;
+}
+
+.combo-box .list-cell, .spinner .text-field {
+    -fx-background-color: transparent;
+    -fx-text-fill: -text-1;
+}
+
+.combo-box .list-cell { -fx-padding: 6 10 6 10; }
+
+.combo-box .arrow { -fx-background-color: -text-3; }
+.combo-box .arrow-button { -fx-background-color: transparent; }
+
+.combo-box-popup .list-view {
+    -fx-background-color: -bg-card;
+    -fx-background-radius: 12;
+    -fx-border-color: -border-soft;
+    -fx-border-radius: 12;
+    -fx-padding: 6;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.45), 18, 0.1, 0, 6);
+}
+
+.combo-box-popup .list-cell {
+    -fx-text-fill: -text-1;
+    -fx-background-radius: 8;
+    -fx-padding: 7 10 7 10;
+}
+
+.combo-box-popup .list-cell:hover { -fx-background-color: -bg-raised; }
+.combo-box-popup .list-cell:focused, .combo-box-popup .list-cell:selected {
+    -fx-background-color: -accent-soft;
+    -fx-text-fill: -text-1;
+}
+
+/* RAM limiter bars are custom Canvas nodes (RamSlider) — fixed 420x26,
+   unsstylable by CSS by design. The old JavaFX slider rules are gone:
+   that skin once painted its track across the whole window. */
+
+.slider .thumb {
+    -fx-background-color: white;
+    -fx-background-radius: 999;
+    -fx-background-insets: 0;
+    -fx-padding: 6;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.4), 8, 0.1, 0, 2);
+}
+
+.ram-slider .thumb { -fx-background-color: white; }
+
+.theme-toggle {
+    -fx-background-color: -bg-raised;
+    -fx-text-fill: -text-2;
+    -fx-background-radius: 10;
+    -fx-cursor: hand;
+    -fx-padding: 6 14 6 14;
+}
+
+.theme-toggle:hover { -fx-background-color: derive(-bg-raised, 10%); }
+
+.theme-toggle:selected {
+    -fx-background-color: linear-gradient(to bottom right, derive(-accent, 12%), derive(-accent, -12%));
+    -fx-text-fill: white;
+}
+
+.accent-swatch {
+    -fx-min-width: 28;
+    -fx-min-height: 28;
+    -fx-max-width: 28;
+    -fx-max-height: 28;
+    -fx-background-radius: 999;
+    -fx-cursor: hand;
+    -fx-border-color: transparent;
+    -fx-border-radius: 999;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.35), 8, 0.1, 0, 2);
+}
+
+.accent-swatch:hover { -fx-translate-y: -1; }
+
+.accent-swatch.selected {
+    -fx-border-color: #ffffff;
+    -fx-border-width: 2;
+}
+
+/* ------------------------------------------------------------------ */
+/* Lists                                                               */
+/* ------------------------------------------------------------------ */
+
+.list-view {
+    -fx-background-color: -bg-card;
+    -fx-background-radius: 12;
+    -fx-border-color: -border-soft;
+    -fx-border-radius: 12;
+}
+
+.list-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: -text-1;
+    -fx-padding: 8 10 8 10;
+}
+
+.list-cell:filled:hover { -fx-background-color: -bg-raised; }
+.list-cell:filled:selected { -fx-background-color: -accent-soft; -fx-text-fill: -text-1; }
+
+.hyperlink { -fx-text-fill: -accent; }
+
+/* ------------------------------------------------------------------ */
+/* Dialogs                                                             */
+/* ------------------------------------------------------------------ */
+
+.dialog {
+    -fx-background-color: -bg-card;
+    -fx-border-color: -border-soft;
+    -fx-border-radius: 16;
+    -fx-background-radius: 16;
+    -fx-padding: 8;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.55), 28, 0.15, 0, 10);
+}
+
+.dialog .label { -fx-text-fill: -text-1; }
+
+.dialog-prompt {
+    -fx-text-fill: -text-1;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+}
+
+.dialog .button {
+    -fx-background-color: -bg-raised;
+    -fx-text-fill: -text-1;
+    -fx-background-radius: 8;
+    -fx-cursor: hand;
+    -fx-padding: 6 14 6 14;
+}
+
+.dialog .button:hover { -fx-background-color: derive(-bg-raised, 12%); }
+
+/* ------------------------------------------------------------------ */
+/* Misc                                                                */
+/* ------------------------------------------------------------------ */
+
+.progress-bar > .track {
+    -fx-background-color: -bg-raised;
+    -fx-background-radius: 999;
+    -fx-background-insets: 0;
+}
+
+.progress-bar > .bar {
+    -fx-background-color: linear-gradient(to right, -accent, derive(-accent, 30%));
+    -fx-background-radius: 999;
+    -fx-background-insets: 0;
+}
+
+/* Slim modern scrollbars */
+.scroll-bar { -fx-background-color: transparent; }
+
+.scroll-bar .track { -fx-background-color: transparent; -fx-background-radius: 999; }
+
+.scroll-bar .thumb {
+    -fx-background-color: -bg-raised;
+    -fx-background-radius: 999;
+    -fx-background-insets: 2;
+}
+
+.scroll-bar .thumb:hover { -fx-background-color: -text-3; }
+
+.scroll-bar .increment-button, .scroll-bar .decrement-button {
+    -fx-background-color: transparent;
+    -fx-padding: 1;
+}
+
+.scroll-bar .increment-arrow, .scroll-bar .decrement-arrow {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* Skin studio + 3D preview (Account tab)                              */
+/* ------------------------------------------------------------------ */
+
+.skin-studio {
+    -fx-background-color: -bg-card;
+    -fx-border-color: -border-soft;
+    -fx-border-radius: 14;
+    -fx-background-radius: 14;
+}
+
+.skin-preview {
+    -fx-background-color: -bg-inset;
+    -fx-background-radius: 12;
+    -fx-border-color: -border-soft;
+    -fx-border-radius: 12;
+    -fx-cursor: hand;
+}
+
+.skin-upload { -fx-text-fill: -ok; }
+.skin-url { -fx-text-fill: -ok; }
+
+/* ------------------------------------------------------------------ */
+/* Installed mods (detail page)                                        */
+/* ------------------------------------------------------------------ */
+
+.installed-mod-row {
+    -fx-background-color: -bg-card;
+    -fx-border-color: -border-soft;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+}
+
+.installed-mod-row:hover { -fx-border-color: derive(-accent, 15%); }
+
+.installed-mod-name { -fx-text-fill: -text-1; -fx-font-size: 12px; }
+.installed-mod-meta { -fx-text-fill: -text-3; -fx-font-size: 11px; }
+.mod-jar-icon { -fx-font-size: 16px; -fx-text-fill: -accent; }
+.back-button { -fx-font-weight: bold; }
+
+/* ------------------------------------------------------------------ */
+/* In-app modal overlay (modern popup, no OS window)                   */
+/* ------------------------------------------------------------------ */
+
+.overlay-backdrop {
+    -fx-background-color: rgba(3, 3, 8, 0.62);
+    -fx-background-radius: 0;
+}
+
+.root.light .overlay-backdrop { -fx-background-color: rgba(40, 40, 60, 0.35); }
+
+.overlay-card {
+    -fx-background-color: -bg-card;
+    -fx-border-color: -border-soft;
+    -fx-border-radius: 18;
+    -fx-background-radius: 18;
+    -fx-padding: 20;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.6), 40, 0.2, 0, 14);
+}
+
+.overlay-title {
+    -fx-text-fill: -text-1;
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+}
+
+.overlay-subtitle { -fx-text-fill: -text-3; -fx-font-size: 12px; }
+
+.overlay-card .list-view {
+    -fx-background-color: -bg-inset;
+    -fx-border-color: -border-soft;
+}
+
+.overlay-item-name {
+    -fx-text-fill: -text-1;
+    -fx-font-weight: bold;
+    -fx-font-size: 13px;
+}
+
+/* Color pickers blend into the theme. */
+.theme-picker { -fx-background-color: -bg-raised; -fx-background-radius: 10; }
+.theme-picker > .color-picker-label { -fx-text-fill: -text-1; }
+.theme-picker > .arrow-button { -fx-background-color: transparent; }
+.theme-picker > .arrow-button > .arrow { -fx-background-color: -text-3; }
+
+/* ------------------------------------------------------------------ */
+/* Play tab: docked Logs card (bottom-right)                           */
+/* ------------------------------------------------------------------ */
+
+.logs-card {
+    -fx-background-color: -bg-card;
+    -fx-border-color: -border-soft;
+    -fx-border-radius: 12;
+    -fx-background-radius: 12;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.28), 14, 0.05, 0, 4);
+    -fx-cursor: hand;
+}
+
+.logs-collapsed-bar {
+    -fx-background-color: transparent;
+}
+
+.logs-dot {
+    -fx-font-size: 9px;
+}
+
+.logs-dot-idle { -fx-text-fill: -text-3; }
+
+.logs-dot-busy { -fx-text-fill: -ok; }
+
+.logs-label {
+    -fx-text-fill: -text-1;
+    -fx-font-weight: bold;
+    -fx-font-size: 12px;
+}
+
+.logs-preview {
+    -fx-text-fill: -text-3;
+    -fx-font-size: 11px;
+}
+
+.root.light .logs-card { -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.12), 12, 0.05, 0, 3); }
+
+/* ------------------------------------------------------------------ */
+/* Modpack detail: Modrinth-style hero + filterable installed list      */
+/* ------------------------------------------------------------------ */
+
+.modpack-detail { -fx-background-color: transparent; }
+
+.pack-hero {
+    -fx-background-color: -bg-card;
+    -fx-border-color: -border-soft;
+    -fx-border-radius: 12;
+    -fx-background-radius: 12;
+}
+
+.hero-scrim {
+    -fx-background-color: linear-gradient(to top,
+        rgba(5, 5, 12, 0.92) 0%,
+        rgba(5, 5, 12, 0.55) 38%,
+        rgba(5, 5, 12, 0.10) 70%,
+        transparent 100%);
+    -fx-background-radius: 12;
+}
+
+.hero-title {
+    -fx-text-fill: #ffffff;
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.55), 12, 0.15, 0, 2);
+}
+
+.hero-launch {
+    -fx-padding: 12 26 12 26;
+    -fx-font-size: 15px;
+}
+
+.stat-chip {
+    -fx-background-color: rgba(10, 10, 18, 0.62);
+    -fx-text-fill: #edecf8;
+    -fx-background-radius: 999;
+    -fx-padding: 3 11 3 11;
+    -fx-font-size: 11px;
+    -fx-border-color: rgba(255, 255, 255, 0.14);
+    -fx-border-radius: 999;
+    -fx-border-width: 1;
+}
+
+.scope-chip {
+    -fx-background-color: -accent-soft;
+    -fx-text-fill: derive(-accent, 30%);
+    -fx-background-radius: 999;
+    -fx-padding: 2 10 2 10;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+}
+
+.mod-search { -fx-pref-height: 34; }
+
+.installed-count {
+    -fx-text-fill: -text-3;
+    -fx-font-size: 11px;
+}
+
+.add-mods-button {
+    -fx-padding: 6 14 6 14;
+    -fx-font-size: 12px;
+}
+
+.mod-icon-tile {
+    -fx-background-color: -bg-inset;
+    -fx-background-radius: 10;
+    -fx-border-color: -border-soft;
+    -fx-border-radius: 10;
+    -fx-border-width: 1;
+    -fx-padding: 3;
+}
+
+.installed-mod-row {
+    -fx-background-color: -bg-card;
+    -fx-border-color: -border-soft;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+}
+
+.installed-mod-row:hover {
+    -fx-background-color: -bg-raised;
+    -fx-border-color: -text-3;
+}
+
+.installed-mod-name {
+    -fx-text-fill: -text-1;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+}
+
+.installed-mod-sub {
+    -fx-text-fill: -text-3;
+    -fx-font-size: 11px;
+}
+
+.installed-mod-remove {
+    -fx-padding: 4 8 4 8;
+    -fx-font-size: 11px;
+    -fx-background-radius: 8;
+    -fx-opacity: 0.75;
+}
+
+/* Virtualized list: the row card carries the look, so cells stay chrome-free. */
+.installed-mod-list,
+.installed-mod-list:focused {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent;
+    -fx-background-radius: 0;
+    -fx-border-radius: 0;
+    -fx-padding: 0;
+}
+
+.installed-mod-list .list-cell {
+    -fx-background-color: transparent;
+    -fx-padding: 0 0 6 0;
+}
+
+.installed-mod-list .list-cell:filled:hover,
+.installed-mod-list .list-cell:filled:selected {
+    -fx-background-color: transparent;
+}
+
+.installed-mod-row:hover .installed-mod-remove { -fx-opacity: 1; }
+
+.empty-icon {
+    -fx-text-fill: -accent;
+    -fx-font-size: 30px;
+    -fx-opacity: 0.8;
+}
+
+/* Store cards: icon + name header, tighter metadata. */
+.mod-card-badges { -fx-text-fill: -accent; -fx-font-size: 10px; }
+.mod-card-button { -fx-padding: 7 12 7 12; }
+
+/* Remove action: quiet until hovered, so rows read as content not warnings. */
+.installed-mod-remove {
+    -fx-background-color: transparent;
+    -fx-text-fill: -text-2;
+    -fx-font-size: 12px;
+}
+
+.installed-mod-remove:hover {
+    -fx-background-color: derive(-danger, -78%);
+    -fx-text-fill: -danger;
+}
+
+/* ==================================================================
+   Modrinth app shell — sidebar, breadcrumb bar, home cards
+   ================================================================== */
+
+.sidebar {
+    -fx-background-color: -bg-panel;
+    -fx-border-color: transparent -border-soft transparent transparent;
+    -fx-border-width: 0 1 0 0;
+    -fx-padding: 14 10 14 10;
+}
+
+.sidebar-brand-name {
+    -fx-text-fill: -text-1;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}
+
+.sidebar-brand-sub {
+    -fx-text-fill: -text-3;
+    -fx-font-size: 9px;
+    -fx-letter-spacing: 2;
+}
+
+.sidebar-section {
+    -fx-text-fill: -text-3;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-letter-spacing: 1;
+    -fx-padding: 14 0 4 12;
+}
+
+.sidebar-item {
+    -fx-background-color: transparent;
+    -fx-text-fill: -text-2;
+    -fx-font-size: 13px;
+    -fx-alignment: center-left;
+    -fx-padding: 9 12 9 12;
+    -fx-background-radius: 10;
+    -fx-border-color: transparent;
+    -fx-border-radius: 10;
+    -fx-border-width: 1;
+    -fx-graphic-text-gap: 10;
+    -fx-cursor: hand;
+}
+
+.sidebar-item:hover {
+    -fx-background-color: -bg-card;
+    -fx-text-fill: -text-1;
+}
+
+.sidebar-item.active {
+    -fx-background-color: -accent-soft;
+    -fx-text-fill: -accent;
+    -fx-font-weight: bold;
+}
+
+.sidebar-item-icon {
+    -fx-text-fill: -text-3;
+    -fx-font-size: 15px;
+}
+
+.sidebar-item:hover .sidebar-item-icon { -fx-text-fill: -text-1; }
+.sidebar-item.active .sidebar-item-icon { -fx-text-fill: -accent; }
+
+.top-bar {
+    -fx-background-color: -bg;
+    -fx-border-color: transparent transparent -border-soft transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.breadcrumb {
+    -fx-text-fill: -text-3;
+    -fx-font-size: 12px;
+}
+
+/* --- home dashboard -------------------------------------------------- */
+
+.home-hero {
+    -fx-background-color: -bg-card;
+    -fx-background-radius: 16;
+    -fx-border-color: -border-soft;
+    -fx-border-radius: 16;
+    -fx-border-width: 1;
+    -fx-padding: 24 24 24 24;
+}
+
+.home-hero:hover { -fx-border-color: derive(-border-soft, 18%); }
+
+.home-title {
+    -fx-text-fill: -text-1;
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+}
+
+.home-sub {
+    -fx-text-fill: -text-3;
+    -fx-font-size: 12px;
+}
+
+.quick-grid { -fx-padding: 0; }
+
+.quick-card {
+    -fx-background-color: -bg-card;
+    -fx-background-radius: 14;
+    -fx-border-color: transparent;
+    -fx-border-radius: 14;
+    -fx-border-width: 1;
+    -fx-padding: 16 18 16 18;
+    -fx-min-width: 168;
+    -fx-pref-width: 168;
+    -fx-min-height: 94;
+    -fx-cursor: hand;
+}
+
+.quick-card:hover {
+    -fx-background-color: -bg-raised;
+    -fx-border-color: derive(-accent, -35%);
+}
+
+.quick-card-icon {
+    -fx-text-fill: -accent;
+    -fx-font-size: 19px;
+}
+
+.quick-card-label {
+    -fx-text-fill: -text-1;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+}
+
+/* --- Modrinth buttons: green fill, dark ink, no glow ----------------- */
+
+.launch-button {
+    -fx-background-color: -accent;
+    -fx-text-fill: #08130c;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 10;
+    -fx-padding: 11 22 11 22;
+    -fx-effect: null;
+    -fx-translate-y: 0;
+}
+
+.launch-button:hover {
+    -fx-background-color: derive(-accent, 16%);
+    -fx-effect: null;
+    -fx-translate-y: 0;
+}
+
+.launch-button:pressed {
+    -fx-background-color: derive(-accent, -10%);
+    -fx-effect: null;
+    -fx-translate-y: 0;
+}
+
+.launch-button .nav-icon { -fx-text-fill: #08130c; -fx-font-size: 11px; }
+
+.launch-button:disabled {
+    -fx-background-color: -bg-raised;
+    -fx-text-fill: -text-3;
+}
+
+.install-button {
+    -fx-background-color: -accent;
+    -fx-text-fill: #08130c;
+    -fx-font-weight: bold;
+    -fx-background-radius: 10;
+    -fx-padding: 7 14 7 14;
+    -fx-effect: null;
+}
+
+.install-button:hover { -fx-background-color: derive(-accent, 16%); }
+
+.action-button {
+    -fx-background-color: -bg-card;
+    -fx-text-fill: -text-1;
+    -fx-background-radius: 10;
+    -fx-border-color: -border-soft;
+    -fx-border-radius: 10;
+    -fx-padding: 7 12 7 12;
+}
+
+.action-button:hover {
+    -fx-background-color: -bg-raised;
+    -fx-border-color: derive(-accent, -25%);
+}
+
+/* --- surfaces: flat cards, square-ish list chrome -------------------- */
+
+.account-card, .mod-card, .modpack-card {
+    -fx-background-color: -bg-card;
+    -fx-border-color: transparent;
+    -fx-background-radius: 14;
+    -fx-border-radius: 14;
+}
+
+.account-card:hover, .mod-card:hover, .modpack-card:hover, .modpack-card.card-hover {
+    -fx-background-color: -bg-raised;
+    -fx-border-color: derive(-accent, -42%);
+    -fx-translate-y: 0;
+}
+
+.pack-hero, .pack-header, .feature-card, .skin-studio, .logs-card, .overlay-card, .dialog {
+    -fx-background-radius: 16;
+    -fx-border-radius: 16;
+}
+
+.pack-hero { -fx-border-color: transparent; }
+
+.pack-banner, .card-banner {
+    -fx-background-color: linear-gradient(to bottom right, #1f2a25, #1b3a2a 55%, #1f4a33);
+}
+
+.root.light .card-banner, .root.light .pack-banner {
+    -fx-background-color: linear-gradient(to bottom right, #dff7e8, #c9f2d9);
+}
+
+.view { -fx-padding: 22 24 22 24; }
+
+.list-view {
+    -fx-background-color: -bg-card;
+    -fx-border-color: -border-soft;
+    -fx-background-radius: 14;
+    -fx-border-radius: 14;
+}
+
+.text-field, .combo-box, .spinner {
+    -fx-background-color: -bg-inset;
+    -fx-background-radius: 10;
+    -fx-border-color: -border-soft;
+    -fx-border-radius: 10;
+}
+
+.text-field:focused, .combo-box:focused, .spinner:focused {
+    -fx-border-color: -accent;
+}
+
+.account-widget {
+    -fx-background-color: -bg-card;
+    -fx-background-radius: 10;
+    -fx-border-color: transparent;
+    -fx-border-radius: 10;
+    -fx-effect: null;
+}
+
+.account-widget:hover {
+    -fx-background-color: -bg-raised;
+    -fx-border-color: transparent;
+}
+
+.installed-mod-row {
+    -fx-background-color: -bg-card;
+    -fx-border-color: transparent;
+    -fx-background-radius: 12;
+    -fx-border-radius: 12;
+}
+
+.installed-mod-row:hover {
+    -fx-background-color: -bg-raised;
+    -fx-border-color: transparent;
+}
+
+.context-menu, .combo-box-popup .list-view {
+    -fx-background-color: -bg-card;
+    -fx-background-radius: 12;
+    -fx-border-color: -border-soft;
+    -fx-border-radius: 12;
+}
+
+.brand { -fx-text-fill: -text-1; }
+.brand-sub { -fx-text-fill: -text-3; }
+
+.modpack-name { -fx-font-size: 15px; }
+.modpack-card { -fx-padding: 0 0 12 0; }
+
+.hub-tile, .hub-tile-icon, .hub-brand { -fx-text-fill: -text-1; }
+
+
+/* ------------------------------------------------------------------ */
+/* Account edit modal + skin studio                                    */
+/* ------------------------------------------------------------------ */
+
+/* Dialogs adopt the launcher sheet and the live theme tokens, so the
+   content is padded like an in-app card rather than a system panel. */
+.edit-account-dialog {
+    -fx-padding: 18 20 12 20;
+}
+
+.edit-account-dialog > .content {
+    -fx-padding: 0;
+}
+
+.edit-account-dialog .button-bar {
+    -fx-padding: 10 0 0 0;
+}
+
+.field-caption {
+    -fx-text-fill: -text-3;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+}
+
+/* The dialog's APPLY action is the primary button: keep it green. */
+.dialog .button.launch-button {
+    -fx-background-color: -accent;
+    -fx-text-fill: #08130c;
+    -fx-font-weight: bold;
+    -fx-background-radius: 10;
+    -fx-padding: 8 18 8 18;
+}
+
+.dialog .button.launch-button:hover {
+    -fx-background-color: derive(-accent, 16%);
+}
+
+.skin-studio {
+    -fx-padding: 16;
+}
+
+.skin-upload {
+    -fx-padding: 9 12 9 12;
+}
+
+/* Centuria artwork and quieter, consistently spaced surfaces. */
+.root {
+    -bg: #111716;
+    -bg-panel: #141b19;
+    -bg-card: #1b2421;
+    -bg-raised: #25302b;
+    -bg-inset: #101613;
+    -border-soft: #2d3933;
+    -text-1: #f5f2e9;
+    -text-2: #c3ccc5;
+    -text-3: #8f9e93;
+    -accent: #c6a77a;
+    -fx-font-family: "Segoe UI", sans-serif;
+}
+.root.light {
+    -bg: #f5f3ed;
+    -bg-panel: #f7f5ef;
+    -bg-card: #ffffff;
+    -bg-raised: #ece9e0;
+    -bg-inset: #eeece5;
+    -border-soft: #dedbd1;
+    -text-1: #252d28;
+    -text-2: #536056;
+    -text-3: #717d73;
+}
+.sidebar { -fx-padding: 18 12; }
+.sidebar-brand-name { -fx-font-size: 18px; }
+.sidebar-brand-sub { -fx-font-size: 9px; }
+.brand-logo { -fx-effect: null; }
+.sidebar-item { -fx-background-radius: 10; -fx-padding: 10 14; -fx-graphic-text-gap: 12; }
+.sidebar-item.active { -fx-background-color: -accent-soft; }
+.sidebar-item:pressed { -fx-background-color: -bg-raised; }
+.sidebar-section { -fx-padding: 14 12 8 12; }
+.top-bar { -fx-padding: 14 24; -fx-background-color: -bg; }
+.view { -fx-padding: 24; -fx-spacing: 18; }
+.view-title { -fx-font-size: 25px; -fx-font-weight: bold; -fx-text-fill: -text-1; }
+.breadcrumb { -fx-font-size: 12px; -fx-text-fill: -text-3; }
+.mod-card, .feature-card, .modpack-card, .account-card {
+    -fx-background-color: -bg-card;
+    -fx-border-color: -border-soft;
+    -fx-border-width: 1;
+    -fx-background-radius: 16;
+    -fx-border-radius: 16;
+    -fx-effect: null;
+}
+.mod-card:hover, .feature-card:hover, .account-card:hover, .modpack-card:hover {
+    -fx-background-color: -bg-raised;
+    -fx-border-color: derive(-accent, -25%);
+    -fx-translate-y: 0;
+}
+.feature-card { -fx-max-width: 100000px; -fx-padding: 18 20; }
+.mod-card-title { -fx-font-size: 14px; }
+.mod-card-desc { -fx-font-size: 12px; -fx-line-spacing: 2; }
+.mod-card-badges { -fx-text-fill: -text-3; }
+.mod-card-meta { -fx-font-size: 11px; }
+.install-button, .launch-button {
+    -fx-background-color: -accent;
+    -fx-text-fill: #1b211c;
+    -fx-background-radius: 10;
+    -fx-padding: 10 16;
+    -fx-effect: null;
+}
+.install-button:hover, .launch-button:hover { -fx-background-color: derive(-accent, 10%); }
+.install-button:pressed, .launch-button:pressed { -fx-background-color: derive(-accent, -10%); }
+.action-button { -fx-padding: 10 16; -fx-effect: null; }
+.text-field, .combo-box { -fx-padding: 9 12; -fx-background-radius: 10; -fx-border-radius: 10; }
+.text-field:focused { -fx-border-color: -accent; -fx-effect: null; }
+.feature-toggle { -fx-min-width: 82; -fx-pref-width: 96; -fx-padding: 8 16; }
+.card-scroller, .card-scroller > .viewport { -fx-background-color: transparent; -fx-padding: 0; }
+.scroll-bar:vertical { -fx-pref-width: 11; -fx-min-width: 11; }
+.scroll-bar .thumb { -fx-background-color: -border-soft; -fx-background-insets: 2; }
+.scroll-bar .thumb:hover, .scroll-bar .thumb:pressed { -fx-background-color: -text-3; }
+.theme-toggle { -fx-padding: 9 20; -fx-background-radius: 10; -fx-cursor: hand; }
+.theme-toggle:selected { -fx-background-color: -accent-soft; -fx-text-fill: -accent; -fx-border-color: -accent; }
+.console-status { -fx-text-fill: -text-3; -fx-font-size: 11px; }
+
+/* Game library home */
+.play-home { -fx-padding: 26; }
+.game-artwork { -fx-background-radius: 10; }
+.game-artwork-shade {
+    -fx-background-color: linear-gradient(to right, rgba(8,12,14,0.86), rgba(8,12,14,0.18));
+}
+.game-edition { -fx-text-fill: #e7d5b7; -fx-font-size: 11px; -fx-font-weight: bold; }
+.game-title { -fx-text-fill: white; -fx-font-size: 38px; -fx-font-weight: bold; }
+.game-summary { -fx-text-fill: #d5dad4; -fx-font-size: 13px; }
+.game-launch-strip { -fx-padding: 18 24; -fx-background-color: rgba(12,16,18,0.88); }
+.launch-field-label { -fx-text-fill: #b8c1b9; -fx-font-size: 10px; }
+.game-launch-strip .combo-box { -fx-background-color: #202827; -fx-border-color: #39423e; }
+.game-launch-strip .combo-box .list-cell { -fx-text-fill: #f7f3eb; }
+.home-launch { -fx-font-size: 15px; -fx-padding: 14 32; -fx-background-radius: 6; }
+.home-text-button { -fx-background-color: transparent; -fx-text-fill: -accent; -fx-cursor: hand; -fx-padding: 8 10; -fx-font-size: 12px; }
+.home-text-button:hover { -fx-background-color: -accent-soft; -fx-background-radius: 6; }
+.home-pack-list { -fx-background-color: -bg-panel; -fx-background-radius: 8; }
+.home-pack-row { -fx-padding: 14 18; -fx-border-color: transparent transparent -border-soft transparent; -fx-border-width: 0 0 1 0; }
+.home-pack-row.selected { -fx-background-color: -accent-soft; }
+.home-pack-name { -fx-text-fill: -text-1; -fx-font-size: 13px; -fx-font-weight: bold; }
+.home-pack-detail { -fx-text-fill: -text-3; -fx-font-size: 11px; }
+.home-console > .title { -fx-background-color: -bg-panel; -fx-padding: 10 14; }
+.home-console > .title > .text { -fx-fill: -text-3; }
+.home-console > .content { -fx-background-color: -bg-panel; -fx-border-color: -border-soft; -fx-padding: 10; }
+
+.root.light .game-launch-strip .combo-box .list-cell { -fx-text-fill: #f7f3eb; }
+
+/* Native Windows dialogs already have their own rounded frame. Avoid exposing
+   JavaFX's white scene fill at the corners of the themed dialog pane. */
+.dialog { -fx-background-radius: 0; -fx-border-radius: 0; }
+
+.support-note { -fx-text-fill: -text-3; -fx-font-size: 11px; }
+.launch-stage { -fx-text-fill: -text-1; -fx-font-weight: bold; }
+.launch-account { -fx-text-fill: #e8e2d8; -fx-font-size: 11px; }
+.pack-actions { -fx-background-color: -bg-raised; -fx-background-radius: 9; -fx-padding: 7 12; -fx-text-fill: -text-1; }
+.pack-actions > .label { -fx-text-fill: -text-1; }
+.pack-actions .arrow { -fx-background-color: -text-2; }
+.console-pane .progress-bar { -fx-accent: -accent; }
+.console-pane { -fx-padding: 10; -fx-spacing: 8; }
+
+/* Both the disclosure header and its content use the active scene palette. */
+.titled-pane { -fx-text-fill: -text-1; -fx-background-color: transparent; }
+.titled-pane > .title { -fx-background-color: -bg-panel; -fx-background-radius: 10 10 0 0; -fx-padding: 10 14; }
+.titled-pane > .title > .text { -fx-fill: -text-1; }
+.titled-pane > .title > .arrow-button .arrow { -fx-background-color: -text-2; }
+.titled-pane > .content { -fx-background-color: -bg-panel; -fx-border-color: -border-soft; -fx-padding: 12; }
+.titled-pane:collapsed > .title { -fx-background-radius: 10; }
+
+/* Native JavaFX dialogs must use the same palette as their owner scene. */
+.dialog-pane { -fx-background-color: -bg-panel; -fx-text-fill: -text-1; }
+.dialog-pane .label { -fx-text-fill: -text-1; }
+.dialog-pane > .button-bar > .container { -fx-background-color: -bg-panel; }
+.dialog-pane:header .header-panel { -fx-background-color: -bg-panel; }
+
+
+/* Focused three-step Microsoft sign-in; all colors follow the owning theme. */
+.microsoft-dialog { -fx-font-size: 14px; }
+.auth-body { -fx-padding: 20 22; }
+.auth-title { -fx-font-size: 24px; -fx-font-weight: bold; }
+.microsoft-dialog .auth-subtitle { -fx-text-fill: -text-2; -fx-font-size: 13px; }
+.auth-step-title { -fx-font-size: 14px; -fx-font-weight: bold; }
+.auth-code-box { -fx-background-color: -bg-inset; -fx-background-radius: 10; -fx-border-color: -border-soft; -fx-border-radius: 10; -fx-padding: 12 14; }
+.auth-device-code { -fx-font-family: "Consolas", "Courier New", monospace; -fx-font-size: 28px; -fx-font-weight: bold; }
+.auth-status-box { -fx-background-color: -bg-raised; -fx-background-radius: 10; -fx-padding: 12 14; }
+.auth-status-box.auth-error { -fx-border-color: -border-soft; -fx-border-radius: 10; }
+.microsoft-dialog .auth-privacy { -fx-text-fill: -text-2; -fx-font-size: 12px; }
+.auth-scroll, .auth-scroll > .viewport { -fx-background-color: transparent; -fx-border-color: transparent; }
+.microsoft-dialog .button { -fx-font-size: 14px; }
+
+/* Compact account connection panel. */
+.microsoft-dialog .auth-title { -fx-font-size: 26px; }
+.auth-code-box { -fx-padding: 18; -fx-background-radius: 14; -fx-border-radius: 14; }
+.auth-code-heading { -fx-text-fill: -text-3; -fx-font-size: 11px; -fx-font-weight: bold; }
+.auth-device-code, .auth-code-placeholder { -fx-font-family: "Consolas"; -fx-font-size: 36px; -fx-font-weight: bold; }
+.auth-code-placeholder { -fx-text-fill: -text-3; }
+.auth-status-box { -fx-background-color: transparent; -fx-padding: 0; }
+.auth-status-box.auth-error { -fx-background-color: -bg-raised; -fx-padding: 16; }
+
+/* Account workspace and common outline navigation. */
+.ui-icon .icon-stroke { -fx-fill: transparent; -fx-stroke: -text-2; -fx-stroke-width: 1.8; -fx-stroke-line-cap: round; -fx-stroke-line-join: round; }
+.sidebar-item .ui-icon .icon-stroke { -fx-stroke: -text-3; }
+.sidebar-item:hover .ui-icon .icon-stroke { -fx-stroke: -text-1; }
+.sidebar-item.active .ui-icon .icon-stroke { -fx-stroke: -accent; }
+.account-count { -fx-background-color: -bg-raised; -fx-background-radius: 8; -fx-padding: 3 8; -fx-text-fill: -text-2; -fx-font-size: 12px; }
+.account-welcome { -fx-background-color: linear-gradient(to bottom right, -bg-card, -bg-panel); -fx-border-color: -border-soft; -fx-border-radius: 20; -fx-background-radius: 20; -fx-padding: 32; }
+.account-provider { -fx-text-fill: -text-2; -fx-font-size: 13px; }
+.account-welcome-title { -fx-font-size: 30px; -fx-font-weight: bold; -fx-text-fill: -text-1; }
+.account-welcome-help { -fx-font-size: 14px; -fx-text-fill: -text-2; -fx-padding: 0 0 8 0; }
+.account-connect-button { -fx-padding: 13 20; -fx-graphic-text-gap: 10; -fx-font-size: 14px; }
+.account-add-button { -fx-graphic-text-gap: 9; }
+.account-art-back { -fx-background-color: -bg-raised; -fx-background-radius: 20; -fx-border-color: -border-soft; -fx-border-radius: 20; }
+.account-art-front { -fx-background-color: -bg-panel; -fx-background-radius: 20; -fx-border-color: -accent; -fx-border-radius: 20; }
+.account-art-portrait { -fx-background-color: -accent-soft; -fx-background-radius: 24; }
+.account-art-portrait .icon-stroke { -fx-stroke: -accent; -fx-stroke-width: 1.5; }
+.account-art-line { -fx-background-color: -border-soft; -fx-background-radius: 4; }
+.profile-card { -fx-padding: 20; -fx-background-radius: 18; -fx-border-radius: 18; -fx-border-color: -border-soft; -fx-effect: null; }
+.profile-card:selected-account { -fx-border-color: -accent; -fx-background-color: -bg-card; }
+.profile-card .account-name { -fx-font-size: 18px; -fx-font-weight: bold; }
+.account-monogram { -fx-background-color: -accent-soft; -fx-background-radius: 16; }
+.account-avatar-letter { -fx-font-size: 26px; -fx-font-weight: bold; -fx-text-fill: -accent; }
+.account-provider-small { -fx-font-size: 12px; -fx-text-fill: -text-3; }
+.account-active-badge { -fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: -text-1; -fx-background-color: -accent-soft; -fx-background-radius: 6; -fx-padding: 2 6; }
+.account-menu { -fx-background-color: transparent; -fx-border-color: transparent; -fx-padding: 4; }
+.account-menu > .arrow-button { -fx-padding: 0; }
+.account-menu > .arrow-button > .arrow { -fx-background-color: transparent; -fx-shape: ""; -fx-padding: 0; }
+.account-use:disabled { -fx-opacity: 0.75; }
+.view .check-box { -fx-text-fill: -text-2; }
+.view .check-box > .box { -fx-background-color: -bg-inset; -fx-border-color: -border-soft; -fx-border-radius: 4; -fx-background-radius: 4; }
+.view .check-box:selected > .box > .mark { -fx-background-color: -accent; }
+
+/* Modpack library tiles. Muted covers stay local; custom images are center-cropped. */
+.pack-library-card { -fx-padding: 10; -fx-background-radius: 20; -fx-border-radius: 20; -fx-effect: null; }
+.pack-library-card:focused { -fx-border-color: -accent; }
+.pack-cover { -fx-background-radius: 12; }
+.pack-cover.forest { -fx-background-color: linear-gradient(to bottom right,#294b3c,#14251f); }
+.pack-cover.slate { -fx-background-color: linear-gradient(to bottom right,#3b4c5b,#1b252d); }
+.pack-cover.copper { -fx-background-color: linear-gradient(to bottom right,#594733,#2c241d); }
+.pack-cover.plum { -fx-background-color: linear-gradient(to bottom right,#514252,#29232c); }
+.pack-cover-motif .icon-stroke { -fx-stroke: rgba(255,255,255,0.22); -fx-stroke-width: 1.4; }
+.pack-cover-shade { -fx-background-color: linear-gradient(to top,rgba(0,0,0,0.15),transparent); }
+.pack-cover-badge { -fx-background-color: rgba(10,13,16,0.66); -fx-text-fill: white; -fx-padding: 5 8; -fx-background-radius: 7; -fx-font-size: 11px; -fx-graphic-text-gap: 4; }
+.pack-cover-badge .icon-stroke { -fx-stroke: white; }
+.pack-card-menu { -fx-background-color: rgba(10,13,16,0.55); -fx-border-color: transparent; -fx-background-radius: 8; -fx-padding: 5 6; }
+.pack-card-menu .icon-stroke { -fx-stroke: white; }
+.pack-card-menu > .arrow-button { -fx-padding: 0; }
+.pack-card-menu > .arrow-button > .arrow { -fx-background-color: transparent; -fx-shape: ""; -fx-padding: 0; }
+.pack-tile-content { -fx-padding: 14 8 8 8; }
+.pack-tile-name { -fx-text-fill: -text-1; -fx-font-size: 18px; -fx-font-weight: bold; }
+.pack-version-chip, .pack-loader-chip { -fx-font-size: 11px; -fx-padding: 3 8; -fx-background-radius: 6; -fx-text-fill: -text-2; -fx-background-color: -bg-inset; }
+.pack-version-chip { -fx-text-fill: -text-1; }
+.pack-tile-meta { -fx-font-size: 12px; -fx-text-fill: -text-3; }
+.card-launch { -fx-graphic-text-gap: 8; -fx-font-size: 13px; -fx-padding: 9 14; }
+.card-launch .icon-stroke, .new-pack-button .icon-stroke { -fx-stroke: #101215; }
+.pack-empty-welcome { -fx-background-color: -bg-card; -fx-background-radius: 20; -fx-border-color: -border-soft; -fx-border-radius: 20; -fx-padding: 32; }
+.pack-empty-icon .icon-stroke { -fx-stroke: -accent; -fx-stroke-width: 1.5; }
+.danger-menu-item .label { -fx-text-fill: -danger; }
+.modpack-detail .pack-hero { -fx-background-radius: 18; -fx-border-radius: 18; }
+.modpack-detail .back-button, .modpack-detail .action-button, .modpack-detail .hero-launch { -fx-graphic-text-gap: 8; }
+
+.home-pack-row { -fx-cursor: hand; }
+.home-pack-row:hover { -fx-background-color: -accent-soft; }
+.home-pack-row:focused { -fx-border-color: -accent; -fx-border-width: 1; }
+
+/* Categorized settings */
+.settings-category { -fx-alignment: center-left; -fx-padding: 13 16; -fx-background-color: transparent; -fx-border-color: transparent; -fx-background-radius: 10; -fx-border-radius: 10; -fx-text-fill: -text-2; -fx-cursor: hand; }
+.settings-category:hover { -fx-background-color: -bg-card; }
+.settings-category:selected { -fx-background-color: -accent-soft; -fx-text-fill: -accent; -fx-font-weight: bold; }
+.settings-category:focused { -fx-border-color: -accent; }
+.settings-page-title { -fx-font-size: 23; -fx-font-weight: bold; -fx-text-fill: -text-1; }
+.settings-card { -fx-padding: 22; -fx-background-color: -bg-card; -fx-background-radius: 16; -fx-border-radius: 16; -fx-border-color: -border-soft; }
+.settings-theme-choice { -fx-padding: 12; -fx-background-radius: 12; -fx-border-radius: 12; -fx-cursor: hand; }
+.settings-theme-preview { -fx-min-width: 88; -fx-max-width: 88; -fx-min-height: 42; -fx-max-height: 42; -fx-background-radius: 7; -fx-border-radius: 7; -fx-border-color: #738078; -fx-border-width: 1; }
+.settings-theme-preview.preview-dark { -fx-background-color: linear-gradient(to right, #202b26 26%, #101714 26%); }
+.settings-theme-preview.preview-light { -fx-background-color: linear-gradient(to right, #dae2dd 26%, #f6f8f5 26%); }
+.settings-theme-preview.preview-system { -fx-background-color: linear-gradient(to right, #202b26 50%, #f6f8f5 50%); }
+
+/* Mod discovery and installation */
+.catalog-target { -fx-padding: 10 14; -fx-background-color: -bg-card; -fx-background-radius: 12; }
+.catalog-search-bar .text-field { -fx-padding: 13 16; }
+.catalog-tab-active { -fx-background-color: -accent-soft; -fx-border-color: -accent; -fx-text-fill: -accent; }
+.catalog-card { -fx-padding: 16; -fx-background-radius: 16; -fx-border-radius: 16; -fx-effect: null; }
+.catalog-card:hover { -fx-border-color: -accent; -fx-effect: null; }
+.catalog-card .mod-card-title { -fx-font-size: 16; }
+.catalog-card .mod-card-desc { -fx-font-size: 12; -fx-text-fill: -text-2; }
+.catalog-card .mod-card-badges { -fx-font-size: 11; }
+.catalog-card .mod-support-good { -fx-text-fill: -text-2; }
+.catalog-card .mod-support-check { -fx-text-fill: -accent; }
+.catalog-card .mod-card-button .icon-stroke { -fx-stroke: #101215; }
+.catalog-empty { -fx-padding: 30; -fx-background-color: -bg-panel; -fx-background-radius: 16; }
+
+/* Installed mods keep a distinct pale mint action, independent of accent. */
+.catalog-card .mod-card-button.mod-installed-action { -fx-background-color: #c8efd9; -fx-text-fill: #174d31; -fx-padding: 7 34; }
+.catalog-card .mod-card-button.mod-installed-action:hover { -fx-background-color: #b7e7cb; }
+.catalog-card .mod-card-button.mod-installed-action:pressed { -fx-background-color: #a5d9bc; }
+.catalog-card .mod-card-button.mod-installed-action:disabled { -fx-opacity: 1; }
+.mod-installed-tick .icon-stroke { -fx-stroke: #246044; }
+
+/* Muted, aligned vector icons in pack action menus. */
+.context-menu .menu-item .ui-icon .icon-stroke { -fx-stroke: -text-2; }
+.context-menu .menu-item:focused .ui-icon .icon-stroke { -fx-stroke: -accent; }
+.context-menu .menu-item.danger-menu-item .ui-icon .icon-stroke { -fx-stroke: -danger; }
+
+/* Feature discovery and committed-state switches. */
+.features-target { -fx-padding: 10 14; -fx-background-color: -bg-card; -fx-background-radius: 12; }
+.features-page .feature-filter { -fx-padding: 10 14; -fx-background-radius: 10; -fx-border-radius: 10; -fx-background-color: -bg-card; -fx-border-color: -border-soft; -fx-text-fill: -text-2; -fx-cursor: hand; }
+.features-page .feature-filter:selected { -fx-background-color: -accent-soft; -fx-border-color: -accent; -fx-text-fill: -accent; }
+.feature-summary { -fx-text-fill: -text-3; -fx-font-size: 12; }
+.features-page .feature-card { -fx-background-radius: 14; -fx-border-radius: 14; -fx-padding: 18; -fx-effect: null; }
+.features-page .feature-card:hover { -fx-background-color: -bg-card; -fx-border-color: -accent; -fx-effect: null; }
+.features-page .feature-active-card { -fx-border-color: -accent-soft; }
+.feature-symbol { -fx-background-color: -bg-inset; -fx-background-radius: 12; }
+.feature-active-card .feature-symbol .icon-stroke { -fx-stroke: -accent; }
+.features-page .feature-toggle { -fx-background-color: transparent; -fx-border-color: transparent; -fx-padding: 8; -fx-background-radius: 10; -fx-border-radius: 10; -fx-min-width: 116; -fx-pref-width: 116; }
+.features-page .feature-toggle:hover { -fx-background-color: -bg-raised; }
+.features-page .feature-toggle:focused { -fx-border-color: -accent; }
+.feature-switch { -fx-background-radius: 999; }
+.feature-switch.switch-on { -fx-background-color: -accent; }
+.feature-switch.switch-off { -fx-background-color: -border-soft; }
+.feature-switch-thumb { -fx-fill: #ffffff; }
+.features-empty { -fx-background-color: -bg-panel; -fx-background-radius: 16; -fx-padding: 28; }
+
+.features-page .feature-toggle.feature-off { -fx-text-fill: -text-2; }
+.root.light .features-page .feature-toggle.feature-on { -fx-text-fill: -text-1; }
+
+.features-page .feature-status-error { -fx-text-fill: -danger; }
+
+/* Play uses the same theme surfaces and compact actions as the library. */
+.play-home { -fx-padding: 24; }
+.play-featured { -fx-background-color: -bg-card; -fx-background-radius: 14; -fx-border-color: -border-soft; -fx-border-radius: 14; }
+.play-home .game-title { -fx-font-size: 32; }
+.play-home .game-artwork-shade { -fx-background-color: linear-gradient(to right,rgba(8,12,14,.87),rgba(8,12,14,.27)); }
+.play-hero-stat { -fx-text-fill: #e1e8e1; -fx-font-size: 12; }
+.play-hero-stat .icon-stroke { -fx-stroke: #e1e8e1; }
+.play-home .game-launch-strip { -fx-padding: 20 24; -fx-background-color: -bg-card; }
+.play-home .launch-field-label { -fx-text-fill: -text-3; -fx-font-size: 11; }
+.play-home .game-launch-strip .combo-box { -fx-background-color: -bg-inset; -fx-border-color: -border-soft; }
+.play-home .game-launch-strip .combo-box .list-cell, .root.light .play-home .game-launch-strip .combo-box .list-cell { -fx-text-fill: -text-1; }
+.play-home .launch-account { -fx-text-fill: -text-2; }
+.play-home .home-launch { -fx-background-radius: 10; -fx-padding: 13 26; }
+.play-home .home-launch .icon-stroke { -fx-stroke: #101215; }
+.play-home .home-pack-list { -fx-background-color: transparent; -fx-spacing: 8; }
+.play-home .home-pack-row { -fx-background-color: -bg-card; -fx-background-radius: 12; -fx-border-radius: 12; -fx-border-color: -border-soft; -fx-border-width: 1; -fx-padding: 12 16; }
+.play-home .home-pack-row:hover { -fx-background-color: -bg-raised; }
+.play-home .home-pack-row.selected { -fx-background-color: -accent-soft; -fx-border-color: -accent; }
+.play-home .home-pack-row:focused { -fx-border-color: -accent; }
+.play-pack-symbol { -fx-background-color: -bg-inset; -fx-background-radius: 10; }
+.home-pack-row.selected .play-pack-symbol .icon-stroke { -fx-stroke: -accent; }
+.play-selected-mark { -fx-background-color: -accent-soft; -fx-background-radius: 999; }
+.play-selected-mark .icon-stroke { -fx-stroke: -accent; }
+.play-library-count { -fx-text-fill: -text-3; -fx-font-size: 11; }
+
+/* Optional MRPACK files use virtualized, theme-aware rows. */
+.mrpack-options { -fx-background-color: -bg-inset; -fx-padding: 4; -fx-border-color: -border-soft; }
+.mrpack-options .list-cell { -fx-background-color: transparent; -fx-padding: 8; }
+.mrpack-options .list-cell:filled:hover { -fx-background-color: -bg-raised; }
+.mrpack-optional { -fx-text-fill: -text-2; }
+.mrpack-optional > .box { -fx-background-color: -bg-inset; -fx-border-color: -border-soft; -fx-border-radius: 4; -fx-background-radius: 4; }
+.mrpack-optional:selected > .box > .mark { -fx-background-color: -accent; }
+
+/* Pack detail utilities: flexible rows, inherited theme tokens. */
+.pack-shortcuts { -fx-padding: 0 0 2 0; }
+.pack-shortcut { -fx-padding: 10 16; -fx-graphic-text-gap: 8; }
+.modpack-detail .stat-chip .icon-stroke { -fx-stroke: #edecf8; }
+.pack-rename-art .icon-stroke { -fx-stroke: -accent; }
+#rename-pack-name { -fx-padding: 12 14; -fx-font-size: 15px; }
+
+.modpack-detail .hero-launch .icon-stroke { -fx-stroke: #101215; }
+
+/* Installed mod controls keep disabled files visible and preserve virtualized rows. */
+.installed-mod-row { -fx-min-height: 80; -fx-max-height: 80; }
+.mod-disabled { -fx-background-color: derive(-bg-card, -4%); }
+.mod-disabled .installed-mod-name { -fx-text-fill: -text-3; }
+.mod-state-enabled { -fx-font-size: 10px; -fx-text-fill: -accent; }
+.mod-state-disabled { -fx-font-size: 10px; -fx-text-fill: -text-3; }
+.mod-row-update { -fx-padding: 8; -fx-min-width: 34; -fx-max-width: 34; }
+.mod-state-switch { -fx-padding: 8 3; -fx-cursor: hand; }
+.mod-state-switch .box { -fx-background-color: -border-soft; -fx-background-radius: 20; -fx-border-color: transparent; -fx-padding: 4 10; }
+.mod-state-switch .mark { -fx-background-color: -text-3; -fx-shape: "M0 5 A5 5 0 1 0 10 5 A5 5 0 1 0 0 5"; -fx-min-width: 10; -fx-min-height: 10; }
+.mod-state-switch:selected .box { -fx-background-color: -accent; -fx-padding: 4 10; }
+.mod-state-switch:selected .mark { -fx-background-color: -bg-inset; }
+.mod-state-switch:focused .box { -fx-border-color: -accent; -fx-border-radius: 20; }
+.mod-update-review { -fx-background-color: -bg-inset; -fx-background-radius: 12; }
+.mod-update-review .list-cell { -fx-background-color: transparent; -fx-padding: 10; }
+
+/* Per-pack multi-selection; only recycled visible cells own controls. */
+.mod-selection-bar { -fx-padding: 0 2 2 2; -fx-min-height: 32; }
+.mod-selection-bar .button { -fx-padding: 7 11; -fx-graphic-text-gap: 6; }
+.mod-multi-select { -fx-text-fill: -text-2; -fx-cursor: hand; -fx-padding: 5 3; }
+.mod-multi-select .box { -fx-background-color: -bg-inset; -fx-background-radius: 5; -fx-border-radius: 5; -fx-border-width: 1; -fx-border-color: -border-soft; -fx-padding: 4; }
+.mod-multi-select:selected .box, .mod-multi-select:indeterminate .box { -fx-background-color: -accent; -fx-border-color: -accent; }
+.mod-multi-select:selected .mark, .mod-multi-select:indeterminate .mark { -fx-background-color: -bg-inset; }
+.mod-multi-select:focused .box { -fx-border-color: -accent; }
+.installed-mod-row.mod-row-selected { -fx-background-color: -accent-soft; -fx-border-color: -accent; -fx-border-width: 1; -fx-border-radius: 12; -fx-background-radius: 12; }
+
+.view .check-box.mod-multi-select:selected > .box,
+.view .check-box.mod-multi-select:indeterminate > .box { -fx-background-color: -accent; -fx-border-color: -accent; }
+.view .check-box.mod-multi-select:selected > .box > .mark,
+.view .check-box.mod-multi-select:indeterminate > .box > .mark { -fx-background-color: -bg-inset; }
+.view .check-box.mod-multi-select:indeterminate > .box > .mark { -fx-shape: "M0 2 H10 V4 H0 Z"; }
+
+/* Play workspace: a clear launch surface, local setup and quiet shortcuts. */
+.play-home { -fx-padding: 24; }
+.play-home .view-title { -fx-font-size: 28; }
+.play-home .game-title { -fx-font-size: 36; -fx-text-fill: #fffdf7; }
+.play-home .game-summary { -fx-text-fill: #e0e8df; }
+.play-home .game-artwork-shade { -fx-background-color: linear-gradient(to right,rgba(5,12,13,.92),rgba(5,12,13,.15)); }
+.play-home .game-edition { -fx-text-fill: #dac298; -fx-font-size: 10; }
+.play-home .game-launch-strip { -fx-padding: 18 24; }
+.play-home .home-launch { -fx-padding: 13 26; -fx-min-height: 48; }
+.play-home .launch-account { -fx-font-size: 11; }
+.home-sign-in { -fx-font-size: 11; -fx-padding: 0; }
+.home-setup { -fx-padding: 24; -fx-background-color: -bg-card; -fx-background-radius: 14; -fx-border-color: -border-soft; -fx-border-radius: 14; }
+.home-setup-heading { -fx-text-fill: -text-3; -fx-font-size: 10; -fx-font-weight: bold; }
+.home-setup-value { -fx-text-fill: -text-1; -fx-font-size: 13; -fx-graphic-text-gap: 10; }
+.home-dock-action { -fx-background-color: -bg-panel; -fx-border-color: -border-soft; -fx-background-radius: 12; -fx-border-radius: 12; -fx-padding: 17 18; -fx-alignment: center-left; -fx-cursor: hand; }
+.home-dock-action:hover { -fx-background-color: -bg-raised; -fx-border-color: -accent; }
+.home-dock-action:focused { -fx-border-color: -accent; }
+.home-dock-action .icon-stroke { -fx-stroke: -accent; }
+.home-dock-title { -fx-text-fill: -text-1; -fx-font-size: 13; -fx-font-weight: bold; }
+.home-dock-hint { -fx-text-fill: -text-3; -fx-font-size: 11; }
+.play-home .home-pack-row { -fx-padding: 12 16; }
+.play-home .home-pack-name { -fx-font-size: 13; }
+
+/* Account skin studio: an event-driven character stage, with a quiet editing column. */
+.skin-studio { -fx-padding: 22; -fx-background-color: -bg-card; -fx-background-radius: 18; -fx-border-color: -border-soft; -fx-border-radius: 18; }
+.studio-name { -fx-font-size: 24; -fx-font-weight: bold; -fx-text-fill: -text-1; }
+.studio-stage { -fx-padding: 18; -fx-background-color: linear-gradient(to bottom,-bg-panel,-bg-inset); -fx-background-radius: 14; -fx-border-color: -border-soft; -fx-border-radius: 14; }
+.studio-eyebrow { -fx-text-fill: -text-3; -fx-font-size: 10; -fx-font-weight: bold; }
+.studio-canvas { -fx-background-color: radial-gradient(center 50% 48%,radius 62%,-accent-soft,transparent); -fx-background-radius: 12; }
+.studio-floor { -fx-fill: -text-3; -fx-opacity: .13; }
+.studio-gesture { -fx-text-fill: -text-3; -fx-font-size: 10; }
+.studio-title { -fx-font-size: 23; -fx-font-weight: bold; -fx-text-fill: -text-1; }
+.studio-editor { -fx-padding: 8 0; }
+.studio-toggle { -fx-background-color: -bg-inset; -fx-border-color: -border-soft; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 9 12; -fx-text-fill: -text-2; -fx-cursor: hand; -fx-font-size: 11; }
+.studio-toggle:selected { -fx-background-color: -accent-soft; -fx-border-color: -accent; -fx-text-fill: -text-1; }
+.studio-toggle:hover { -fx-background-color: -bg-raised; }
+.studio-compare { -fx-padding: 6 9; -fx-font-size: 10; }
+.studio-tool { -fx-padding: 8; -fx-background-color: -bg-inset; -fx-border-color: -border-soft; -fx-background-radius: 8; -fx-border-radius: 8; -fx-cursor: hand; }
+.studio-tool:hover { -fx-border-color: -accent; }
+.studio-drop { -fx-background-color: -bg-inset; -fx-border-style: segments(4,4); -fx-border-color: -border-soft; -fx-border-radius: 12; -fx-background-radius: 12; -fx-padding: 18; -fx-wrap-text: true; -fx-content-display: top; -fx-graphic-text-gap: 10; }
+.studio-drop:hover { -fx-border-color: -accent; -fx-background-color: -accent-soft; }
+.studio-filename { -fx-font-size: 11; -fx-text-fill: -text-2; }
+.studio-message { -fx-text-fill: -text-2; -fx-font-size: 12; }
+.studio-apply { -fx-background-radius: 10; }
+
+/* Render Linux hover hints in the existing scene, including under Hyprland. */
+.scene-hint {
+    -fx-background-color: -bg-raised;
+    -fx-text-fill: -text-1;
+    -fx-border-color: -border-soft;
+    -fx-border-width: 1;
+    -fx-background-radius: 7;
+    -fx-border-radius: 7;
+    -fx-padding: 7 10;
+    -fx-font-size: 12px;
+}
+
+/* Local launcher migration review */
+.modrinth-migration .check-box { -fx-text-fill: -text-1; -fx-font-weight: bold; }
+.modrinth-migration .check-box:disabled { -fx-opacity: 0.65; }
+.modrinth-migration .button { -fx-min-width: -1; }
+
+/* Loader identity chips: vector graphics share each loader's accent. */
+.loader-badge { -fx-background-color: -bg-raised; -fx-border-color: -border-soft; -fx-border-radius: 18; -fx-background-radius: 18; -fx-padding: 3 8; -fx-font-size: 11; }
+.loader-badges { -fx-alignment: center-left; }
+
+.loader-stroke { -fx-stroke: -loader-accent; }
+.loader-badge { -fx-text-fill: -loader-accent; }
+.root.light .loader-stroke { -fx-stroke: derive(-loader-accent, -45%); }
+.root.light .loader-badge { -fx-text-fill: derive(-loader-accent, -45%); }
+
+.loader-badge { -loader-accent: -text-2; }
+
+.skin-history { -fx-padding: 12 0 0 0; -fx-border-color: -border-soft transparent transparent transparent; -fx-border-width: 1 0 0 0; }
+.skin-history-card { -fx-padding: 7 5; -fx-min-width: 62; -fx-max-width: 82; -fx-background-color: -bg-inset; -fx-background-radius: 10; -fx-border-radius: 10; -fx-border-color: -border-soft; }
+.skin-history-card:hover, .skin-history-card:focused { -fx-border-color: -accent; -fx-background-color: -accent-soft; }
+.skin-history-select { -fx-text-fill: -accent; -fx-font-size: 10; }
+
+.legal-footer { -fx-background-color: -bg-panel; -fx-padding: 7 16; -fx-border-color: -border-soft transparent transparent transparent; -fx-border-width: 1 0 0 0; }
+.legal-disclaimer { -fx-text-fill: -text-2; -fx-font-size: 10; }
+#legal-text { -fx-font-family: sans-serif; -fx-font-size: 12; }

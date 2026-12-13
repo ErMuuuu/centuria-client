@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "centuria-features",
+  "version": "${version}",
+  "name": "Centuria Features",
+  "description": "Shared camera, visual and movement features with runtime Minecraft adapters.",
+  "environment": "client",
+  "entrypoints": { "client": ["dev.freebuff.runtime.FeaturesRuntime"] },
+  "mixins": ["centuria-runtime.mixins.json"],
+  "depends": { "fabricloader": ">=0.16.0", "minecraft": "*", "java": ">=8" }
+}

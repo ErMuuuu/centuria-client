@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "freebuff",
+  "version": "${version}",
+  "name": "Centuria Client",
+  "description": "Centuria client — modern (1.21.1) adapter. Version-agnostic core is bundled.",
+  "authors": ["you"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["dev.freebuff.modern.Activator"]
+  },
+  "mixins": ["freebuff-modern.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21"
+  }
+}

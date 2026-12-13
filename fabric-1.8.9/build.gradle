@@ -1,0 +1,45 @@
+plugins {
+    id 'fabric-loom'
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_1_8
+    targetCompatibility = JavaVersion.VERSION_1_8
+    withSourcesJar()
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.legacyMinecraft}"
+    mappings "net.legacyfabric:yarn:${project.legacyYarn}:v2"
+    modImplementation "net.fabricmc:fabric-loader:${project.legacyLoader}"
+
+
+    // Version-agnostic core, nested into the published jar.
+    implementation project(path: ':core')
+    include project(path: ':core')
+}
+
+// Discord RPC library - supports Java 8+
+// (already added as compile-only in core module, included via implementation project(path: ':core'))
+// Uncomment the following line if needed directly:
+// implementation 'dev.firstdark.discordrpc:discord-rpc:1.0.4'
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') {
+        expand 'version': project.version
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.release = 8
+}
+dependencies {
+    implementation project(':presence')
+    include project(':presence')
+    include 'dev.firstdark.discordrpc:discord-rpc:1.0.4'
+}
+
+loom {
+    intermediaryUrl = 'https://maven.legacyfabric.net/net/legacyfabric/intermediary/%1$s/intermediary-%1$s-v2.jar'
+}

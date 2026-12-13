@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Token replacement is supplied only to the child process environment, never written here. -->
+<Configuration status="OFF">
+  <Appenders>
+    <Console name="Console" target="SYSTEM_OUT">
+      <PatternLayout pattern="[%d{HH:mm:ss}] [%t/%level]: %msg%n%throwable">
+        <Replace regex="${env:CENTURIA_LOG_REDACTION_PATTERN}" replacement="[REDACTED]"/>
+      </PatternLayout>
+    </Console>
+    <File name="GameFile" fileName="logs/latest.log" append="false">
+      <PatternLayout pattern="[%d{HH:mm:ss}] [%t/%level]: %msg%n%throwable">
+        <Replace regex="${env:CENTURIA_LOG_REDACTION_PATTERN}" replacement="[REDACTED]"/>
+      </PatternLayout>
+    </File>
+  </Appenders>
+  <Loggers><Root level="info"><AppenderRef ref="Console"/><AppenderRef ref="GameFile"/></Root></Loggers>
+</Configuration>

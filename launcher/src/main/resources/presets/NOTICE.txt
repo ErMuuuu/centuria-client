@@ -1,0 +1,15 @@
+Centuria Performance includes the complete client content of the following pinned upstream pack:
+Fabulously Optimized 15.0.0-beta.6 — Minecraft 26.3 / Fabric Loader 0.20.1
+Project: https://modrinth.com/modpack/fabulously-optimized
+Version: https://modrinth.com/modpack/fabulously-optimized/version/2th14sUv
+Upstream pack license: BSD-3-Clause; mod authors retain their individual licenses.
+Centuria is an independent launcher and is not an official Fabulously Optimized distribution.
+
+No Fabulously Optimized modpack binaries or upstream overrides are embedded in the launcher JAR.
+The separate bundled Fabric API dependency is described in THIRD-PARTY-NOTICES.txt.
+The original mrpack is downloaded from Modrinth CDN when the user opens/launches this suggestion.
+The archive is SHA-512 verified; every indexed file is size/SHA-1/SHA-512 verified by the mrpack importer.
+All client-side files and original overrides, configs, credits and resource packs are retained.
+Original mod licenses remain inside the unmodified downloaded JARs.
+This snapshot includes 48 mod JARs, two indexed resource packs and 50 override files
+(including the Mod Menu Helper resource pack). No measured FPS gain is promised.
