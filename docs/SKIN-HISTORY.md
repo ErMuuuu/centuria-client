@@ -1,24 +1,21 @@
-# Disk tabanlı kostüm geçmişi
+# Disk-backed skin history
 
-Hesaplar sayfasındaki 3D önizlemenin altında, küçük statik kostüm kartları ve sağ/sol sayfa düğmeleri bulunur. Kartın **Seç** düğmesi yerel bir taslak açar; hesaba uygulama, mevcut **Uygula** ve hesap adını gösteren onay penceresi üzerinden devam eder. Geçmişten seçim kendi başına yükleme veya hesap değişikliği yapmaz.
+Small static skin cards with previous/next controls appear below the Accounts page's 3D preview. **Select** loads a local draft; uploading still requires **Apply** and its account-name confirmation. Selecting history never uploads a skin or switches accounts by itself.
 
-Mevcut bilinen özel kostüm ve bundan sonra seçilen PNG'ler kaydedilir. Bu özellik Mojang'dan geçmişteki bütün kostümleri getirmez. Her hesap için son 24 farklı görsel tutulur; aynı görsel tekrar seçildiğinde model ve son kullanım bilgisi güncellenir. Classic/Slim seçimi korunur; eski 64×32 görseller Classic olarak kullanılır.
+The current known custom skin and subsequently selected PNGs can be recorded. The service does not retrieve every historical Mojang skin. Each account retains up to 24 distinct images; repeated selection updates model/last-use details. Classic/Slim choices are preserved; old 64×32 images use Classic.
 
-Veri düzeni: launcher veri kökü altında `skin-history/<uuid>/index.json`, doğrulanmış PNG kopyaları ve küçük önizleme PNG'leri. JSON yalnızca dosya yolu, SHA-256 parmak izi, ad, model ve zaman içerir; hesap token'ı veya görselin base64 verisi bulunmaz. Kaynak kullanıcının PNG dosyası silinmez/değiştirilmez. PNG disk kopyası SkinFile doğrulamasından ve metadata temizliğinden geçer.
+Files live under `skin-history/<uuid>/`: `index.json`, sanitized/validated recovery PNGs and small thumbnails. JSON contains paths, SHA-256 fingerprints, names, models and timestamps, never tokens or base64 image payloads. Original PNG files are never modified or removed by history controls.
 
-Seçimde önce kayıtlı asıl dosya okunur ve görsel kimliği doğrulanır. Dosya yoksa yalnızca önceki kaynak klasörü ve diğer kayıtlı kaynak klasörlerinde, en fazla 128 girdi ve yaklaşık 100 ms bütçeyle ad değişikliği aranır. Eşleşen yol bulunursa JSON güncellenir. Bulunamazsa SHA-256 doğrulanan disk kopyası kullanılır. Tüm ev dizini/disk taranmaz. Eski yola farklı bir kostüm konulmuşsa eski kostümün yerine sessizce geçirilmez.
+Selection first reads and verifies the original file. If it disappeared, rename recovery searches only previously recorded source folders, bounded to 128 entries and about 100 ms. A matching path updates the index. Otherwise a hash-verified recovery copy is used. The whole home directory/disk is never scanned, and a different skin placed at the old path does not silently replace the original history image.
 
-Geçmiş servisi görselleri veya PNG baytlarını bir RAM önbelleğinde tutmaz. Yalnızca görünür sayfa için en fazla üç statik thumbnail yüklenir; dar alanda iki kart gösterilir. Hesap sayfası gizlenince bu ImageView'lar bırakılır. Thumbnail'lar diskte saklanır; tekrar açılışta yeniden 3D render gerektirmez. Okuma, doğrulama, kurtarma ve ilk thumbnail üretimi UI iş parçacığında çalışmaz. Aktif büyük önizlemenin ve seçili taslağın mevcut render belleği çalışmaya devam eder.
+The history service does not retain full images/PNG bytes in a RAM cache. Only the visible page's maximum three static thumbnails are loaded, with two cards in narrow layouts; hiding Accounts releases their ImageViews. Cached disk thumbnails avoid repeated 3D rendering. Reads, validation, recovery and initial thumbnail generation run off the UI thread. The active large preview and current draft retain their normal rendering memory.
 
-**Ayarlar → Gizlilik** bölümünden yeni geçmiş kaydı kapatılabilir; mevcut kayıtlar kendiliğinden silinmez. Geçmişin yanındaki temizleme düğmesi hesap adını gösteren bir onay ister. Onay verilirse yalnızca o hesaba ait launcher geçmişi, disk kopyaları ve thumbnail'lar kaldırılır; kullanıcının asıl PNG dosyası ve oyundaki kostümü korunur. Açık oturumda arka planda tamamlanan işler geçmişi hemen yeniden oluşturamaz; yeni bir PNG'nin açıkça seçilmesi kaydı yeniden mümkün kılar. Kayıt ayarı kapalıysa yeni seçim de arşivlenmez.
+**Settings → Privacy** can disable new recording without deleting existing history. Clear History requires an account-name confirmation and removes only that account's Centuria copies/thumbnails/index, preserving original PNGs and the live game skin. In-flight jobs cannot immediately recreate cleared history; explicitly choosing a new PNG permits a new record only when recording is enabled.
 
-Normal çıkış geçmişi korur. Hesap menüsündeki ayrı **hesabı ve yerel kostüm verilerini kaldır** işlemi onaydan sonra ilgili hesabın yerel oturumunu, hesap kaydını ve geçmişini kaldırır. Diğer hesaplar, asıl PNG'ler, dünyalar ve mod paketleri korunur. Bu işlemler bu hazırlık sırasında gerçek kullanıcı verileri üzerinde çalıştırılmamıştır.
+Normal sign-out preserves reusable history. The separate **Remove account and local skin data** action confirms before removing local credentials, the account entry and its history. Other accounts, originals, worlds and packs remain intact. These controls were not run against real user data during preparation.
 
-Doğrulama:
+## Historical validation
 
-- `verification/skin-history/results.txt`: 20 dosya/geçmiş kontrolü; yeniden adlandırma, silinmiş/değiştirilmiş kaynak, bozuk kopya, hesap ayrımı, sınırlar ve yol aşımı.
-- `verification/skin-history/ui-results.txt`: 15 arayüz kontrolü; sayfalama, diskten geri seçim, upload onayı, model, görünür görsel sınırı ve sayfa kapanınca temizleme.
-- `verification/skin-history/studio-results.txt`: mevcut stüdyonun 52 kontrolü.
-- `verification/skin-history/service-results.txt` ve `wire-results.txt`: 35 skin servisi ve 23 HTTP/session güvenliği kontrolü.
+20 file/history checks covered rename recovery, deleted/replaced originals, corrupt copies, account isolation, limits and traversal. Fifteen UI checks covered paging, recovery selection, upload confirmation, model, visible-image limits and hiding the page. The existing 52 studio, 35 skin-service and 23 HTTP/session checks also passed.
 
-Testler geçici dosyalar ve sentetik hesaplarla çalışır; gerçek hesaba kostüm yüklenmez. Yerel testte silinmiş dosyadan taslağa dönüş yaklaşık 0,13 saniyeydi; disk ve makine hızına bağlıdır. Paylaşım arşivi üretilmez; geliştirme `installDist` kurulumu güncellenir.
+Tests used temporary files and synthetic accounts without a live upload. One local deleted-file recovery took about 0.13 seconds; hardware/filesystem speed varies. Evidence under `verification/skin-history/` is local and excluded from public source/releases.

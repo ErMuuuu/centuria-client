@@ -1,4 +1,6 @@
-# Centuria Client
+# Centuria Client — historical architecture overview
+
+This is an English historical overview, not the current platform/release support matrix. See the root README and platform documents for current downloads and limitations.
 
 A version-agnostic, performance-first Minecraft client built on **Fabric** with a
 single shared core and thin per-version adapters — plus **Centuria Launcher**, a

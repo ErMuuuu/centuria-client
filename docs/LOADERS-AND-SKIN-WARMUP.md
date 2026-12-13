@@ -1,55 +1,35 @@
-# Mod yükleyicileri ve sessiz skin ön hazırlığı — geliştirme
+# Mod loaders and background skin preparation
 
-Son geliştirme: [13 yükleyicinin simgeleri, kurulum yolları ve test sınırları](LOADER-CATALOG.md).
+See the current [loader catalogue](LOADER-CATALOG.md) for additional historical paths. Development `installDist` updates are separate from distributable packages; `start-linux.sh` selects a newer development JAR when it is newer than the packaged application, preserving older outputs.
 
-Bu değişiklik için paylaşım arşivi veya yeni jpackage görüntüsü üretilmedi. `:launcher:installDist` geliştirme çıktısı güncellendi. `start-linux.sh`, bu JAR paketlenmiş sürümden yeniyse `start-dev.sh` üzerinden onu çalıştırır; mevcut masaüstü kısayolu böylece yeni geliştirme kodunu açar. Eski `release/*.tar.gz` dosyaları güncellenmedi.
+## Forge, NeoForge and Quilt
 
-## Forge, NeoForge ve Quilt
+Imports, mrpack files and new-pack creation preserve Fabric/Forge/NeoForge/Quilt/Vanilla identities. Non-Fabric loader versions are entered explicitly rather than guessed or silently converted. Quilt uses its official v3 profile API. Forge/NeoForge use the exact official Maven installer and its published SHA-1.
 
-- Diğer launcher’lardan aktarım, `.mrpack` içe aktarma ve yeni paket oluşturma ekranı Fabric / Forge / NeoForge / Quilt / Vanilla türlerini korur. Yeni paket ekranında Fabric dışındaki loader sürümü tam olarak girilir; başka loader’a sessizce dönüştürme yapılmaz.
-- Quilt, resmi v3 profil API’si üzerinden çözülür. Forge ve NeoForge, resmi Maven deposundaki sürüme ait kurucu ile hazırlanır; indirilen kurucunun yayımlanmış SHA-1 değeri kontrol edilir.
-- Forge ailesinin resmi kurucusu yalnız Centuria’nın `loader-installs/<loader-mc-version>` dizininde, sahte boş launcher profili ve ayrı `user.home` ile headless çalışır. Kullanıcının `.minecraft` profiline, Modrinth dosyalarına veya hesabına kurulum yapmaz. Kurucuya token, hesap, özel JVM ayarı veya kullanıcı başlatma komutu verilmez.
-- Kurucu istemci işlemcilerini/yamalarını tamamlar; üretilen kütüphaneler Centuria’nın kütüphane dizinine alınır. Aynı sürüm için dosya kilidi kullanılır. Eksik/bozuk profil veya eksik kütüphaneler tamamlanmış kurulum sayılmaz. Kurucu için 768 MiB heap ve 12 dakika zaman aşımı uygulanır; iptalde sahibi olunan kurucu ve alt süreçleri sonlandırılır.
-- Loader’ın `arguments.game` ve `arguments.jvm` değerleri vanilla profille birleştirilir. Forge/NeoForge’un `--launchTarget`, FML, module-path ve Java modül izinleri korunur. Eskiden yalnız vanilla argümanlarının kullanılması bu loader’ları başlatmaya yetmiyordu.
-- Kütüphane yolları dizin içinde sınırlandırılır. Sağlanan hash değerleri korunur; eski HTTP repo adresleri HTTPS’e yükseltilir.
-- Vanilla başlatma yolu ve mevcut Fabric/Legacy Fabric yolu korunur. Bilinmeyen loader ve geçersiz sürüm yolları reddedilir.
+Official installers execute headlessly only in Centuria's isolated `loader-installs/<loader-mc-version>` directory, with an empty dummy launcher profile and separate `user.home`. They do not install into a user's `.minecraft`, Modrinth data or account. No token, account, private JVM setting or user launch command is passed to the installer.
 
-**Kapsam sınırı:** Loader/mod paketi başlatma desteği, Centuria’nın özel oyun içi runtime’ının her loader’a port edildiği anlamına gelmez. Özel Centuria runtime’ı hâlâ Fabric içindir; Forge, NeoForge ve Quilt paketleri kendi modlarıyla çalışır. Bu sınır aktarım ekranında da belirtilir. Bütün Minecraft/loader sürümleri ve mod kombinasyonları test edilmedi.
+Client processors/patches finish before generated libraries enter Centuria's library directory. Per-version file locking prevents competing installs. Incomplete profiles/libraries never count as a completed install. Installers have a 768 MiB heap limit and 12-minute timeout; cancellation terminates only the owned installer tree.
 
-## Skin ön hazırlığı
+Loader game/JVM arguments merge with vanilla arguments while retaining FML, `--launchTarget`, module paths and module permissions. Library paths stay inside their root, supplied hashes remain enforced and historical HTTP repository addresses are upgraded to HTTPS. Existing Fabric/Legacy Fabric/Vanilla paths remain intact; unknown loaders and invalid version paths are rejected.
 
-- Aktif kayıtlı hesap varsa açılıştan 750 ms sonra tek daemon işçisiyle çalışır. İşçinin Java önceliği `MIN_PRIORITY`; kuyrukta yalnız en yeni hesap işi kalır. Hesap yoksa ağ işi yapılmaz. Periyodik sorgu veya arka planda animasyon yoktur.
-- Yalnız resmi `sessionserver.mojang.com/session/minecraft/profile/<uuid>` ve `textures.minecraft.net` adresleri anonim HTTPS GET ile okunur. Yönlendirmeler kapalı, cevap boyutları sınırlıdır. Skin değişikliği/yükleme/reset hâlâ normal sahiplik ve doğrulanmış oturum kontrollerini kullanır.
-- Arka plan okuması token yenilemez, anahtarlık içeriğini okumaz ve kilit açma/giriş penceresi açmaz. UUID kimliği ve doku adresi doğrulanır. Çıkış sonrası geç gelen cevapların cache’i veya arayüzü tekrar doldurması generation kontrolüyle engellenir.
-- 64×64 doku, 24px/48px kafa görselleri ve 320×380 ilk 3D kare UI iş parçacığı dışında hazırlanır. Yazılımsal rasterizer mevcut önizlemenin model ve UV hesabını kullanır; her sekiz yüz grubundan sonra kısa bekleyerek işbirlikli biçimde CPU’yu bırakır. Ekrana bağlı bir Canvas arka planda oluşturulmaz.
-- En fazla dört skin için bellek cache’i tutulur; token veya skin ön hazırlığı diske yazılmaz. Başlık kafa görseli ve skin stüdyosu aynı hazırlanan varlıkları kullanır. Görünmeyen/minimize pencerede animasyon çalışmaz. Yerel skin taslağı geç gelen hazırlık tarafından değiştirilmez.
-- [Kostüm geçmişi](SKIN-HISTORY.md) ayrı bir disk kitaplığıdır: dosya yolları, doğrulanmış PNG kurtarma kopyaları ve küçük thumbnail dosyaları tutulur. Geçmiş görselleri bu ön hazırlık cache’ine eklenmez.
-- Ağ hatası sessiz fallback ile sonuçlanır; hesap/skin sayfasındaki normal yeniden deneme korunur. Bu yöntem bütün cihazlarda sıfır gecikme garantisi değildir.
+The custom Centuria in-game runtime remains Fabric-specific. Loader launch support does not establish that Esc/HUD/zoom has been ported to Forge, NeoForge or Quilt, or that all mod/version combinations work.
 
-## Doğrulama
+## Background skin preparation
 
-Gerçek resmi loader dosyalarıyla, ayrı test dizinlerinde ve hiçbir hesap/oyun oturumu açmadan:
+With a saved active account, one minimum-priority daemon begins after a 750 ms delay. Its queue keeps only the newest account job. Without an account there is no network job. No polling or background animation is added.
 
-- Forge 1.20.1 / 47.4.0: resmi işlemciler tamamlandı, 29 loader kütüphanesi çözüldü.
-- Forge 1.12.2 / 14.23.5.2860: resmi kurulum tamamlandı, LaunchWrapper profili ve 22 loader kütüphanesi çözüldü.
-- NeoForge 1.21.1 / 21.1.219: resmi işlemciler tamamlandı, 47 loader kütüphanesi çözüldü.
-- Quilt 1.21.1 / 0.30.2: Knot profili ve 11 loader kütüphanesi çözüldü.
+Anonymous HTTPS GET requests go only to official Mojang profile/texture endpoints, with redirects disabled, bounded responses and validated UUID/texture identities. The job never refreshes tokens, reads the keyring or opens an unlock/sign-in prompt. Generation checks prevent a late response from restoring cache/UI state after sign-out. Upload/change/reset actions retain their ordinary ownership and session checks.
 
-Sonuçlar `verification/loaders/*-install-results.txt` içindedir. İlk Quilt denemesinde var olmayan örnek sürüm kullanılmıştı; resmi sürüm listesindeki 0.30.2 ile doğrulandı. Tam, Microsoft hesabıyla açılmış oyun oturumları bu kontrolde test edilmedi.
+The 64×64 skin, 24/48-pixel heads and first 320×380 3D frame are prepared off the UI thread. The software rasterizer uses the interactive model/UV calculations and yields briefly every eight face groups; it never creates a scene-attached background Canvas. Up to four prepared skins are cached in memory; tokens and warmup results are not written to disk. Header heads and the studio share prepared assets. Hidden/minimized windows stop animation, and late warmup never replaces a local draft.
 
-Sentetik kontroller:
+[Skin history](SKIN-HISTORY.md) is a separate disk-backed library. Its images are not added to this warmup cache. Network failures fall back quietly while normal account/studio retry remains available. Zero latency on every device is not guaranteed.
 
-- 16 loader komut kontrolü: gerçek Forge/NeoForge kurucularındaki profil argümanlarının komuta taşınması ve şablonların çözülmesi.
-- 71 mrpack kontrolü: yeni loader türleri dahil hash, yol, rollback ve var olan dünya koruması.
-- 38 çoklu launcher aktarımı + 4 Vanilla seçimi + 34 Modrinth regresyon kontrolü.
-- 9 yeni paket arayüz kontrolü: Forge/NeoForge/Quilt/Vanilla oluşturma ve yeniden açılınca türün korunması.
-- 16 skin warmup kontrolü: token deposu boşken anonim okuma, gecikmeli başlama, düşük thread önceliği, kafa/3D cache paylaşımı, ağ beklerken UI etkileşimi, çıkış ve sessiz hata. Arka plan ilk kare pikselleri interaktif renderer ile birebir eşleşti. Testte boşta işçi 450 ms içinde 2 ms’den az CPU kullandı; tüm donanımlar için performans vaadi değildir.
-- 52 skin stüdyosu, 35 skin servisi ve 23 HTTP wire kontrolü: taslak koruma, model/hesap değişimi, gizli/minimize animasyon durdurma, anonim uç noktaya bearer gönderilmemesi ve endpoint sınırları.
-- 49 log maskeleme ve 39 sentetik kimlik doğrulama kontrolü tekrar geçti.
-- `verification/loaders/dev-start-results.json`: temiz profille gerçek geliştirme başlatıcısı açıldı; başlık ve WM_CLASS Centuria olarak doğrulandı. Kullanıcının hesabı veya açık client’ı kullanılmadı.
+## Historical validation
 
-Hazır kurulumların yeniden kullanımı dört örnekte ağsız loader cache kontrolüyle geçti. Kurucu iptalinde yalnız testin kendi üst/alt süreçlerinin durduğu da doğrulandı. 131 sentetik Microsoft auth regresyon kontrolü tekrar geçti.
+Official files, isolated directories and no account/game session were used to prepare Forge 1.20.1/47.4.0 (29 libraries), Forge 1.12.2/14.23.5.2860 (22; LaunchWrapper), NeoForge 1.21.1/21.1.219 (47), and Quilt 1.21.1/0.30.2 (11; Knot). An initial nonexistent Quilt example version was replaced with a version from the official list. All four cached installs were reused offline; cancellation stopped only owned processes.
 
-Windows/macOS üzerinde native kurucu veya arayüz çalıştırma testi yapılmadı.
+Synthetic results: 16 loader-command, 71 mrpack, 38 launcher-import, four Vanilla-selection, 34 Modrinth-regression and nine new-pack UI checks passed. Sixteen skin-warmup checks covered anonymous access with an empty token store, delay/priority, shared head/3D cache, UI responsiveness, draft preservation, sign-out and failure. The initial frame matched the interactive renderer pixel-for-pixel. One idle-worker test consumed under 2 ms CPU in 450 ms; this is not a hardware-wide performance promise.
 
-Referanslar: [Quilt Meta](https://meta.quiltmc.org/), [NeoForge istemci kurulumu](https://docs.neoforged.net/user/docs/client/). Forge/NeoForge kurucuları resmi Maven depolarından alındı; kaynak hesap dosyaları veya tokenlar testlere dahil edilmedi.
+The review also passed 52 studio, 35 skin-service, 23 HTTP-wire, 49 log-redaction, 39 authentication and 131 extended Microsoft regression checks. A clean Linux development startup verified title/WM_CLASS without using the user's account or open client. Local reports live under ignored `verification/loaders/`. That review did not execute native installers or the UI on Windows/macOS, or real-account gameplay.
+
+References: [Quilt Meta](https://meta.quiltmc.org/), [NeoForge client installation](https://docs.neoforged.net/user/docs/client/). Forge/NeoForge installers came from official Maven repositories.

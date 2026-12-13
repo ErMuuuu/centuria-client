@@ -12,25 +12,23 @@ Publisher and maintainer: **Er_Mu1**. Support/contact: **erimu5460@gmail.com**.
 
 Originally created by **Er_Mu1**. Centuria's original code and assets are open source under the [MIT license](LICENSE). You may use, modify, redistribute and sell them; retain the license and copyright notice. No additional permission or payment to the author is required. Third-party components retain their own licenses.
 
-**Resmi bir Minecraft ürünü değildir. Mojang veya Microsoft tarafından onaylanmamıştır ve onlarla bağlantılı değildir.**
-
-- [Privacy / Gizlilik](docs/legal/PRIVACY.md)
-- [Terms / Kullanım koşulları](docs/legal/TERMS.md)
+- [Privacy](docs/legal/PRIVACY.md)
+- [Terms](docs/legal/TERMS.md)
 - [MIT license — original Centuria code/assets](LICENSE)
 - [Third-party licenses and notices](launcher/src/legal/THIRD-PARTY-NOTICES.txt)
 - [Publisher tasks before a public application release](docs/PUBLISHING.md)
 
-## Platforms, downloads and recommendations / Platformlar ve öneriler
+## Platforms, downloads and recommendations
 
-| Platform | Availability / Kullanılabilirlik | Verification / Doğrulama |
+| Platform | Availability | Verification |
 | --- | --- | --- |
-| Windows 10/11 **x64** | [Portable Windows ZIP](https://github.com/ErMuuuu/centuria-client/releases/tag/windows-v1.0.0-dev.6), Java included; [instructions](docs/WINDOWS.md). **Windows 11 recommended.** | Clean Windows CI build and packaged launcher startup in light/dark themes passed. Windows 10/11 consumer installations and real-account gameplay still need testing. |
-| Linux **x86_64** | Build from source; [Linux/CachyOS instructions](docs/LINUX.md). No public Linux binary release yet. | Locally checked on **CachyOS/Hyprland**. Other distributions are not yet verified. |
+| Windows 10/11 **x64** | [Portable Windows ZIP](https://github.com/ErMuuuu/centuria-client/releases/tag/v1.0.0), Java included; [instructions](docs/WINDOWS.md). **Windows 11 recommended.** | Clean Windows CI build and packaged launcher startup in light/dark themes passed. Windows 10/11 consumer installations and real-account gameplay still need testing. |
+| Linux **x86_64** | [Portable Linux archive](https://github.com/ErMuuuu/centuria-client/releases/tag/v1.0.0), Java included; [instructions](docs/LINUX.md). | Locally checked on **CachyOS/Hyprland**; release startup is also checked on an Ubuntu CI runner with Xvfb. Other distributions are not yet verified. |
 | macOS, ARM64, 32-bit systems | No supported public build at present. | Not verified; platform-related code alone does not establish support. |
 
-**Windows:** ZIP'i tamamen çıkarıp `Start-Centuria.cmd` veya `app/Centuria Launcher.exe` dosyasını aç. Java paket içindedir; ayrı Java kurulumu gerekmez. Paket geliştirme ön sürümüdür ve kod imzalı değildir. **Linux:** şu an kaynaktan derlenir; bu projede doğrulanan ortam CachyOS/Hyprland'dir.
+**Windows:** Extract the entire ZIP and open `Start-Centuria.cmd` or `app/Centuria Launcher.exe`. **Linux:** Extract the entire archive and run `bash ./Centuria-Client.sh`; optional shortcuts are installed with `bash ./Install-Shortcuts.sh`. Both packages include Java. The Windows build is unsigned. The shared [1.0.0 release](https://github.com/ErMuuuu/centuria-client/releases/tag/v1.0.0) includes both platforms, matching dependency sources and checksums.
 
-**Recommended setup / Önerilen kullanım:**
+**Recommended setup:**
 
 - Use a maintained **Windows 11 x64** installation or an updated **Linux x86_64** desktop. Windows 10 is a compatibility target; [Microsoft's standard Windows 10 support has ended](https://support.microsoft.com/en-us/windows/deployment/updates-lifecycle/windows-10-support-has-ended-on-october-14-2025).
 - Use current graphics drivers and an SSD where possible. Minecraft version, mods, shaders and resource packs determine the actual CPU/GPU, memory and disk requirements; Centuria has no separately benchmarked hardware minimum. Check the [official Java Edition requirements](https://www.minecraft.net/en-us/article/minecraft-java-edition-system-requirements) for your game version.
@@ -49,7 +47,7 @@ These are development builds. A successful launcher startup is not a guarantee f
 - In-game zoom and other client features where supported, plus themed menus and interface animations.
 - Light/dark/system themes and optional Discord Rich Presence, disabled by default for new installations.
 
-This repository contains the source code and build instructions. It does not include Minecraft game files or private account data. Windows development downloads are published separately in [Releases](https://github.com/ErMuuuu/centuria-client/releases), with a bundled Java runtime, matching dependency sources and checksums. The client remains in development.
+This repository contains the source code and build instructions. It does not include Minecraft game files or private account data. Windows and Linux downloads are published separately in [Releases](https://github.com/ErMuuuu/centuria-client/releases), with a bundled Java runtime, matching dependency sources and checksums. The client remains in development.
 
 ## Development
 

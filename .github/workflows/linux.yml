@@ -1,0 +1,86 @@
+name: Linux build
+
+on:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        default: '1.0.0'
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    env:
+      APP_VERSION: ${{ inputs.version || '1.0.0' }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Install verified Temurin JDK 21
+        shell: bash
+        run: |
+          set -euo pipefail
+          base='https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%2B2'
+          name='OpenJDK21U-jdk_x64_linux_hotspot_21.0.13.1_2.tar.gz'
+          archive="$RUNNER_TEMP/$name"
+          curl --fail --location --retry 3 "$base/$name" --output "$archive"
+          curl --fail --location --retry 3 "$base/$name.sha256.txt" --output "$archive.sha256.txt"
+          expected=$(cut -d' ' -f1 "$archive.sha256.txt")
+          echo "$expected  $archive" | sha256sum --check
+          target="$RUNNER_TEMP/centuria-jdk"
+          mkdir -p "$target"
+          tar -xzf "$archive" -C "$target"
+          jdk=$(find "$target" -mindepth 1 -maxdepth 1 -type d -print -quit)
+          echo "JAVA_HOME=$jdk" >> "$GITHUB_ENV"
+          echo "$jdk/bin" >> "$GITHUB_PATH"
+      - name: Install desktop test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-3-0 libsecret-1-0 xvfb xdotool
+      - name: Build Linux application and bundled runtime
+        run: |
+          [[ "$APP_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          bash tools/build-linux.sh "-PappVersion=$APP_VERSION"
+      - name: Validate and package only application files
+        run: python3 tools/package-linux-release.py
+      - name: Verify packaged application opens in both themes
+        shell: bash
+        run: |
+          xvfb-run -a bash -euo pipefail <<'SMOKE'
+          app="$PWD/launcher/build/Centuria-Client-$APP_VERSION-linux-x86_64/app/bin/Centuria Launcher"
+          for theme in light dark; do
+            data=$(mktemp -d "$RUNNER_TEMP/centuria-$theme-XXXXXX")
+            printf '{"theme":"%s"}\n' "$theme" > "$data/settings.json"
+            JAVA_TOOL_OPTIONS="-Dcenturia.dataRoot=$data -Dprism.order=sw" "$app" > "$data/process.log" 2>&1 &
+            child=$!
+            trap 'kill "$child" 2>/dev/null || true' EXIT
+            ready=false
+            for attempt in $(seq 1 60); do
+              kill -0 "$child" || { cat "$data/process.log"; exit 1; }
+              if xdotool search --onlyvisible --name '^Centuria Client$' >/dev/null 2>&1; then
+                ready=true
+                break
+              fi
+              sleep 0.5
+            done
+            if [[ "$ready" != true ]]; then cat "$data/process.log"; exit 1; fi
+            echo "Packaged $theme theme opened: Centuria Client"
+            kill "$child"
+            wait "$child" || true
+            trap - EXIT
+          done
+          SMOKE
+      - name: Upload validated Linux downloads
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: Centuria-Linux-x86_64
+          path: |
+            release/*.tar.gz
+            release/*.sha256
+          if-no-files-found: error
+          retention-days: 14

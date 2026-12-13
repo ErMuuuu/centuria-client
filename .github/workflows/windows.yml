@@ -1,20 +1,25 @@
-name: Windows build and release
+name: Windows build
 
 on:
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        default: '1.0.0'
   push:
     branches: [main]
   workflow_dispatch:
     inputs:
-      publish:
-        description: Publish a Windows development prerelease after validation
-        type: boolean
-        default: false
+      version:
+        description: Application version (major.minor.patch)
+        type: string
+        default: '1.0.0'
 
 permissions:
   contents: read
 
 concurrency:
-  group: windows-${{ github.ref }}
+  group: windows-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -22,9 +27,9 @@ jobs:
     runs-on: windows-2025
     timeout-minutes: 45
     permissions:
-      contents: write
+      contents: read
     env:
-      APP_VERSION: 1.0.0
+      APP_VERSION: ${{ inputs.version || '1.0.0' }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -97,24 +102,3 @@ jobs:
             release/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 14
-      - name: Publish Windows development prerelease
-        if: github.event_name == 'workflow_dispatch' && inputs.publish
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          $tag = "windows-v$env:APP_VERSION-dev.${{ github.run_number }}"
-          $notes = @"
-          Windows 10/11 x64 development preview. Download the windows-x86_64.zip, extract it fully, and run Start-Centuria.cmd (or app/Centuria Launcher.exe). Java is included. This build is unsigned.
-
-          Built on a clean Windows runner; packaged launcher opening was checked in light and dark themes. Microsoft account sign-in and real Minecraft play were not tested by CI. Not all loader/version/mod combinations are verified.
-
-          No Minecraft game downloads, personal accounts, worlds, tests or backups are included. Matching Java/OpenJFX/MinecraftAuth source archives and SHA-256 checksums are separate assets. Original Centuria code is MIT; third-party licenses remain applicable. Not an official Minecraft product or affiliated with Mojang/Microsoft.
-
-          Source commit: $env:GITHUB_SHA
-          "@
-          $file = Join-Path $env:RUNNER_TEMP 'release-notes.md'
-          $notes | Set-Content $file -Encoding utf8NoBOM
-          $assets = @((Get-ChildItem release/*.zip).FullName) + @((Resolve-Path release/SHA256SUMS.txt).Path)
-          gh release create $tag @assets --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --title "Centuria Client $env:APP_VERSION - Windows preview" --prerelease --notes-file $file
-          if ($LASTEXITCODE -ne 0) { throw 'Release publication failed' }

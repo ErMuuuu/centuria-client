@@ -1,32 +1,21 @@
-# Hazır Centuria Performance paketi
+# Centuria Performance preset
 
-Hazır performans önerisi, resmi Fabulously Optimized **15.0.0-beta.6** paketinin istemci içeriğinin tamamını kurar. Mevcut Minecraft 26.3 sürümü korunmuştur; bu sürümdeki resmi FO yayını beta olarak işaretlidir. Fabric Loader sürümü 0.20.1'dir.
+The preset installs the complete client content of the pinned upstream **Fabulously Optimized 15.0.0-beta.6** release for Minecraft **26.3**, using Fabric Loader **0.20.1**. This upstream release is a beta. Centuria is independent and is not a launcher published by the FO team.
 
-Kaynak: [resmi Modrinth sürümü](https://modrinth.com/modpack/fabulously-optimized/version/2th14sUv). Proje: [Fabulously Optimized](https://modrinth.com/modpack/fabulously-optimized). Centuria bağımsızdır; FO ekibine ait bir launcher değildir.
+Pinned source: [Modrinth release](https://modrinth.com/modpack/fabulously-optimized/version/2th14sUv), [upstream project](https://modrinth.com/modpack/fabulously-optimized). The catalogue manifest is `launcher/src/main/resources/presets/performance.json`.
 
-## İçerik
+## Contents and installation
 
-- 48 orijinal mod JAR'ı; Sodium, Lithium, Iris, FerriteCore, Fabric API, Zoomify ve resmi paketin diğer bütün modları.
-- İndeks üzerinden indirilen Chat Reporting Helper ve Sodium Translations kaynak paketleri.
-- 50 orijinal override dosyası: Mod Menu Helper kaynak paketi, varsayılan oyun/mod ayarları, menü açıklamaları, Crash Assistant yapılandırması ve diğer upstream dosyaları.
+The release contains 48 original mod JARs, including Sodium, Lithium, Iris, FerriteCore, Fabric API and Zoomify; indexed Chat Reporting Helper and Sodium Translations resource packs; and 50 original override files covering Mod Menu Helper, upstream defaults, menu descriptions and Crash Assistant configuration. Versions stay matched to the upstream release rather than being independently upgraded. For example, its Lithium 0.26.4 replaces the earlier Centuria-pinned 0.26.6 during a complete upgrade.
 
-Sürümler tek tek en yenisine değiştirilmez; resmi paketin birlikte yayımladığı sürümler korunur. Örneğin upstream Lithium 0.26.4 kullanır; eski Centuria önerisindeki 0.26.6 dosyası tam yükseltmede aynı anda bırakılmaz.
+Open **Modpacks → Centuria Performance** to prepare the preset. Unopened suggestions are not offered in the Play selector. No preset mods are downloaded during application startup. The first activation requires internet access.
 
-## Kurulum ve mevcut paketin yükseltilmesi
+Legacy single-Lithium suggestions are upgraded through `presetRevision`. Only the exact old pinned/hash-verified Lithium file is automatically replaced. A disabled Lithium remains disabled after upgrading, and later user-disabled mods are not re-enabled by repeatedly reinstalling the preset. Worlds and unrelated files remain intact. Conflicting user settings/mod versions are reported rather than silently overwritten.
 
-Client'i yeniden açıp **Modpacks → Centuria Performance** kartına gir. Paket ilk kez açılınca indirilir; açılmamış öneri Play seçicisine gelmez. Uygulama başlangıcında mod indirme yapılmaz. İlk açılıştaki internet/indirme tamamlanınca içerik hazır olur.
+Downloads are prepared in a staging directory. Failed download, verification or save operations roll back new files and preserve the previous pack/readiness state. The upstream archive SHA-512 and each indexed file's size and SHA-1/SHA-512 are verified. Original overrides are extracted unchanged. These third-party preset mods are downloaded on demand, not bundled into the launcher JAR.
 
-Eski tek-Lithium önerileri, `presetRevision` üzerinden yeni içerik için tekrar hazırlanır. Yalnız eski Centuria manifestinde sabitlenmiş ve SHA-512'si doğrulanmış Lithium dosyası otomatik değiştirilir. Kullanıcının devre dışı bıraktığı Lithium, yükseltilmiş sürümüyle de devre dışı kalır. Hazır paket tekrar tekrar kurulmaz; daha sonra kapatılan modlar açılmaz.
+## Historical validation
 
-Dünyalar ve alakasız kullanıcı dosyaları korunur. Aynı hedefte farklı bir kullanıcı ayarı/mod sürümü varsa dosya sessizce ezilmez; çakışma gösterilir. Önce bütün upstream dosyaları geçici dizinde hazırlanır. Başarısız indirme, doğrulama veya kayıt işleminde yeni dosyalar geri alınır; eski paket ve hazır/sürüm bilgisi korunur.
+On 12 December 2026, 38 checks passed for complete installation, exact file comparison, upgrades, disabled-state preservation, conflicts, corrupt downloads and rollback after save failure. Nine JavaFX checks also passed for the preset's Play/grid flow. No real-account game session or FPS measurement was performed for that preset-installation review.
 
-Manifest `launcher/src/main/resources/presets/performance.json` içindedir. Üçüncü taraf modlar launcher JAR'ına gömülmez; resmi arşiv Modrinth CDN'den alınır. Arşivin SHA-512'si, her indirilen dosyanın boyutu ile SHA-1/SHA-512'si doğrulanır. Orijinal ayar/kaynak dosyaları arşivden değiştirilmeden çıkarılır.
-
-## Doğrulama
-
-`verification/fabulously-optimized/download-fixtures.py` resmi sürümün dosyalarını test önbelleğine indirip SHA-512 ile doğrular. JAR'lar Git'e dahil edilmez. `verification/keybinds-presets/VerifyPresets.java` ayrı test kökleri kullanır.
-
-12 Aralık 2026: Tam kurulum, her bir dosyanın birebir karşılaştırılması, eski paketin yükseltilmesi, devre dışı modun korunması, çakışma/bozuk indirme ve kayıt hatasında geri alma dahil **38 kontrol geçti**. Gerçek Microsoft hesabıyla oyun oturumu veya FPS ölçümü yapılmadı.
-
-
-Hazır paket Play/grid akışındaki 9 JavaFX kontrolü de geçti. Önbellek hazırlandıktan sonra backend kontrollerini tekrar çalıştırmak için `./verification/fabulously-optimized/check.sh` kullanılabilir.
+Fixtures, downloaded JARs and reports under `verification/fabulously-optimized/` are local and excluded from Git. Separate later gameplay/input checks have the scope described in [zoom](ZOOM.md) and [inventory input](INVENTORY-INPUT.md).

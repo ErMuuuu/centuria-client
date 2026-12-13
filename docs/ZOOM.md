@@ -1,42 +1,24 @@
-# Zoom — 26.3 / Linux doğrulaması
+# Zoom — Minecraft 26.3 / Linux validation
 
-Güncel runtime **1.6.1**: Sol Alt zoom bağlantısı kaldırıldı; varsayılan zoom tuşu **C**. Alt+Tab yakınlaştırma tetiklemez. Eski `KEY_LALT` zoom kayıtları yüklenirken C'ye döner; oyun içinden zoom'a yeniden Sol Alt atanması engellenir. Diğer özelliklerin tuş atamaları korunur. Eski CenturiaInput kaynağının zoom varsayılanı da C olarak güncellendi.
+Runtime **1.6.1** removes Left Alt from zoom. The default key is **C**, so Alt+Tab does not zoom. Legacy `KEY_LALT` zoom bindings migrate to C, and Left Alt cannot be reassigned to zoom in-game. Other feature bindings remain unchanged; the older `CenturiaInput` default is also C.
 
-[Son kontroller](../verification/zoom/c-only-results.txt): 29 binding/projection, 9 Zoomify/SDL, 184 menü/input, 10 GLFW ve 10 legacy kontrolü geçti. Default Sol Alt/Alt+Tab, eski Alt kaydı, C'nin çalışması ve özel tuş atamaları kapsanır. Linux paketi yeniden oluşturuldu; yeni runtime için launcher ve Minecraft yeniden açılmalıdır.
+The latest local regression run passed 29 binding/projection, nine Zoomify/SDL, 184 menu/input, ten GLFW and ten legacy checks, covering default Alt/Alt+Tab, legacy Alt records, C and custom bindings. Restart both launcher and Minecraft to load the new runtime.
 
-Aşağıdaki gerçek dünya/kamera ölçümleri ilk 1.3.1 doğrulamasına aittir.
+## Use and implementation
 
-## Kullanım
+In the Fabulously Optimized preset, hold and release Zoomify's default **C** key. For Centuria's own zoom, enable **Features → Zoom** and use C or a custom binding saved through **Features → Keybinds**. Menus, chat and missing-player screens block Centuria zoom.
 
-Fabulously Optimized hazır paketinde Zoomify'nin varsayılan tuşu **C**'dir: oyundayken basılı tutup bırak. Centuria'nın kendi zoom'u kullanılıyorsa Features içindeki Zoom açık olmalı; varsayılan tuş C, özel atama varsa seçilen tuş kullanılır. Oyun içi Features → Keybinds ekranı tuş atamasını kaydeder. Menüler/sohbet ve oyuncu bulunmayan ekranlar Centuria zoom'unu engeller.
+While Zoomify is actively zooming, Centuria does not multiply FOV again. When Zoomify is inactive or absent, Centuria's own key behavior works independently. SDL `KEY_RETURN` maps to portable `KEY_ENTER`.
 
-## Değişiklik ve teşhis
+Physical codes on 26.3 are resolved from game classes. Earlier test constants G=103, Esc=27 and Backspace=8 were not SDL scancodes; corrected fixtures use G=10, C=6, Esc=41 and Backspace=42. Stored bindings remain symbolic `KEY_G`/`KEY_C`.
 
-- Zoomify etkin yakınlaştırma yaparken Centuria FOV'u ikinci kez çarpmaz. Zoomify etkin değilse Centuria'nın kendi C/özel tuş davranışı çalışır; Zoomify zorunlu bağımlılık değildir.
-- SDL `KEY_RETURN`, taşınabilir `KEY_ENTER` kaydıyla eşleştirildi.
-- 26.3 fiziksel tuş kodları oyun sınıflarından alınır. Eski gerçek oyun testinin G=103, Esc=27, Backspace=8 değerleri SDL scancode değildi. Test sabitleri düzeltildi: G=10, C=6, Esc=41, Backspace=42. Üretimde sembolik `KEY_G`/`KEY_C` saklama biçimi korunur.
-- 26.3'te `Camera.calculateFov(float)` sonucu gerçek projeksiyona giden `fov` alanına yazılır. Bu yol ve getter'da ikinci kez çarpan uygulanmaması gerçek oyun üzerinde doğrulandı.
+Minecraft 26.3 writes `Camera.calculateFov(float)` into the `fov` field used by projection. The runtime hooks that actual path and avoids applying a second multiplier in the getter. See the [26.3 input migration reference](https://docs.neoforged.net/primer/docs/26.3/).
 
-API geçiş başvurusu: [NeoForged 26.3 input değişiklikleri](https://docs.neoforged.net/primer/docs/26.3/).
+## Historical gameplay validation
 
-## Doğrulama
+The initial 1.3.1 unit run passed 23 binding/projection, nine Zoomify/SDL, 184 menu/input, eight GLFW and eight legacy checks. The real-game harness used Minecraft 26.3, Fabric 0.20.1, Linux Java 25, a synthetic account and a temporary flat world. It launched its own game process directly, without using real Microsoft sign-in, tokens, user worlds or servers. Its agent is not distributed.
 
-`./verification/zoom/check.sh`: 23 binding/projection, 9 Zoomify/SDL uyumluluk, 184 menü/input yerleşimi, 8 GLFW ve 8 legacy input kontrolü geçti.
+- Standalone runtime: 19 checks passed, including native key assignment/cancel/clear/reset and real camera calculations. C and a reassigned G changed FOV **70 → 24.5 → 70**.
+- Full Fabulously Optimized (48 mods plus Centuria runtime): 20 checks passed. C changed FOV **70 → about 17.55 → 70**, matching Zoomify's single multiplier. Reassigned G produced **70 → 24.5 → 70**.
 
-Gerçek Minecraft 26.3 + Fabric 0.20.1 + Linux Java 25, ayrı test dizinleri ve sentetik test hesabıyla çalıştırıldı. Test ajanı üretim dağıtımına dahil edilmez; launcher'ın Microsoft giriş denetimi kullanılmadan test süreci doğrudan başlatılır. Gerçek kullanıcı hesabı, token, dünya veya sunucu kullanılmadı.
-
-- Yalnız Centuria runtime: **19 kontrol geçti**. Oyun içi gerçek KeyEvent ile G atama/iptal/temizleme/reset; gerçek kamera hesabı; geçici düz dünyada fiziksel C: **70 → 24,5**, bırakınca **70**. Yeniden atanan fiziksel G: **70 → 24,5 → 70**.
-- Tam Fabulously Optimized (48 mod + Centuria runtime): **20 kontrol geçti**. Fiziksel C: **70 → yaklaşık 17,55 → 70**; ölçülen değer Zoomify'nin kendi çarpanıyla eşleşti, ikinci çarpan uygulanmadı. Centuria'ya atanan fiziksel G: **70 → 24,5 → 70**.
-
-Sonuçlar `verification/zoom/standalone-results.txt`, `full-pack-results.txt` ve `unit-results.txt` içindedir. FPS artışı veya bütün donanımlarda oyun testi iddiası yoktur.
-
-Gerçek testleri tekrar çalıştırmak için kamuya açık `verification/ux-game-data` önbelleği, Java 25 ve açık Linux masaüstü oturumu gerekir:
-
-```bash
-./verification/zoom/check-game.sh standalone
-# Resmi FO dosyaları test önbelleğinde hazır olmalı:
-python3 verification/fabulously-optimized/download-fixtures.py
-./verification/zoom/check-game.sh full
-```
-
-Bu test, geçici bir oyun penceresine gerçek tuş basma/bırakma olayları gönderir. Sonuç/oyun verileri Git dışında tutulan `verification/zoom/game-*` dizininde kalır. Anahtarlık/hesap dosyaları okunmaz.
+Local evidence remains in `verification/zoom/`, excluded from public source. Re-running the historical harness requires a graphical Linux session, Java 25, the public game fixture cache and, for the full test, the pinned FO files. It sends real press/release events only to its temporary game window. No FPS improvement or universal hardware compatibility is claimed.

@@ -14,5 +14,5 @@ fi
 if [[ -n $latest ]]; then
     exec "$latest/Centuria Launcher/bin/Centuria Launcher" "$@"
 fi
-echo 'Linux paketi henüz yok. Önce ./tools/build-linux.sh çalıştır.' >&2
+echo 'Linux package not found. Run ./tools/build-linux.sh first.' >&2
 exit 1

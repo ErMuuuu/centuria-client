@@ -4,8 +4,6 @@
 
 Windows development previews are published in the same repository's [Releases](https://github.com/ErMuuuu/centuria-client/releases). Download `Centuria-Client-1.0.0-windows-x86_64.zip`, extract the whole archive, and run `Start-Centuria.cmd` or `app/Centuria Launcher.exe`. Keep the complete app folder together. Java is bundled; no administrator privileges are needed. Windows 10/11 x64 is the target. These development builds are unsigned.
 
-Windows kullanıcıları ZIP dosyasını tamamen çıkardıktan sonra `Start-Centuria.cmd` veya `app/Centuria Launcher.exe` ile açabilir. Java paket içindedir. Kullanıcı verileri `%APPDATA%/.centuria` altında, oturumlar mevcut Windows kullanıcısına bağlı DPAPI şifrelemesiyle saklanır. Uygulama klasörünü kaldırmak oyun verilerini silmez.
-
 The light/dark logos, Windows title bar and application icon use the same Centuria artwork as the Linux build. Installed launcher imports follow Windows application-data paths. Game runtimes are downloaded for the current operating system as needed. Minecraft requires the user's own licensed Microsoft account and internet access for initial downloads.
 
 ## Build from source
@@ -27,7 +25,7 @@ The executable is under `launcher/build/jpackage/Centuria Launcher/`. Repeated b
 
 ## Release automation
 
-[Windows build and release](https://github.com/ErMuuuu/centuria-client/actions/workflows/windows.yml) runs on pushes to `main`. It builds on a clean Windows runner, validates the exact packaged libraries/artwork/legal files, checks that the launcher window opens in both themes with isolated synthetic data, and uploads the portable ZIP, matching dependency source archives and SHA-256 sums. Select **Run workflow → publish** to publish a development prerelease after all checks pass. A failed build never publishes a binary release.
+[Windows build and release](https://github.com/ErMuuuu/centuria-client/actions/workflows/windows.yml) runs on pushes to `main`. It builds on a clean Windows runner, validates the exact packaged libraries/artwork/legal files, checks that the launcher window opens in both themes with isolated synthetic data, and uploads the portable ZIP, matching dependency source archives and SHA-256 sums. The shared `release.yml` workflow publishes Windows and Linux together under a versioned tag after both jobs pass. The standalone workflow builds Windows artifacts without creating separate platform releases. A failed build never publishes a binary release.
 
 The source archives are served alongside the binaries for the unmodified Temurin runtime, OpenJFX and MinecraftAuth. Their build scripts and license files remain in the source archives. Library JARs remain separate and replaceable. Runtime notices remain under `app/runtime/legal/` and application notices under `app/licenses/`. Neither the application ZIP nor the source repository includes downloaded Minecraft/game data, real credentials, verification output or local backups.
 

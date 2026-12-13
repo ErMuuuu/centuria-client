@@ -1,42 +1,33 @@
-# Modrinth App’ten tek seferlik aktarım
+# One-time Modrinth App imports
 
-Bu belge ilk Modrinth aktarımının kapsamını kaydeder. Güncel özellik diğer launcher’ları ve Vanilla profilleri de kapsar: [çoklu launcher aktarımı](LAUNCHER-MIGRATION.md).
+This document records the original Modrinth importer. Current support extends to additional launchers and loader types: see [multi-launcher imports](LAUNCHER-MIGRATION.md). The initial Fabric-only limitation below is historical, not the current loader catalogue.
 
-Centuria açılırken Modrinth App’in standart veri klasörlerini arar. Yeni yerel paketleri seçme ekranında gösterir. Kullanıcının seçtiği paketlerin bağımsız kopyaları Centuria mod paketlerine eklenir; sonraki Modrinth değişiklikleri eşitlenmez. Kaynak paketler taşınmaz veya silinmez.
+Centuria discovers standard Modrinth data folders and presents newly found packs for selection. Selected packs are copied into independent Centuria packs, with no subsequent synchronization, source modification, move or deletion. A custom Modrinth root containing `app.db` and `profiles` can be selected; selecting `profiles` resolves its parent root.
 
-Daha sonra **Modpaketler → Modrinth’ten aktar** düğmesiyle tekrar taranabilir. Özel konumlar için **Klasör seç** ile `app.db` ve `profiles` içeren Modrinth uygulama klasörü seçilebilir. `profiles` klasörü seçilirse bir üst klasör kullanılır.
+The reader supports legacy `profile.json`, the SQLite `profiles` table, and newer `instances`/`instance_content_sets`, selecting each instance's applied content set. Known Linux XDG/Theseus/Flatpak, Windows APPDATA and macOS Application Support locations are inspected. See [Modrinth's folder documentation](https://support.modrinth.com/en/articles/8797641-modrinth-app-storage-folder-location). Unresolved custom locations require manual selection.
 
-## Kapsam
+The first implementation accepted Fabric and displayed other loaders as disabled with an explanation. Later loader work added Forge, NeoForge, Quilt and Vanilla without silently changing a profile's loader. The local Modrinth database was readable but contained no installed profile during the original review; copies were tested with synthetic profiles rather than real user worlds.
 
-- Fabric paketleri desteklenir; Minecraft ve Fabric sürümleri aynen alınır. Forge, NeoForge, Quilt ve vanilla profilleri listede açıklamayla devre dışı görünür. Launcher’ın mevcut çalıştırıcısı Fabric içindir; yükleyici sessizce dönüştürülmez.
-- Modrinth’in eski `profile.json` biçimi, SQLite `profiles` tablosu ve yeni `instances` / `instance_content_sets` biçimi okunur. Yeni şemada profilin uygulanan içerik seti seçilir.
-- Linux XDG, eski Theseus klasörü, Flatpak, Windows APPDATA ve macOS Application Support konumları aranır. Standart klasörler [Modrinth’in resmi klasör belgesine](https://support.modrinth.com/en/articles/8797641-modrinth-app-storage-folder-location) dayanır. Özel veri konumu otomatik çözümlenemiyorsa klasör elle seçilir.
-- Bu cihazdaki Modrinth veritabanı metadata sorgusuyla okunabildi; kontrol sırasında kurulu profil yoktu. Gerçek bir kullanıcının paketini veya dünyasını aktararak değiştirmedik. Paket kopyalama doğrulaması geçici sentetik profillerle yapıldı.
+## Copy allowlist
 
-## Kopyalanan içerik
+Directories: `mods`, `config`, `defaultconfigs`, `saves`, `resourcepacks`, `shaderpacks`, `screenshots`, `datapacks`, `schematics`, `kubejs`, `scripts`, `patchouli_books`, `journeymap`, `xaerominimap`, `xaeroworldmap`, `voxelmap`.
 
-Dizinler: `mods`, `config`, `defaultconfigs`, `saves`, `resourcepacks`, `shaderpacks`, `screenshots`, `datapacks`, `schematics`, `kubejs`, `scripts`, `patchouli_books`, `journeymap`, `xaerominimap`, `xaeroworldmap`, `voxelmap`.
+Root files: `options.txt`, `optionsof.txt`, `optionsshaders.txt`, `servers.dat`, `servers.dat_old`, `hotbar.nbt`, `icon.png`, `instance.png`.
 
-Kök dosyalar: `options.txt`, `optionsof.txt`, `optionsshaders.txt`, `servers.dat`, `servers.dat_old`, `hotbar.nbt`, `icon.png`, `instance.png`.
+Other custom pack files, account tables, application databases, launch commands/JVM arguments, private environment variables, Java paths, profile metadata and root account/log files are excluded. Mod configuration contents are copied unchanged. Shared Minecraft/Java libraries are resolved by Centuria during normal startup.
 
-Bu liste dışındaki özel paket dosyaları aktarılmaz. Mod yapılandırmaları içerikleri değiştirilmeden kopyalanır. Modrinth hesap tabloları, uygulama veritabanı, başlatma komutları/JVM argümanları, özel ortam değişkenleri, Java yolu, profil metadatası ve kök hesap/log dosyaları aktarılmaz. Ortak Minecraft/Java kütüphaneleri Centuria tarafından normal başlatma sırasında hazırlanır.
+## Data protection
 
-## Veri koruma
+SQLite uses `mode=ro` and `query_only=ON`, including current WAL state, and queries only explicit profile fields. Incomplete/versionless profiles, escaping paths, invalid versions, symlinks and special files are rejected. Existing `session.lock` files are checked with read-only shared locks; importing an open world stops and requires Minecraft to be closed.
 
-- SQLite bağlantısı `mode=ro` ve `query_only=ON` kullanır. Yalnız açıkça listelenen profil metadatası sorgulanır; hesap/token tabloları okunmaz. WAL içindeki güncel veriler görünür.
-- Tamamlanmamış veya sürümü eksik profiller aktarılmaz. Dizin dışına çıkan profil yolları ve sürüm yerine `..` gibi değerler reddedilir.
-- Kaynak sembolik bağlantılar ve özel dosyalar reddedilir. Mevcut dünya `session.lock` dosyalarına salt okunur paylaşımlı kilit alınır; açık dünya kilidi varsa aktarım durur. Kullanıcı Minecraft’ı kapatmalıdır.
-- Dosyalar önce Centuria’nın `.staging` dizinine gerçek bayt kopyası olarak yazılır. Dosya kimliği/boyutu/değişiklik zamanı, SHA-256 içeriği, son dosya listesi ve profil sürümleri kontrol edilir. Kaynak değişirse paket kaydedilmez. Bu kontroller, aynı kullanıcı yetkisine sahip kötü amaçlı süreçlere karşı tam izolasyon sağlamaz.
-- İsim çakışmaları son ekle çözülür; mevcut paket üzerine yazılmaz. Aynı kaynak profilin yolundan türetilen SHA-256 `importSourceId` ile tekrar aktarım engellenir. Bu alan gizli veri içermez.
-- Kopyalama arka planda, kayıt ve arayüz yenileme FX iş parçacığında yapılır. Kayıt başarısız olursa kopya temizlenir. İptal yarım kopyayı temizler; önceden tamamlanan paketleri korur.
-- İlk otomatik gösterimin kimlikleri `modrinth-migration-seen.txt` içinde tutulur; reddedilen paketler her açılışta yeniden sorulmaz. Elle tarama bunları tekrar gösterebilir. Paket Centuria’dan silinirse elle yeniden aktarılabilir.
-- Sınır: 100 GiB içerik ve 250.000 dosya.
+Files are staged as real byte copies. File identity/size/mtime, SHA-256, final file lists and profile versions are checked before registration; changing sources abort the pack. This is not complete isolation against malicious same-user processes. Limits are 100 GiB and 250,000 files.
 
-## Doğrulama — 13 Aralık 2026
+Name suffixes avoid overwriting existing packs. A path-derived SHA-256 `importSourceId` prevents duplicate imports without storing secrets. Work runs in the background; registration/UI updates run on the FX thread. Failure/cancellation cleans only incomplete staging while preserving completed packs. Seen IDs in `modrinth-migration-seen.txt` suppress repeated startup prompts; manual rescans can show declined packs again and allow a removed pack to be reimported.
 
-- `verification/modrinth-migration/results.txt`: 34 kontrol; üç metadata biçimi, açık WAL, veritabanı/WAL baytlarının değişmemesi, dünya/ayar/mod kopyaları, bağımsızlık, tekrar aktarım, isim çakışması, kilitli dünya, sembolik bağlantı, eşzamanlı dosya değişikliği, bozuk kaynak, sürüm yolu ve iptal temizliği.
-- `verification/modrinth-migration/ui-results.txt`: 12 JavaFX kontrolü; varsayılan seçim, desteklenmeyen yükleyici, özel klasör, aktarım sonucu, ilk gösterim, tekrar aktarım filtresi, iptal ve gerçek Modpaketler düğmesi. Türkçe koyu / İngilizce açık tema görüntüleri `verification/modrinth-migration/previews` altında. Hyprland üzerinde test penceresi yeniden boyutlandırılırken GTK bir `height > 0` uyarısı verdi; JavaFX istisnası oluşmadı ve kontroller tamamlandı.
-- Token log maskeleme regresyonları da tekrar çalıştırıldı; sentetik testlerde 49 maskeleme ve 39 kimlik doğrulama kontrolü geçti.
-- Linux native SQLite sürücüsü çalıştırıldı. Windows/macOS yerel çalıştırma testi bu cihazda yapılmadı; varsayılan klasör yolları koddan incelendi.
+## Historical validation — 13 December 2026
 
-Şema kaynakları: [eski profil SQL şeması](https://github.com/modrinth/code/blob/main/packages/app-lib/migrations/20240711194701_init.sql), [yeni instance/içerik seti SQL şeması](https://github.com/modrinth/code/blob/main/packages/app-lib/migrations/20260611120000_instances-content-foundation.sql). SQLite JDBC `3.51.3.0` bağımlılığı Gradle kilit dosyasında sabittir.
+34 backend checks passed for all three schemas, WAL preservation, copies/independence, duplicates/collisions, world locking, links, concurrent changes, corrupt data, paths and cancellation. Twelve JavaFX checks covered selection, unsupported loaders, custom roots, results, first presentation and the real Modpacks action. Linux native SQLite, 49 redaction and 39 synthetic authentication regressions also passed. A Hyprland resize emitted a GTK `height > 0` warning without a JavaFX exception or failed checks.
+
+Reports and previews under `verification/modrinth-migration/` are local and excluded from public source. Windows/macOS native import execution was not part of that review. SQLite JDBC 3.51.3.0 is pinned in Gradle locking.
+
+Schema references: [original profiles](https://github.com/modrinth/code/blob/main/packages/app-lib/migrations/20240711194701_init.sql), [instances and content sets](https://github.com/modrinth/code/blob/main/packages/app-lib/migrations/20260611120000_instances-content-foundation.sql).

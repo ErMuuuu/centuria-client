@@ -1,73 +1,59 @@
-# Linux özellik denetimi ve Windows süre karşılaştırması
+# Linux feature audit and historical Windows timing comparison
 
-13 Aralık 2026, CachyOS / Hyprland. Son Linux paketi açılıyor; aşağıdaki kapsamda kontroller geçti. Bütün özelliklerin her Linux ortamında eksiksiz çalıştığı doğrulanmış değildir. Özellikle Linux'ta **sistem temasını otomatik takip etme uygulanmamış**: `Theme.detectSystemDark()` Windows dışındaki sistemlerde koyu döndürüyor. Elle açık/koyu seçimi çalışıyor.
+Recorded on 13 December 2026 on CachyOS/Hyprland. The checked Linux package starts and passed the scoped checks below. This is not proof that all features work in every Linux environment. In particular, **automatic Linux system-theme following is not implemented**: `Theme.detectSystemDark()` defaults to dark outside Windows. Manual light/dark selection works.
 
-## Açılış ve ekran süreleri
+## Startup and screen timings
 
-Değerler ortanca; saniye. Native açılış Windows'ta 3, Linux'ta 5 deneme. Arayüz satırları iki tarafta da 5 deneme.
+Times are medians in seconds. Native startup used three Windows and five Linux trials; each UI operation used five per platform.
 
-| İşlem | Windows kaydı | Son Linux paketi |
-|---|---:|---:|
-| Native uygulama → görünür ana pencere | 2,579 | 1,769 |
-| Mod ekranı ilk açılış, 70 kart | 1,180 | 0,977 |
-| Özellikler ekranı ilk açılış | 0,414 | 0,449 |
-| Ayarlar ekranı ilk açılış | 0,193 | 0,239 |
-| Paket ayrıntısı ilk açılış, 100 mod | 0,499 | 0,221 |
-| Yerel Microsoft giriş penceresi | 0,678 | 0,192 |
+| Operation | Historical Windows | Checked Linux package |
+| --- | ---: | ---: |
+| Native process → visible main window | 2.579 | 1.769 |
+| First mod screen, 70 cards | 1.180 | 0.977 |
+| First Features screen | 0.414 | 0.449 |
+| First Settings screen | 0.193 | 0.239 |
+| First pack details, 100 mods | 0.499 | 0.221 |
+| Local Microsoft sign-in dialog | 0.678 | 0.192 |
 
-Son Linux native seri: **1,810 / 1,732 / 1,795 / 1,769 / 1,768 saniye**; aralık 1,732–1,810. Windows: **4,496 / 2,559 / 2,579 saniye**; aralık 2,559–4,496.
+Linux native series: 1.810 / 1.732 / 1.795 / 1.769 / 1.768 seconds (range 1.732–1.810). Windows: 4.496 / 2.559 / 2.579 (range 2.559–4.496). An earlier Linux series was 2.781 / 2.526 / 2.416 / 2.383 / 3.490, median 2.526.
 
-Pencere düzeltmesinden önce aynı oturumdaki Linux native serisi 2,781 / 2,526 / 2,416 / 2,383 / 3,490 saniyeydi (ortanca **2,526 saniye**). Bu seri de saklandı. Pencere geri getirme düzeltmesi ilk açılış yolunu değiştirmiyor; hız farkını bu düzeltmeye bağlayan kanıt yok. Dosya önbelleği, arka plan yükü, güç/ısı durumu ve compositor zamanlaması kontrol edilmedi. Dolayısıyla son Linux serisi daha kısa olsa da **işletim sisteminin tek başına yüzde kaç hızlandırdığı çıkarılamaz**. Bazı Linux ekranları Windows kaydından yavaş; tablo bunları da içeriyor.
+The window-restoration fix did not change the first-start path. File caches, background load, power/thermal state and compositor timing were uncontrolled; the later Linux improvement cannot be attributed to that fix or converted into an OS-only percentage gain. Some Linux screens were slower, as shown in the table.
 
-### Ölçüm yöntemi ve karşılaştırma sınırları
+## Method and comparison limits
 
-- Windows kayıtları kullanıcının 12 Aralık tam yedek ZIP'inden alındı; kayıtların tarihi 11 Aralık 2026. En son `privacy-home` sonrası native ölçümler ve beşli eşleştirilmiş arayüz serisi kullanıldı. Orijinal ZIP yolları [sources.json](../verification/linux-timing/windows/sources.json), orijinal native ölçüm kodu [Measure-Exe.ps1](../verification/linux-timing/windows/Measure-Exe.ps1) içinde.
-- Native başlangıç: uygulama prosesi başlatılmadan hemen önce → o prosese ait görünür, en az 400×200 ana pencere. Her iki tarafta 25 ms sorgulama; Windows Win32 + alt proses keşfi, Linux X11/XWayland `_NET_WM_PID` kullanıyor. İşletim sistemlerinin sorgulama maliyeti aynı değil.
-- Her denemede boş, izole profil ve `discordPresence=false`. Linux paketinin kendi runtime'ı kullanıldı. Yeni profil oluşturmak, işletim sistemi önbelleğini boşaltmak anlamına gelmiyor; bunlar soğuk bilgisayar açılış testleri değil.
-- Native pencere boyutu Hyprland döşemesiyle değişebiliyor; CSV gerçek boyutu kaydeder. Arayüz karşılaştırması ise **1150×850 scene**, Türkçe/koyu tema, 100 sentetik kurulu mod, 3 paket, yerel sunucudan 100 sonuç / ekranda 70 kart, `-Xms128m -Xmx512m` ile yapıldı. Hyprland'de yalnız testin kendi penceresi PID ile floating yapılıp boyutlandırıldı. İlk, boyutu tutmayan Linux arayüz denemeleri karşılaştırmaya alınmadı.
-- Arayüz `ready_ms` değeri işlemin başlatılmasından beklenen düğüm/veri hazır olana kadardır; sayfa geçişini, JavaFX iş kuyruğunu ve layout'u içerir. Her pikselin fiziksel ekranda sunulma süresi değildir. `shell_construct_to_show_return` JVM başlangıcını içermez; native açılış yerine kullanılmadı.
-- CPU modeli iki kayıtta da Intel Core i5-1235U, 10 çekirdek / 12 mantıksal işlemci. Windows Java 21.0.11; Linux paket Java 21.0.13.1, JavaFX 21.0.2, kernel 7.3.8-1-cachyos, Hyprland 0.57.2, Wayland oturumunda XWayland. Uygulama sürümleri de farklı; bu, aynı kodun iki işletim sisteminde eşzamanlı kontrollü deneyi değil.
-- Microsoft pencere satırı sahte device-code ile yalnız yerel UI açılışıdır. Gerçek Microsoft girişi, indirme/internet hızı veya Minecraft'ın ana menüye ulaşması ölçülmedi. Windows'ta karşılaştırılabilir gerçek oyun açılış kaydı bulunamadı; sentetik native/library hazırlama süreleri oyun açılışı diye kullanılmadı.
+Windows evidence came from the user's 12 December backup and was recorded on 11 December 2026, using the latest post-`privacy-home` native measurements and matched five-trial UI series. Original source paths/harness were retained locally.
 
-Tüm işlemlerin örnek sayısı, ortanca ve aralığı: [comparison.csv](../verification/linux-timing/comparison.csv), [comparison.json](../verification/linux-timing/comparison.json). Ham kayıtlar: [son Linux açılışı](../verification/linux-timing/linux/startup.csv), [önceki Linux serisi](../verification/linux-timing/linux-before-window-fix/startup.csv), [paket ve ortam](../verification/linux-timing/linux/environment.json), `verification/linux-timing/{windows,linux}/operations-*.csv`.
+Native timing started immediately before process launch and ended at an owned visible window at least 400×200. Both sides polled every 25 ms; Windows used Win32 plus child-process discovery, Linux used X11/XWayland `_NET_WM_PID`. Polling overhead differs. Each trial used an empty isolated profile with Discord disabled and the package's own runtime. A fresh profile is not a cold OS/file-cache boot.
 
-## Özellik denetimi
+Matched UI conditions were a 1150×850 scene, dark/Turkish configuration, 100 synthetic installed mods, three packs, 100 local-server results/70 rendered cards and `-Xms128m -Xmx512m`. Only the harness's own Hyprland window was floated/resized. Earlier mismatched-size trials were excluded. `ready_ms` includes transitions, the FX queue and layout until the expected node/data exists; it is not physical pixel-presentation latency. `shell_construct_to_show_return` excludes JVM startup and was not substituted for native startup.
 
-Bu turda tekrar çalıştırılan testlerin tamamlanan sonuçları `verification/linux-audit/results/` altında. Testler sentetik hesap/dosya ve gerektiğinde yerel HTTP sunucusu kullandı. Kullanıcının hesapları ve dünyaları kullanılmadı.
+Both records reported an Intel Core i5-1235U, 10 cores/12 logical processors. Windows used Java 21.0.11; Linux used packaged Java 21.0.13.1, JavaFX 21.0.2, kernel 7.3.8-1-cachyos and Hyprland 0.57.2 through XWayland. Application revisions also differed, so this was not a simultaneous controlled same-code OS experiment.
 
-| Kapsam | Sonuç | Sınır |
-|---|---|---|
-| Sürüm/preset/runtime kuralları | 86 kontrol geçti | Sentetik fixture ve kaynak doğrulaması |
-| Tema/görünüm | 6 kontrol geçti | Elle seçim; Linux sistem teması takibi eksik |
-| Library birleştirme ve bağımlılık çözümü | 4 + 9 geçti | Yerel fixture |
-| Mod kurma/güncelleme/devre dışı bırakma/geri alma | 70 geçti | Yerel HTTP ve dosya sistemi |
-| Mrpack içe aktarma | 71 geçti | Sentetik güvenlik/işlem senaryoları |
-| Skin servis ve HTTP akışı | 35 + 18 geçti | Sahte hesap ve HTTP; canlı yükleme yapılmadı |
-| Skin Studio arayüzü | 52 geçti | Gerçek JavaFX önizleme; sentetik profil/uygulama |
-| Özellik kontrol arayüzü | 63 geçti | Düğme/durum/yerleşim; tüm efektlerin oyundaki görünümü değil |
-| Discord tercihleri | 25 geçti | Sahte taşıyıcı; canlı Discord etkinliği gönderilmedi |
-| Pencere/mahremiyet tercihleri | 67 geçti | Hyprland'de gerçek test penceresi |
-| Linux/native/anahtarlık | 40 + library seçimi geçti | İzole D-Bus + GNOME Keyring; gerçek KWallet denenmedi |
-| Microsoft doğrulama zinciri | 131 geçti | Sentetik servis; gerçek OAuth/lisans girişi denenmedi |
+The Microsoft row used a synthetic local device code and measures dialog startup only. Real sign-in, download speed and Minecraft startup were not measured. No comparable real-game Windows startup record was found; synthetic library/native preparation was not presented as gameplay startup.
 
-Önceki gerçek Linux oyun doğrulaması da geçerli: Minecraft 26.3 dünyasında C/G zoom, tek başına 19 ve tam FO paketiyle 20 kontrol geçti ([ZOOM.md](ZOOM.md)). Hazır FO paketinin içeriği için 38 backend + 9 UI kontrolü ([FABULOUSLY-OPTIMIZED.md](FABULOUSLY-OPTIMIZED.md)); Hyprland hover ipuçları için 15 gerçek fare kontrolü ([LINUX.md](LINUX.md)). Bütün Minecraft sürümleri ve bütün oyun içi görsel efektler fiziksel olarak denenmiş değildir.
+## Historical feature audit
 
-### Bulunan ve düzeltilen pencere sorunu
+| Scope | Passed checks | Limit |
+| --- | --- | --- |
+| Version/preset/runtime rules | 86 | Fixtures and source checks |
+| Appearance/theme | 6 | Manual selection; Linux system-theme following absent |
+| Library merging/resolution | 4 + 9 | Local fixtures |
+| Mod install/update/disable/rollback | 70 | Local HTTP/filesystem |
+| mrpack imports | 71 | Synthetic safety/transaction cases |
+| Skin service/HTTP | 35 + 18 | Synthetic account/server; no live upload |
+| Skin Studio | 52 | Real JavaFX preview, synthetic profile/application |
+| Feature controls | 63 | State/layout, not every in-game visual effect |
+| Discord preferences | 25 | Fake transport; no live presence |
+| Window/privacy preferences | 67 | Owned real Hyprland window |
+| Linux/native/keyring | 40 plus library selection | Isolated D-Bus/GNOME Keyring; no desktop KWallet |
+| Microsoft authentication chain | 131 | Synthetic service, not real OAuth/entitlement |
 
-Hyprland testinde oyun çıkışını taklit eden geri getirme çağrısı sonrası `Stage.isIconified()` açık kalıyordu; pencere zaman aşımına uğradı. `isShowing()` zaten true idi; yalnız görünürlük koşulunu kaldırmak çözmedi. Linux'ta küçültülmüş pencere geri getirilirken `hide()` / `show()` ile tekrar eşlenmesi düzeltmeyi sağladı. Diğer platformların mevcut yolu korundu. Geri getirme ayarı kapalıyken pencere küçültülmüş kalıyor; kayıtlı boyut ve ayarlar da 67 kontrol içinde doğrulandı.
+Separate Linux gameplay checks passed 19 standalone and 20 full-FO zoom cases in Minecraft 26.3; preset installation passed 38 backend/nine UI cases; hover hints passed 15 mouse checks. None establishes all Minecraft versions/effects/hardware combinations.
 
-Düzeltme son Linux paketine dahil; `start-linux.sh` ve masaüstü kısayolu en yeni paketi seçer. Son launcher JAR SHA-256: `56fdaf2f3af32a3ee726a6b7cee2adae7aa75dc7d3483a9a2d90536f58e4adcd`.
+## Window-restoration fix
 
-Eski Windows testindeki `NOSHARE_DELETE` Linux'ta desteklenmediğinden mod işlemi testi Linux'a uygun, commit sonrası dosya/dizin çakışmasıyla geri alma sınamasına uyarlandı. Atomik ayar yazımı testi de Windows dosya kilidi yerine Linux dizin yazma izni kaldırılarak yapıldı. JavaFX boyut testleri için yalnız testin kendi Hyprland penceresi floating yapıldı. Test kapsamındaki bu uyarlamalar uygulama hatası olarak sayılmadı. Bazı boyut değişimlerinde GTK `height > 0` uyarısı verdi; süreç ve boyut/geri yükleme kontrolleri tamamlandı.
+Simulated game exit left `Stage.isIconified()` true while `isShowing()` was already true. Relaxing only the visible-state condition did not fix it. Linux restoration now remaps minimized windows with `hide()`/`show()`; other platform paths remain unchanged. With restoration disabled, the window stays minimized. Saved size/preferences were included in the 67 checks.
 
-## Tekrar ölçmek
+The checked historical launcher JAR hash was `56fdaf2f3af32a3ee726a6b7cee2adae7aa75dc7d3483a9a2d90536f58e4adcd`; it is not the identity of every later release. Windows `NOSHARE_DELETE` fixtures were adapted to Linux post-commit path conflicts, and settings-write failures used directory permissions rather than Windows locks. Some GTK resize warnings appeared without failing the restoration/size checks.
 
-Açık grafik oturumu gerekir. Önce Linux paketini derle; her çalıştırmada yeni çıktı klasörü ver. Testler kendi geçici pencerelerini açar ve sadece kendi proseslerini kapatır. Kullanıcının gerçek hesabıyla giriş yapmaz.
-
-```bash
-./tools/build-linux.sh
-python3 verification/linux-timing/measure-launcher.py /tmp/centuria-native-new 5
-python3 verification/linux-timing/run-operations.py /tmp/centuria-operations-new 5
-```
-
-`JAVA_HOME` yoksa arayüz betiği proje `.tools/jdk-21*` JDK'sını kullanır. Ham verilerdeki ms değerleri yuvarlanmadan saklandı; rapordaki saniyeler üç basamağa yuvarlandı.
+Raw CSV/JSON, earlier series, environments, fixture results and measurement harnesses remain under ignored `verification/linux-timing/` and `verification/linux-audit/`. They are intentionally not distributed. Re-measure only with an isolated profile/window and new output directory; do not reuse a real account/world. This report keeps historical measurements, not a current cross-platform performance promise.

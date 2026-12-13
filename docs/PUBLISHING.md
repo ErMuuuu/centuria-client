@@ -2,7 +2,7 @@
 
 Publisher: Er_Mu1. Support: erimu5460@gmail.com.
 
-The source tree now contains an MIT license, original fallback images, bilingual privacy/terms, third-party notices and an in-app legal notice. Local originals and previous archives remain in ignored backup/release folders. Do not upload those old archives as the prepared version.
+The source tree now contains an MIT license, original fallback images, English privacy/terms, third-party notices and an in-app legal notice. Local originals and previous archives remain in ignored backup/release folders. Do not upload those old archives as the prepared version.
 
 ## Tasks that require the publisher's own accounts
 
@@ -21,7 +21,7 @@ Official references:
 
 ## Source vs application packages
 
-Source publication does not itself verify Microsoft's private application approval or make a binary package compliant with every dependency license. A package must include the license/notice files for its actual bundled dependencies and Java runtime. If distributing GPL/LGPL binaries, also supply the corresponding source or a source offer that satisfies their exact license terms; an upstream URL alone is not automatically sufficient. Windows prereleases now include matching Temurin, OpenJFX and MinecraftAuth source archives next to the binary ZIP; see `docs/WINDOWS.md`. Original source publication itself does not distribute dependency binaries. The packaging script rejects an older app-image or the former stock fallback assets. It does not create a new package during development `installDist` builds.
+Source publication does not itself verify Microsoft's private application approval or make a binary package compliant with every dependency license. A package must include the license/notice files for its actual bundled dependencies and Java runtime. If distributing GPL/LGPL binaries, also supply the corresponding source or a source offer that satisfies their exact license terms; an upstream URL alone is not automatically sufficient. The shared Windows/Linux release includes matching Temurin, OpenJFX and MinecraftAuth source archives next to the platform binaries; see `docs/WINDOWS.md` and `docs/LINUX.md`. Original source publication itself does not distribute dependency binaries. The packaging script rejects an older app-image or the former stock fallback assets. It does not create a new package during development `installDist` builds.
 
 Before distributing a runnable package, test sign-in with your approved application ID and an entitled account on a clean machine; do not publish personal account/test caches. Keep local logs private unless reviewed. No real Microsoft account was used by the automated tests.
 

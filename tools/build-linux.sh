@@ -2,7 +2,7 @@
 set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
 if [[ $(uname -s) != Linux ]]; then
-    echo 'Bu betik Linux içindir.' >&2
+    echo 'This script is for Linux.' >&2
     exit 1
 fi
 if [[ -z ${JAVA_HOME:-} && -x /usr/lib/jvm/java-21-openjdk/bin/java ]]; then
@@ -18,7 +18,7 @@ if [[ -z ${JAVA_HOME:-} ]]; then
 fi
 java_bin=${JAVA_HOME:+$JAVA_HOME/bin/}java
 if ! command -v "$java_bin" >/dev/null 2>&1; then
-    echo 'JDK 21 gerekli: sudo pacman -S --needed jdk21-openjdk' >&2
+    echo 'JDK 21 is required: sudo pacman -S --needed jdk21-openjdk' >&2
     exit 1
 fi
 export GRADLE_USER_HOME=${GRADLE_USER_HOME:-"$PWD/.gradle-user-home"}

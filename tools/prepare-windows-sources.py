@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fetch the exact GPL/LGPL source archives distributed beside the Windows binary."""
+"""Fetch the exact GPL/LGPL source archives distributed beside platform binaries."""
 import hashlib
 import json
 import os
@@ -17,7 +17,8 @@ def download(url, target):
     with urllib.request.urlopen(request, timeout=120) as response, target.open('wb') as output:
         while chunk := response.read(1024 * 1024):
             output.write(chunk)
-    return hashlib.file_digest(target.open('rb'), 'sha256').hexdigest()
+    with target.open('rb') as stream:
+        return hashlib.file_digest(stream, 'sha256').hexdigest()
 
 
 def main():
@@ -52,9 +53,9 @@ def main():
     (OUT / 'sources-manifest.json').write_text(json.dumps(entries, indent=2) + '\n')
     (OUT / 'README.txt').write_text(
         'Corresponding upstream source for the unmodified Temurin runtime, OpenJFX and MinecraftAuth\n'
-        'distributed with this Windows release. Build scripts and license notices remain in each archive.\n'
+        'distributed with this Windows/Linux release. Build scripts and license notices remain in each archive.\n'
         'Centuria source is available from the exact Git commit identified in release-info.json.\n'
-        'MinecraftAuth and OpenJFX remain separate, replaceable JARs in app/app/.\n'
+        'MinecraftAuth and OpenJFX remain separate, replaceable JARs in app/app/ (Windows) or app/lib/app/ (Linux).\n'
         'You may replace interface-compatible libraries and debug your modifications.\n'
         'Keep these source archives available alongside the matching binary download.\n')
     print('Prepared matching redistribution sources:', len(entries))

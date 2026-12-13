@@ -1,81 +1,39 @@
-# Centuria — Linux / CachyOS
+# Centuria on Linux / CachyOS
 
-Linux portu Windows desteğini korur. Oyun içi zoom doğrulaması `ZOOM.md`, son özellik denetimi ve Windows süre karşılaştırması `LINUX-PERFORMANCE.md` dosyasındadır.
+The Linux port preserves the Windows code path. Public x86_64 packages are published alongside Windows in the [1.0.0 release](https://github.com/ErMuuuu/centuria-client/releases/tag/v1.0.0). Extract the entire archive, then run:
 
-## CachyOS / Arch kurulumu
+```sh
+bash ./Centuria-Client.sh
+# Optional application-menu/desktop shortcuts:
+bash ./Install-Shortcuts.sh
+```
 
-```bash
+The portable package includes Java. GTK 3, X11/XWayland, a working OpenGL driver, libsecret and a running Secret Service provider are system dependencies. Local validation uses CachyOS/Hyprland; release startup is also checked with Xvfb on an Ubuntu runner. Other distributions, ARM and 32-bit systems are not certified.
+
+## Build on CachyOS / Arch
+
+```sh
 sudo pacman -S --needed jdk21-openjdk libsecret gtk3 xorg-xwayland xdg-utils
-```
-
-Microsoft oturumlarını saklamak için masaüstünde Secret Service sağlayıcısı gerekir. KDE'de KWallet, GNOME'da GNOME Keyring kullanılabilir. Anahtarlık açık olmalı; izin penceresi gelirse Centuria erişimine izin ver. KWallet kullanılmıyorsa `gnome-keyring` kurulabilir; iki sağlayıcıyı aynı anda başlatma. Oturum açma işlemleri libsecret üzerinden güvenli depoya gider; düz metin dosya yedeği yoktur. Windows DPAPI kayıtları Linux'a taşınmaz; Microsoft hesabını tekrar ekle.
-
-Wayland masaüstünde JavaFX 21 XWayland üzerinden açılır. Grafik sürücüsü ve oyun için OpenGL desteği sistemde hazır olmalıdır.
-
-## Derle ve paketle
-
-```bash
 ./tools/build-linux.sh
-```
-
-Betik önce `/usr/lib/jvm/java-21-openjdk`, sonra varsa proje içindeki `.tools/jdk-21*` JDK’sını seçer. Farklı JDK için `JAVA_HOME` belirt. Gradle önbelleği varsayılan olarak proje içindeki `.gradle-user-home` klasöründedir. İlk derleme internete ihtiyaç duyar. Derleme JavaFX ve oyun yerel kütüphanelerini Linux için seçer.
-
-```bash
 ./start-linux.sh
-# Sistem Java’sı ile çalıştırmak için:
-./launcher/build/install/launcher/bin/launcher
-# Java kurulu olmayan bir makineye de taşınabilen, runtime içeren paket:
-"./launcher/build/jpackage/Centuria Launcher/bin/Centuria Launcher"
 ```
 
-Paket yeniden oluşturulursa önceki çıktı korunur; yeni çıktı `launcher/build/jpackage-TARIH-SAAT/` altında oluşur. Bütün `Centuria Launcher` klasörünü birlikte taşı. `jpackageInstaller` Windows EXE içindir; Linux için app-image klasörü üretilir (AppImage dosya biçimi değildir).
+Microsoft sessions use libsecret/Secret Service without a plaintext fallback. Unlock the session keyring before sign-in. A compatible Secret Service provider is required; isolated native verification used GNOME Keyring, not the user's KWallet. Do not start conflicting providers. Windows DPAPI records are not portable to Linux; add the Microsoft account again.
 
-Yeni kurulumda launcher verileri Linux'ta `~/.centuria` altında tutulur; ortak `.minecraft` dizini kullanılmaz. Sürümün istediği oyun Java runtime'ı ayrıca seçilir/indirilir. Microsoft Client ID yapılandırması Windows'takiyle aynıdır; uygulama onayı ve Minecraft lisans/profil denetimi geçerlidir.
+JavaFX 21 uses XWayland in a Wayland session. Graphics drivers/OpenGL must be installed. Manual light/dark themes work; automatic Linux system-theme following currently defaults to dark. See [feature/performance limits](LINUX-PERFORMANCE.md).
 
-## Linux kontrolleri
+The build script selects an existing JDK 21 or respects `JAVA_HOME`. Its default Gradle cache is project-local `.gradle-user-home`; first builds require internet. Libraries/natives and jlink/jpackage runtime layout follow the current platform. The launcher separately downloads/selects the game runtime required by each Minecraft version.
 
-```bash
-./verification/linux/check.sh
-```
+`start-linux.sh` chooses the newest suitable development/package output. The installed distribution is also runnable through `launcher/build/install/launcher/bin/launcher`. A standalone image is under `launcher/build/jpackage/Centuria Launcher/`; repeated packages preserve prior outputs in timestamped sibling directories. Keep the complete application directory together. This is an app-image directory, not the AppImage file format.
 
-Bu komut yalnız sentetik veriler kullanır. `--native` seçeneği mevcut masaüstü anahtarlığına rastgele test hesabı için geçici, sentetik kayıt yazar ve siler; gerçek hesapları okumaz. Anahtarlık erişim penceresi açılabilir. İzole D-Bus oturumu ve geçici GNOME Keyring ile çalıştırılması tercih edilir.
+New user data is stored in `~/.centuria`, separate from shared `.minecraft`. Recognized existing installation paths remain in place. Microsoft application identity, entitlement and profile checks are unchanged. Deleting the portable application does not automatically delete worlds, packs or accounts.
 
-API başvuruları: [libsecret depolama](https://gnome.pages.gitlab.gnome.org/libsecret/func.password_storev_sync.html), [okuma](https://gnome.pages.gitlab.gnome.org/libsecret/func.password_lookupv_sync.html), [silme](https://gnome.pages.gitlab.gnome.org/libsecret/func.password_clearv_sync.html).
+## Historical checks
 
-İzole native kontrol (GNOME Keyring kurulu olmalı):
+On 12 December 2026 the packaged runtime opened a real JavaFX window on CachyOS x86_64. Forty Linux/keyring checks, native selection and 131 synthetic authentication regressions passed. The native store used isolated D-Bus and temporary GNOME Keyring. Real-account sign-in/gameplay and KWallet were not part of that port check; later gameplay-specific scope is recorded in [zoom](ZOOM.md) and [inventory input](INVENTORY-INPUT.md).
 
-```bash
-./verification/linux/check-isolated-keyring.sh
-```
+App hover hints render inside the existing scene instead of separate JavaFX popup windows, avoiding broken Hyprland tooltips. The earlier local mouse check passed 15 cases. Global compositor settings were not changed. Minimized-window restoration is described in [the performance audit](LINUX-PERFORMANCE.md).
 
-12 Aralık 2026 doğrulaması: CachyOS x86_64 üzerinde tam Linux paketlemesi başarılı; paket kendi Java runtime’ıyla açıldı ve JavaFX penceresi doğrulandı. 40 Linux/anahtarlık kontrolü, Linux kütüphane/native seçimi ve 131 sentetik Microsoft kimlik doğrulama kontrolü geçti. Gerçek Microsoft hesabıyla giriş ve Minecraft oyun oturumu bu port doğrulamasında denenmedi. KWallet sağlayıcısı ayrıca denenmedi; native depo testi izole GNOME Keyring ile yapıldı.
+Local fixtures/reports under `verification/linux/` and related directories are excluded from public source. Running native checks must use synthetic credentials and an isolated keyring, not a real user's session store. Release CI validates package integrity and startup, not every driver, distribution, loader or mod combination.
 
-## Hyprland ipuçları
-
-Linux'ta uygulamanın kendi hover ipuçları ayrı JavaFX popup penceresi açmadan, mevcut scene içinde gösterilir. Böylece dosya adı ve düğme açıklamaları compositor tarafından bağımsız pencere olarak ele alınmaz. Arka plan opaktır; ipuçları pencere sınırlarına sığdırılır ve fare tıklaması, klavye, kaydırma, odak kaybı veya sayfa değişiminde kapanır. Diğer işletim sistemlerindeki standart tooltip davranışı korunur.
-
-`./verification/linux/check-hints.sh` geçici bir test penceresi açıp gerçek fare hareketleri gönderir; açık masaüstü oturumu gerekir. Hyprland üzerinde sentetik Lithium satırı, ek pencere açılmaması, opak arka plan, düğme tıklaması, uzun metnin kenarlara sığması ve kapanma davranışları için 15 kontrol geçti. Masaüstü kısayolu yeni paketi seçer; önceden açık launcher'ın kapatılıp yeniden açılması gerekir.
-
-## Oyun içi Esc menüsü
-
-Modern oyun sürümlerinde Centuria tasarımlı duraklatma menüsü için [PAUSE-MENU.md](PAUSE-MENU.md). Minecraft 26.3 üzerinde doğrulandı; yeni paketin runtime’ı için launcher ve oyun yeniden açılmalı.
-
-## 1.6.0: Esc alt ekranları ve envanter girdisi
-
-[Esc ve ayarlar tasarımı](ESC-UI.md), [envanter/sandık Shift düzeltmesi](INVENTORY-INPUT.md). Yeni paket için launcher ve Minecraft yeniden açılmalı.
-
-## Uygulama adı ve masaüstü simgesi
-
-Linux uygulama adı `Centuria Client`, GTK/XWayland pencere sınıfı ve desktop-file kimliği `CenturiaClient` olarak eşleşir. Kayıt ve masaüstü kısayolu için:
-
-```bash
-./tools/install-linux-desktop.sh
-```
-
-Betik uygulamayı `$XDG_DATA_HOME/applications/CenturiaClient.desktop` altına (varsayılan `~/.local/share/applications`) kaydeder; logoyu hicolor 512×512 uygulama simgesi olarak kurar, uygulama/simge önbelleğini yeniler ve mevcut masaüstü kısayolunu günceller. Proje başka konuma taşınırsa betik tekrar çalıştırılmalı.
-
-JavaFX 21 GTK adaptörünün tek seferlik uygulama adı, varsayılan Java sınıf adından önce atanır. GLib program/uygulama adı da ayarlanır. Sahne içindeki büyük görsel yerine native pencere simgesi için 32/64/128/256px logo sürümleri hazırlanır; GTK bu oturumda 128px sürümünü seçti. Gerçek paket ayrı, boş bir profille açılarak `WM_CLASS = CenturiaClient`, pencere başlığı `Centuria Client` ve `_NET_WM_ICON` içindeki altın logo doğrulandı: [sonuç](../verification/linux/desktop-identity-results.json).
-
-Önceden açık pencereler eski kimliği korur; launcher kapatılıp masaüstü kısayolundan yeniden açılmalı. Kullanıcı hesapları ve Minecraft dünyaları bu değişiklikte kullanılmadı.
-
-Mevcut tek bir kurulum veri düzeninden tanınırsa klasörü taşınmadan kullanılır; böylece oyun verileri ve yol bazlı anahtarlık kimliği korunur. Ayrıntılar: [GitHub kaynak düzeni ve uyumluluk](GITHUB-PREPARATION.md).
+References: [libsecret store](https://gnome.pages.gitlab.gnome.org/libsecret/func.password_storev_sync.html), [read](https://gnome.pages.gitlab.gnome.org/libsecret/func.password_lookupv_sync.html), [delete](https://gnome.pages.gitlab.gnome.org/libsecret/func.password_clearv_sync.html).

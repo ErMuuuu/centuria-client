@@ -1,30 +1,26 @@
-# Token güvenliği kontrolü — 13 Aralık 2026
+# Token security review — 13 December 2026
 
-Bu kontrol yerel kaynak kodu incelemesi, sentetik kimlik doğrulama testleri ve kullanıcı dosyalarının salt okunur taramasını kapsar. Gerçek tokenlar veya masaüstü anahtarlığının içeriği okunmadı, ekrana yazdırılmadı. Bağımsız sızma testi veya güvenlik garantisi değildir.
+This review covered local source inspection, synthetic authentication tests and a read-only scan of selected owned files. Real tokens and desktop keyring contents were not read or printed. It is not an independent penetration test or security guarantee.
 
-## Bulgular ve düzeltme
+## Findings and storage
 
-`SecretRedactor` içindeki genel maskeleme Xbox `Token` / `RpsTicket`, `id_token`, bazı Authorization başlıkları ve eski `--session` argümanını kapsamıyordu. Kaçış karakteri içeren tırnaklı değerler de eksik maskelenebiliyordu. Bu alanların kapsamı genişletildi. Uzun tırnaklı değerlerde regex yığın taşması ve parçalı log yazımı da sentetik testlerle kontrol edildi. Bu bulgu geçmişte gerçek bir token sızdığının kanıtı değildir.
+`SecretRedactor` previously missed Xbox `Token`/`RpsTicket`, `id_token`, certain Authorization headers, legacy `--session` arguments and some escaped quoted values. Coverage was extended and tested for fragmented writes, long values and regex stack overflow. This finding does not establish that a real token previously leaked.
 
-## Saklama, ağ ve çıkış
+Linux credentials use libsecret/Secret Service with launcher/account scoping and no plaintext fallback. `microsoft-accounts.json` contains account metadata, not tokens. The inspected metadata file had mode `0600`; its keyring directory had `0700`. Windows uses current-user DPAPI and an owner-only ACL. That native Windows storage path was reviewed in source but not executed during the Linux security review.
 
-- Linux kimlik bilgileri libsecret / Secret Service üzerinden işletim sistemi anahtarlığında tutulur. Anahtarlık kullanılamadığında düz metin dosyaya geçiş yoktur. Hesap ve launcher dizini kapsamları ayrıdır.
-- `microsoft-accounts.json` hesap metadatasıdır; token içermez. Taranan gerçek dosyanın izni `0600`, anahtarlık dizininin izni `0700` idi.
-- Kimlik doğrulama istekleri kaynak koddaki izin verilen resmi HTTPS adresleri ve HTTP yöntemleriyle sınırlıdır. Yönlendirme, geçersiz TLS sertifikası kabulü ve çerez saklama kapalıdır.
-- Çıkış, yerel kimlik bilgilerini siler; eşzamanlı giriş/yenilemenin bunları tekrar kaydetmesini ve eski oturumla yeni oyun başlatılmasını engelleyen kontroller test edildi. Microsoft hesabındaki bütün oturumları küresel olarak iptal etmez ve zaten çalışan oyunun tokenını geri alamaz.
-- Windows DPAPI yolu kaynak kodundan incelendi; bu Linux kontrolünde Windows native testi yapılmadı.
+Authentication requests are restricted to allowlisted official HTTPS endpoints and methods, with redirects, invalid-certificate acceptance and cookies disabled. Sign-out deletes local credentials and blocks concurrent sign-in/refresh work from restoring them or launching a new game with the old session. It does not sign out every Microsoft session globally or revoke a token already held by a running game.
 
-## Doğrulama
+## Historical validation
 
-- `verification/security-review/logging-results.txt`: 49 log maskeleme ve 39 sentetik kimlik doğrulama kontrolü geçti.
-- `verification/security-review/keyring-auth-results.txt`: 40 Linux/anahtarlık kontrolü, Linux kütüphane seçimi ve 131 sentetik kimlik doğrulama regresyon kontrolü geçti. Native test ayrı DBus oturumunda, geçici GNOME Keyring üzerinde çalıştı; gerçek masaüstü KWallet sağlayıcısı test edilmedi.
-- `verification/security-review/owned-files-results.json`: hesap metadatası, loglar ve mod paketi yapılandırmalarından 87 dosya tarandı; kullanılan algılayıcılarla olası token konumu bulunmadı. Bu tarama bütün diski veya her olası gizli veri biçimini kapsamaz. Uzun Java sınıf adları JWT başlığı kontrolüyle elendi.
-- Oyun argümanı testinin eski sürüm JSON fixture dosyaları çalışma alanında bulunmadığından bu kontrolde o bölüm tamamlanmadı. Oyun başlatma kodunda yalnız Minecraft erişim tokenının oyuna verildiği kaynak kodundan incelendi; refresh token oyuna aktarılmıyor.
+- 49 logging/redaction and 39 synthetic authentication checks passed.
+- 40 Linux/keyring checks and 131 synthetic authentication regressions passed, including Linux native-library selection. Native storage ran in an isolated D-Bus session with a temporary GNOME Keyring, not the user's desktop keyring or KWallet.
+- 87 selected account-metadata, log and pack-configuration files were scanned without a candidate token finding under the detectors used. This is not a full-disk scan or proof that every secret format is detected; long Java names were excluded using JWT-header validation.
+- Old game-argument fixtures were unavailable, so that test section was incomplete. Source inspection confirmed that the game receives a Minecraft access token, not the refresh token.
 
-## Kalan güven sınırları
+Local evidence is retained under `verification/security-review/` and is excluded from public source and release assets.
 
-Minecraft erişim tokenı oyunun komut satırı argümanına ve log maskeleme için alt süreç ortamına konuyor; oyun belleğinde de bulunur. Aynı kullanıcı yetkisiyle çalışan süreçler ve yüklenen modlar bu tokena erişebilir. Anahtarlık kullanımı bu sınırı kaldırmaz. Güvenilmeyen modlara karşı koruma iddiası yoktur.
+## Trust boundaries
 
-JVM String nesneleri güvenilir biçimde sıfırlanamaz; byte tamponlarını temizlemek bütün bellek kopyalarının yok edildiğini kanıtlamaz. Kontrol gerçek Microsoft girişini veya canlı hizmetlerin davranışını test etmedi.
+The Minecraft access token is supplied through game process arguments and the child-process redaction environment, and exists in game memory. Same-user processes and installed mods may access it; an OS keyring does not remove this boundary. There is no claim of protection against untrusted mods.
 
-Yeni log maskelemesinin kullanılması için launcher ve Minecraft yeniden başlatılmalıdır.
+JVM strings cannot reliably be zeroed; clearing byte buffers does not prove every memory copy disappeared. This review did not perform a real Microsoft sign-in or test live service behavior. Restart the launcher and game to activate updated log redaction.

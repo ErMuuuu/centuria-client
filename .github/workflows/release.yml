@@ -1,0 +1,58 @@
+name: Windows and Linux release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Release version (major.minor.patch)
+        type: string
+        default: '1.0.0'
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: combined-release-${{ inputs.version }}
+  cancel-in-progress: false
+
+jobs:
+  windows:
+    uses: ./.github/workflows/windows.yml
+    permissions:
+      contents: read
+    with:
+      version: ${{ inputs.version }}
+  linux:
+    uses: ./.github/workflows/linux.yml
+    with:
+      version: ${{ inputs.version }}
+  publish:
+    needs: [windows, linux]
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    env:
+      APP_VERSION: ${{ inputs.version }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6
+        with:
+          pattern: Centuria-*
+          path: release-input
+      - name: Verify platform archives and collect release assets
+        run: python3 tools/collect-release-assets.py --version "$APP_VERSION"
+      - name: Create draft with both platform packages
+        run: |
+          gh release create "v$APP_VERSION" release-assets/* \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Centuria Client $APP_VERSION — Windows and Linux" \
+            --draft --prerelease --notes-file docs/RELEASE-1.0.0.md
+      - name: Verify uploaded digests and publish
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/v$APP_VERSION" > release-assets/remote-release.json
+          python3 tools/collect-release-assets.py --version "$APP_VERSION" --verify-remote release-assets/remote-release.json
+          gh release edit "v$APP_VERSION" --repo "$GITHUB_REPOSITORY" --draft=false
