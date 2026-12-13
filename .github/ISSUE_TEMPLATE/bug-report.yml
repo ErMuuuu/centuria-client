@@ -1,0 +1,94 @@
+name: Bug report
+description: Report a reproducible problem with Centuria Client on Windows or Linux.
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping improve Centuria. Please write your report in English and search existing issues first.
+        This is a public issue. Remove tokens, account identifiers, sign-in codes and private file paths from attachments. Do not upload account databases, game files or entire data folders. For suspected credential leaks, contact the maintainer privately instead of posting the secret here.
+  - type: input
+    id: client-version
+    attributes:
+      label: Centuria version or commit
+      placeholder: "1.0.0 prerelease, or a source commit SHA"
+    validations:
+      required: true
+  - type: dropdown
+    id: operating-system
+    attributes:
+      label: Operating system
+      options:
+        - Windows 11 x64
+        - Windows 10 x64
+        - Linux x86_64
+        - NixOS (outside the support target)
+        - Other / unsupported platform
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Include your exact OS/distribution version. For Linux, include desktop/compositor, Wayland or X11, and keyring if relevant. Add GPU/driver and game Java version when relevant.
+      placeholder: "CachyOS, Hyprland, Wayland/XWayland; GPU and driver; bundled launcher Java"
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected area
+      options:
+        - Installation or launcher startup
+        - Account sign-in or session storage
+        - Skin Studio or skin history
+        - Mods, modpacks or imports
+        - Minecraft startup or loader installation
+        - In-game input, zoom or menus
+        - Theme, layout or desktop integration
+        - Performance or resource use
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: game-loader
+    attributes:
+      label: Minecraft version, loader and modpack
+      description: Include exact loader/modpack versions, or write N/A for launcher-only problems. State whether Centuria Features or Zoomify is involved.
+      placeholder: "Minecraft 1.21.1, Fabric 0.16.10, pack version; or N/A"
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open...
+        2. Select...
+        3. Observe...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: Include the exact error and how often it happens.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant redacted log excerpt
+      description: Paste only the relevant lines. Remove access/refresh tokens, Authorization headers, account identifiers and private paths before submitting.
+      render: text
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots and additional context
+      description: Optional. Drag relevant screenshots here after checking them for private information. Include workarounds or whether a minimal pack reproduces the issue.
