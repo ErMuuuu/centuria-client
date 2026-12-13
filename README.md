@@ -2,6 +2,14 @@
 
 # Centuria Client
 
+<p>
+  <a href="https://github.com/ErMuuuu/centuria-client/releases/download/v1.0.0/Centuria-Client-1.0.0-windows-x86_64.zip"><img src="docs/images/download-windows.svg" alt="Download for Windows x86_64" width="280"></a>
+  <a href="https://github.com/ErMuuuu/centuria-client/releases/download/v1.0.0/Centuria-Client-1.0.0-linux-x86_64.tar.gz"><img src="docs/images/download-linux.svg" alt="Download for Linux x86_64" width="280"></a>
+</p>
+
+**1.0.0 development prerelease · Java included · Windows and Linux**  
+[Release notes and checksums](https://github.com/ErMuuuu/centuria-client/releases/tag/v1.0.0) · [Windows setup](docs/WINDOWS.md) · [Linux setup](docs/LINUX.md) · [Report a bug](https://github.com/ErMuuuu/centuria-client/issues/new?template=bug-report.yml)
+
 **NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.**
 
 **A cross-platform Minecraft: Java Edition launcher/client for Windows and Linux. NixOS is excluded from the supported distribution target.**
@@ -38,16 +46,49 @@ Originally created by **Er_Mu1**. Centuria's original code and assets are open s
 
 These are development builds. A successful launcher startup is not a guarantee for every loader, Minecraft version, modpack or graphics driver; real-account sign-in and gameplay are not part of the Windows CI checks.
 
-## Implemented in the development client
+## Screenshots
 
-- Microsoft account sign-in using the device-code flow, Java Edition entitlement checks and operating-system secure session storage.
-- Modrinth mod browsing, modpack management and one-time local imports from supported launchers.
-- Multiple loader/install paths, including Fabric, Forge, NeoForge and Quilt; supported combinations vary.
-- 3D skin preview, confirmed uploads, disk-backed history and account-specific privacy controls.
-- In-game zoom and other client features where supported, plus themed menus and interface animations.
-- Light/dark/system themes and optional Discord Rich Presence, disabled by default for new installations.
+Actual JavaFX launcher screens captured on CachyOS/Hyprland from the current development source, using an isolated demo account and an empty example pack. These are application captures, not generated interface mockups. The skin is Centuria's original bundled mannequin; no personal account, game session or user files are shown. Screenshots may include source changes newer than the downloadable 1.0.0 archives.
 
-This repository contains the source code and build instructions. It does not include Minecraft game files or private account data. Windows and Linux downloads are published separately in [Releases](https://github.com/ErMuuuu/centuria-client/releases), with a bundled Java runtime, matching dependency sources and checksums. The client remains in development.
+| Dark theme | Light theme |
+| --- | --- |
+| ![Centuria launcher in dark theme](docs/images/launcher-dark.png) | ![Centuria launcher in light theme](docs/images/launcher-light.png) |
+
+| 3D Skin Studio and recent skins | Per-pack feature controls |
+| --- | --- |
+| ![Account page with 3D skin preview and disk-backed recent skins](docs/images/skin-studio.png) | ![Centuria feature search, categories and toggles](docs/images/features.png) |
+
+## What Centuria includes
+
+| Feature | What you can do |
+| --- | --- |
+| **Accounts and Skin Studio** | Sign in with Microsoft, switch accounts, rotate/zoom a 3D skin preview, choose Classic or Slim arms, inspect outer layers and preview a local PNG before confirming an upload. |
+| **Reusable skin history** | Browse recent skins below the 3D preview. Files are read from their recorded paths; bounded rename recovery and verified disk copies help when originals move or disappear. Selecting a thumbnail stages a local draft; it never uploads automatically. [Details](docs/SKIN-HISTORY.md). |
+| **Background skin preparation** | A delayed, low-priority job prepares the account head and initial preview without sign-in prompts or continuous polling. [Details](docs/LOADERS-AND-SKIN-WARMUP.md). |
+| **Mod and modpack management** | Browse Modrinth, manage separate pack directories, enable/disable installed mods, review updates, import packs and restore backups. Disabled mod files are preserved for reuse. |
+| **Migration from other launchers** | Discover packs from Modrinth, Prism/MultiMC/PolyMC, CurseForge, ATLauncher, Lunar, Badlion and compatible Minecraft profiles. Choose what to copy once; imported packs remain independent. Proprietary cosmetics and closed client features are not converted. [Details](docs/LAUNCHER-MIGRATION.md). |
+| **Loader identities and version choices** | Colored loader badges and version-aware choices for Fabric, Forge, NeoForge, Quilt and historical loaders. Some legacy paths require complete local profiles, agents or patches. The catalogue includes 1.8.9–26.3 and historical versions; each loader has its own compatible range. [Catalogue and limits](docs/LOADER-CATALOG.md). |
+| **Built-in in-game controls** | Per-pack zoom, freelook, toggle sprint/sneak, fullbright, night vision and no hurt camera on supported Fabric paths. Default zoom is **hold C**; Left Alt is excluded. Extra features such as dynamic lighting and 3D skin layers resolve compatible third-party mods. Follow the rules of the server you join. |
+| **Themed game menus** | Centuria styling for the Esc menu and related options, mod and feature screens on supported modern Fabric versions, while keeping native save/quit and settings actions. [Screen coverage](docs/ESC-UI.md). |
+| **Desktop comfort** | Light/dark themes, subtle click and toggle transitions, reduced-motion controls, automatic RAM allocation, window preferences and optional Discord Rich Presence, disabled by default for new installations. |
+| **Privacy controls** | OS-protected account sessions, expanded log redaction, skin-history opt-out and confirmation before account/local-skin removal. No account credentials or Minecraft files are included in this repository. [Security review and limits](docs/TOKEN-SECURITY.md). |
+
+Centuria's custom in-game runtime remains **Fabric-specific**. Loader launch paths do not mean that Centuria's zoom, HUD or menu styling runs on every loader. Local demo captures and synthetic checks do not establish real-account gameplay compatibility for every version or device.
+
+## Fixes and responsiveness improvements
+
+- **Zoom:** corrected the Minecraft 26.3 FOV/input path, prevented double zoom with Zoomify and removed Left Alt so Alt+Tab does not trigger zoom.
+- **Inventory and chest input:** stopped physical Shift/Ctrl state from injecting sneak/sprint while screens are open; native Shift-click item transfer remains available.
+- **Linux desktop behavior:** moved hover hints into the existing window for Hyprland, corrected minimized-window restoration and added Centuria application names/icons.
+- **Skin responsiveness:** bounded background preparation, shared small preview assets, disk thumbnails and paused hidden-window animation reduce repeated work.
+- **UI responsiveness:** secondary screens are created when first opened; catalog caching, background work and short interruptible transitions help keep navigation responsive.
+- **Pack integrity and account handling:** staged imports, bounded paths, hash verification, cancellation/rollback and expanded credential redaction address documented failure cases.
+
+[Read the detailed improvement record](docs/IMPROVEMENTS.md) for implementation notes, validation scope and remaining limitations. Historical startup measurements are available in the [Linux/Windows timing report](docs/LINUX-PERFORMANCE.md); they are not a controlled OS benchmark or a measured FPS claim.
+
+## Report a problem
+
+Use the [English bug report form](https://github.com/ErMuuuu/centuria-client/issues/new?template=bug-report.yml). Include the client version, operating system/distribution, Minecraft and loader versions, steps to reproduce, and the expected/actual result. Add only relevant **redacted** log excerpts or screenshots. Never publish tokens, account databases, device sign-in codes or entire private data folders. Check [known limitations and platform verification](#platforms-downloads-and-recommendations) before reporting compatibility issues.
 
 ## Development
 
