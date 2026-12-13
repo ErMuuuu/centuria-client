@@ -181,6 +181,8 @@ tasks.register('jpackage', Exec) {
     // instead of Gradle declaring the existing app image up-to-date.
     inputs.files(installDistTask)
     inputs.dir(layout.buildDirectory.dir('jlink-runtime'))
+    inputs.file(iconFile)
+    inputs.property('appVersion', appVersion)
     outputs.dir(layout.buildDirectory.dir('jpackage'))
     onlyIf { isWindows || new File(System.getProperty('java.home'), 'bin/jpackage').exists() }
     doFirst {
@@ -207,6 +209,9 @@ tasks.register('jpackage', Exec) {
                 '--main-jar', jarTask.get().archiveFileName.get(),
                 '--main-class', 'dev.freebuff.launcher.LauncherBootstrap',
                 '--icon', iconFile.getAsFile().absolutePath,
+                '--java-options', '-Xms128m',
+                '--java-options', '-Xmx512m',
+                '--java-options', '--add-exports=javafx.graphics/com.sun.glass.ui=ALL-UNNAMED',
                 '--dest', destDir.absolutePath
         // Remember the destination for the post-verification below.
         ext.destDir = destDir

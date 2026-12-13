@@ -29,7 +29,7 @@ Originally created by **Er_Mu1**. Centuria's original code and assets are open s
 - In-game zoom and other client features where supported, plus themed menus and interface animations.
 - Light/dark/system themes and optional Discord Rich Presence, disabled by default for new installations.
 
-This repository contains the source code and build instructions. It does not include Minecraft game files, private account data or a prebuilt application download. The client remains in development.
+This repository contains the source code and build instructions. It does not include Minecraft game files or private account data. Windows development downloads are published separately in [Releases](https://github.com/ErMuuuu/centuria-client/releases), with a bundled Java runtime, matching dependency sources and checksums. The client remains in development.
 
 ## Development
 
@@ -41,7 +41,7 @@ chmod +x gradlew start-dev.sh start-linux.sh tools/*.sh
 ./start-dev.sh
 ```
 
-On Windows use `gradlew.bat :launcher:installDist`. Linux/CachyOS setup is described in [docs/LINUX.md](docs/LINUX.md). No Minecraft purchase, account, access token or private game data is included in the source. Playing requires the user's valid Java Edition entitlement and Microsoft sign-in.
+Windows build/download instructions are in [docs/WINDOWS.md](docs/WINDOWS.md); use `gradlew.bat :launcher:installDist` and `start-windows.cmd` for development. Linux/CachyOS setup is described in [docs/LINUX.md](docs/LINUX.md). No Minecraft purchase, account, access token or private game data is included in the source. Playing requires the user's valid Java Edition entitlement and Microsoft sign-in.
 
 Minecraft game files are obtained on the user's device from authorized sources; do not attach game JARs, game asset caches or modded game distributions to this repository's releases. Original Centuria mods are built from source. Third-party dependencies and the optional Fabulously Optimized preset retain their own licenses and credits. MIT does not relicense them.
 
