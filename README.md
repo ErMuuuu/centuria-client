@@ -1,9 +1,6 @@
-# Centuria Client
+![Centuria Client — cross-platform Minecraft Java client for Windows and Linux](docs/images/centuria-banner.png)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="launcher/src/main/resources/images/centuria-logo-dark.png">
-  <img alt="Centuria Client" src="launcher/src/main/resources/images/centuria-logo-light.png" width="160">
-</picture>
+# Centuria Client
 
 **NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.**
 
