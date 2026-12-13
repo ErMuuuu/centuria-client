@@ -71,15 +71,20 @@ jobs:
                 Start-Sleep -Milliseconds 500
                 $process.Refresh()
                 if ($process.HasExited) { throw "Packaged $theme app exited early ($($process.ExitCode))" }
-                if ($process.MainWindowHandle -ne 0 -and $process.MainWindowTitle -eq 'Centuria Client') {
+                $window = Get-Process -Name 'Centuria Launcher' -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 -and $_.MainWindowTitle -eq 'Centuria Client' } | Select-Object -First 1
+                if ($window) {
                   $ready = $true
                   break
                 }
               }
-              if (-not $ready) { throw "No Centuria window appeared for $theme theme" }
-              Write-Output "Packaged $theme theme opened: $($process.MainWindowTitle)"
+              if (-not $ready) {
+                Get-Process -Name 'Centuria Launcher' -ErrorAction SilentlyContinue | Format-List Id, MainWindowTitle, MainWindowHandle, Path
+                Get-ChildItem $data -Recurse -Filter '*.log' | ForEach-Object { Get-Content $_.FullName -Tail 100 }
+                throw "No Centuria window appeared for $theme theme"
+              }
+              Write-Output "Packaged $theme theme opened: $($window.MainWindowTitle)"
             } finally {
-              if (-not $process.HasExited) { Stop-Process -Id $process.Id -Force }
+              Get-Process -Name 'Centuria Launcher' -ErrorAction SilentlyContinue | Stop-Process -Force
               Remove-Item Env:JAVA_TOOL_OPTIONS
             }
           }
