@@ -50,7 +50,7 @@ The original HTTP implementation fails the new oversized-image test; the origina
 
 One local synthetic sample with 1,500 existing small asset files measured **182.231 ms** for first verification and **38.907 ms** for unchanged warm receipts, with **zero additional hashes** on the second pass. This is a single uncontrolled component sample. First verification performs extra integrity work compared with the old existence-only shortcut. It does not establish a launch-speed percentage, an OS comparison or a gameplay performance gain.
 
-An OSV query returned no advisories for the six selected pinned Maven coordinates queried, including the updated JavaFX graphics/controls artifacts. This is a limited advisory lookup, not a full dependency audit or proof of safety.
+An OSV query returned no advisories for the 14 Maven coordinates in the locked launcher runtime classpath, including updated JavaFX artifacts. This lookup does not cover every bundled native component, build plugin or unpublished vulnerability; it is not proof of safety.
 
 ## Limits and publication
 
