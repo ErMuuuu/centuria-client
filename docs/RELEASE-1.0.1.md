@@ -1,6 +1,6 @@
 # Centuria Client 1.0.1
 
-Security and resource improvements for the Windows and Linux development prerelease. Original Centuria code/assets remain MIT licensed; third-party components retain their licenses.
+Security and resource improvements for the Windows and Linux release. Original Centuria code/assets remain MIT licensed; third-party components retain their licenses.
 
 ## Changes
 
