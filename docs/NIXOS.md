@@ -35,7 +35,7 @@ services.gnome.gnome-keyring.enable = true;
 
 Review it in your own system configuration and rebuild/log in normally. Do not add a second provider if your desktop already supplies one. Auto-unlock/PAM setup depends on the display manager; see the [NixOS Secret Service documentation](https://wiki.nixos.org/wiki/Secret_Service). Centuria keeps its no-plaintext-fallback policy when secure storage is unavailable.
 
-GTK, X11, font, audio, OpenAL, SDL2/SDL3, USB and common compression/TLS libraries are provided by the environment. DejaVu fonts are included so a minimal environment can render JavaFX before user font customization. Bundled/downloaded Java binaries keep their original contents and hashes; they are run inside the compatibility environment instead of patched in place. See [NixOS's guidance for prebuilt executables](https://nixos.org/manual/nixos/stable/index.html) and the [Nixpkgs FHS environment documentation](https://nixos.org/manual/nixpkgs/stable/#sec-fhs-environments).
+GTK, X11, font, audio, OpenAL, SDL2/SDL3, USB and common compression/TLS libraries are provided by the environment. DejaVu fonts are included so a minimal environment can render JavaFX. The launcher uses DejaVu Sans inside the NixOS runtime to avoid platform-specific font substitution and layout changes. Bundled/downloaded Java binaries keep their original contents and hashes; they are run inside the compatibility environment instead of patched in place. See [NixOS's guidance for prebuilt executables](https://nixos.org/manual/nixos/stable/index.html) and the [Nixpkgs FHS environment documentation](https://nixos.org/manual/nixpkgs/stable/#sec-fhs-environments).
 
 ## Use an existing Linux image
 

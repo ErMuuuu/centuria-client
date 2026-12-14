@@ -1724,3 +1724,6 @@
 .legal-footer { -fx-background-color: -bg-panel; -fx-padding: 7 16; -fx-border-color: -border-soft transparent transparent transparent; -fx-border-width: 1 0 0 0; }
 .legal-disclaimer { -fx-text-fill: -text-2; -fx-font-size: 10; }
 #legal-text { -fx-font-family: sans-serif; -fx-font-size: 12; }
+
+/* The NixOS runtime supplies this family even on a minimal desktop. */
+.root.nixos-runtime { -fx-font-family: "DejaVu Sans"; }

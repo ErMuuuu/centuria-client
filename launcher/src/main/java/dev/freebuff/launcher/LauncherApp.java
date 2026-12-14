@@ -102,6 +102,8 @@ public final class LauncherApp extends Application {
             MainShell shell = new MainShell(this, paths, settings, accounts,
                     modpacks, modrinth, engine);
             Scene scene = new Scene(shell.root(), WIDTH, HEIGHT);
+            if ("1".equals(System.getenv("CENTURIA_NIXOS_RUNTIME")))
+                scene.getRoot().getStyleClass().add("nixos-runtime");
             scene.getStylesheets().add(getClass().getResource("/launcher.css").toExternalForm());
             Theme.apply(scene, settings);
 
