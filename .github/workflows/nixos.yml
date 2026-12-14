@@ -1,0 +1,78 @@
+name: NixOS runtime validation
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  nixos:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    env:
+      APP_VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6
+        with:
+          name: Centuria-NixOS-x86_64
+          path: nixos-input
+      - name: Install checksum-verified official Nix in the CI runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/nix-2.36.1-x86_64-linux.tar.xz"
+          curl --fail --location --retry 3 https://releases.nixos.org/nix/nix-2.36.1/nix-2.36.1-x86_64-linux.tar.xz --output "$archive"
+          echo "f2e2db957cdd61d1553e1080e984044413cf46c714ce06ba2e2cc9b84297e678  $archive" | sha256sum --check
+          tar -xJf "$archive" -C "$RUNNER_TEMP"
+          sh "$RUNNER_TEMP/nix-2.36.1-x86_64-linux/install" --no-daemon --yes --no-channel-add --no-modify-profile
+          echo "$HOME/.nix-profile/bin" >> "$GITHUB_PATH"
+      - name: Verify and extract NixOS candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$APP_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          cd nixos-input
+          sha256sum --check "Centuria-Client-$APP_VERSION-nixos-x86_64.tar.gz.sha256"
+          mkdir -p "$RUNNER_TEMP/centuria-nixos"
+          tar -xzf "Centuria-Client-$APP_VERSION-nixos-x86_64.tar.gz" -C "$RUNNER_TEMP/centuria-nixos"
+      - name: Build pinned FHS runtime and verify bundled Java/native linkage
+        run: bash "$RUNNER_TEMP/centuria-nixos/Centuria-Client-$APP_VERSION-nixos-x86_64/Centuria-Client.sh" --check
+      - name: Install virtual display tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb xdotool
+      - name: Check real packaged startup in light and dark themes inside Nix FHS
+        shell: bash
+        run: |
+          xvfb-run -a bash -euo pipefail <<'SMOKE'
+          app="$RUNNER_TEMP/centuria-nixos/Centuria-Client-$APP_VERSION-nixos-x86_64/Centuria-Client.sh"
+          for theme in light dark; do
+            data=$(mktemp -d "$RUNNER_TEMP/centuria-nix-$theme-XXXXXX")
+            printf '{"theme":"%s","themeModeVersion":1}\n' "$theme" > "$data/settings.json"
+            timeout 40s env JAVA_TOOL_OPTIONS="-Dcenturia.dataRoot=$data -Dprism.order=sw" bash "$app" > "$data/process.log" 2>&1 &
+            child=$!
+            trap 'kill "$child" 2>/dev/null || true' EXIT
+            ready=false
+            for attempt in $(seq 1 60); do
+              kill -0 "$child" || { cat "$data/process.log"; exit 1; }
+              if xdotool search --onlyvisible --name '^Centuria Client$' >/dev/null 2>&1; then
+                ready=true
+                break
+              fi
+              sleep 0.5
+            done
+            if [[ "$ready" != true ]]; then cat "$data/process.log"; exit 1; fi
+            echo "Nix FHS packaged $theme startup opened: Centuria Client"
+            kill "$child"
+            wait "$child" || true
+            trap - EXIT
+          done
+          SMOKE

@@ -6,7 +6,7 @@ Please avoid a public issue containing an exploitable vulnerability or personal 
 
 ## Update scope
 
-Security fixes target the latest development source and the latest published release. Older builds may not receive backports. A source change is not present in an already downloaded application: check the release version and restart Centuria/the game after updating. Windows and Linux packages must pass the shared release workflow before publication.
+Security fixes target the latest development source and the latest published release. Older builds may not receive backports. A source change is not present in an already downloaded application: check the release version and restart Centuria/the game after updating. Windows, Linux and NixOS packages must pass the shared release workflow before publication.
 
 ## Trust boundaries
 

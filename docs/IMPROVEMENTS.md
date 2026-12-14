@@ -18,7 +18,7 @@ The 1.0.1 candidate bounds complete HTTP transfers, validates cached client/asse
 - Hover hints render inside the existing JavaFX scene instead of separate popup windows, addressing the observed Hyprland hint behavior. [Linux notes](LINUX.md).
 - Minimized-window restoration remaps the owned Linux window when required, while respecting the restore-on-game-exit preference. [Window audit](LINUX-PERFORMANCE.md).
 - Centuria application names and themed logos replace generic application/window branding; compatible existing data paths and settings remain reusable. [Source preparation](GITHUB-PREPARATION.md).
-- Windows uses DPAPI; Linux uses libsecret/Secret Service for account credentials. The Linux archive currently requires an x86_64 glibc desktop and its documented native dependencies. NixOS is outside the support target. Manual light/dark selection works; automatic Linux system-theme following is not implemented.
+- Windows uses DPAPI; Linux uses libsecret/Secret Service for account credentials. The Linux archive currently requires an x86_64 glibc desktop and its documented native dependencies. The 1.0.1 candidate adds a separate [pinned NixOS FHS runtime](NIXOS.md), including fallback fonts and native/child-Java checks; a booted NixOS desktop remains to be tested. Manual light/dark selection works; automatic Linux system-theme following is not implemented.
 
 ## Skin Studio and resource use
 
@@ -39,7 +39,7 @@ The 1.0.1 candidate bounds complete HTTP transfers, validates cached client/asse
 
 - Expanded redaction handles additional OAuth/Xbox/session/header formats, fragmented writes and long inputs. Sign-out prevents concurrent refresh/sign-in work from restoring removed local credentials. Same-user processes and installed mods remain a trust boundary. [Security review](TOKEN-SECURITY.md).
 - Privacy controls allow skin-history recording to be disabled and require confirmation before clearing account-owned local skin data. Ordinary sign-out preserves reusable history. Default new-install Discord Rich Presence is off.
-- Windows and Linux share one release, with matching dependency sources, license notices and SHA-256 checksums. Public source excludes game files, accounts, credentials, test fixtures, caches and backups.
+- Windows, conventional Linux and the new NixOS compatibility package share one release pipeline, with matching dependency sources, license notices and SHA-256 checksums. Public source excludes game files, accounts, credentials, test fixtures, caches and backups.
 
 ## Evidence and remaining limits
 

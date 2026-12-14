@@ -27,8 +27,13 @@ jobs:
     uses: ./.github/workflows/linux.yml
     with:
       version: ${{ inputs.version }}
+  nixos:
+    needs: linux
+    uses: ./.github/workflows/nixos.yml
+    with:
+      version: ${{ inputs.version }}
   publish:
-    needs: [windows, linux]
+    needs: [windows, linux, nixos]
     runs-on: ubuntu-22.04
     permissions:
       contents: write
@@ -49,7 +54,7 @@ jobs:
         run: |
           gh release create "v$APP_VERSION" release-assets/* \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "Centuria Client $APP_VERSION — Windows and Linux" \
+            --title "Centuria Client $APP_VERSION — Windows, Linux and NixOS" \
             --draft --notes-file "docs/RELEASE-$APP_VERSION.md"
       - name: Verify uploaded digests and publish
         run: |

@@ -48,6 +48,8 @@ jobs:
           bash tools/build-linux.sh "-PappVersion=$APP_VERSION"
       - name: Validate and package only application files
         run: python3 tools/package-linux-release.py
+      - name: Prepare separate NixOS compatibility archive
+        run: python3 tools/package-nixos-release.py --version "$APP_VERSION"
       - name: Verify packaged application opens in both themes
         shell: bash
         run: |
@@ -80,7 +82,16 @@ jobs:
         with:
           name: Centuria-Linux-x86_64
           path: |
-            release/*.tar.gz
-            release/*.sha256
+            release/*-linux-x86_64.tar.gz
+            release/*-linux-x86_64.tar.gz.sha256
+          if-no-files-found: error
+          retention-days: 14
+      - name: Upload NixOS candidate for runtime validation
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: Centuria-NixOS-x86_64
+          path: |
+            release/*-nixos-x86_64.tar.gz
+            release/*-nixos-x86_64.tar.gz.sha256
           if-no-files-found: error
           retention-days: 14

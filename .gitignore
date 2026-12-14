@@ -76,3 +76,9 @@ Thumbs.db
 # Python helper bytecode
 __pycache__/
 *.py[cod]
+
+# Nix build-result symlinks (flake.lock is intentionally tracked)
+/result
+/result-*
+/nixos/result
+/nixos/result-*
