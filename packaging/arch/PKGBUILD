@@ -1,0 +1,67 @@
+# Maintainer: Centuria contributors
+pkgname=centuria-client
+pkgver=1.0.1
+pkgrel=1
+PKGEXT='.pkg.tar.zst'
+pkgdesc='Minecraft Java Edition launcher with modpack and skin management'
+arch=('x86_64')
+url='https://github.com/ErMuuuu/centuria-client'
+license=('MIT')
+depends=('gtk3' 'libsecret' 'libxtst' 'libxrender' 'alsa-lib' 'mesa' 'freetype2' 'fontconfig' 'zlib')
+makedepends=('git' 'jdk21-openjdk' 'python')
+optdepends=('gnome-keyring: Secret Service credential storage'
+            'kwallet: alternative Secret Service provider')
+options=('!strip')
+# Track the latest upstream main branch.
+source=("centuria::git+${url}.git#branch=main")
+# Local builds supply an archive of the working tree, including uncommitted fixes.
+if [[ -n ${CENTURIA_SOURCE_ARCHIVE:-} ]]; then
+    source=("$CENTURIA_SOURCE_ARCHIVE")
+fi
+sha256sums=('SKIP')
+
+pkgver() {
+    cd "$srcdir/centuria"
+    if [[ -f .centuria-package-version ]]; then
+        cat .centuria-package-version
+        return
+    fi
+    local version
+    version=$(sed -n 's/^version=//p' gradle.properties | head -n 1)
+    printf '%s.r%s.g%s' "$version" "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
+}
+
+build() {
+    cd "$srcdir/centuria"
+    export JAVA_HOME=/usr/lib/jvm/java-21-openjdk
+    export PATH="$JAVA_HOME/bin:$PATH"
+    bash tools/build-linux.sh
+}
+
+package() {
+    cd "$srcdir/centuria"
+    local image='launcher/build/jpackage/Centuria Launcher'
+    test -x "$image/bin/Centuria Launcher"
+    install -d "$pkgdir/opt/centuria-client" "$pkgdir/usr/bin"
+    cp -a "$image/." "$pkgdir/opt/centuria-client/"
+    cat > "$pkgdir/usr/bin/centuria-client" <<'LAUNCHER'
+#!/bin/sh
+exec env -u _JPACKAGE_LAUNCHER -u LD_LIBRARY_PATH '/opt/centuria-client/bin/Centuria Launcher' "$@"
+LAUNCHER
+    chmod 755 "$pkgdir/usr/bin/centuria-client"
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+    install -Dm644 launcher/src/main/resources/images/centuria-logo.png \
+        "$pkgdir/usr/share/pixmaps/centuria-client.png"
+    install -d "$pkgdir/usr/share/applications"
+    cat > "$pkgdir/usr/share/applications/centuria-client.desktop" <<'DESKTOP'
+[Desktop Entry]
+Type=Application
+Name=Centuria Client
+Comment=Minecraft Java Edition launcher
+Exec=centuria-client
+Icon=centuria-client
+Terminal=false
+Categories=Game;
+StartupWMClass=CenturiaClient
+DESKTOP
+}

@@ -82,3 +82,11 @@ __pycache__/
 /result-*
 /nixos/result
 /nixos/result-*
+
+# Arch packaging outputs
+/packaging/arch/src/
+/packaging/arch/pkg/
+/packaging/arch/centuria/
+/packaging/arch/centuria-local.tar.gz
+/packaging/arch/*.pkg.tar.*
+/packaging/arch/*.log

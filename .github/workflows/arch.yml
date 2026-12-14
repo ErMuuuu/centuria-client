@@ -1,0 +1,38 @@
+name: Arch Linux package
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    container: archlinux:base-devel
+    timeout-minutes: 45
+    steps:
+      - name: Install build and validation dependencies
+        run: pacman -Syu --noconfirm --needed git jdk21-openjdk python namcap desktop-file-utils sudo
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Create unprivileged builder
+        run: |
+          useradd -m builder
+          echo 'builder ALL=(ALL) NOPASSWD: /usr/bin/pacman' > /etc/sudoers.d/builder
+          chown -R builder:builder "$GITHUB_WORKSPACE"
+      - name: Build current checkout
+        run: sudo -u builder bash tools/build-arch.sh --noconfirm
+      - name: Validate package
+        run: |
+          bash tools/check-arch-package.sh
+          bash tools/check-arch-namcap.sh
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: centuria-client-arch-x86_64
+          path: |
+            packaging/arch/*.pkg.tar.zst
+            packaging/arch/namcap.log
+          if-no-files-found: error
