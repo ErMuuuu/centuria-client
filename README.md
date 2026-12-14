@@ -117,3 +117,21 @@ Account sessions use the operating system's secure credential store. The app pro
 Game data, caches, verification files, release archives, credentials and local backups are excluded by `.gitignore`; see [GitHub source preparation](docs/GITHUB-PREPARATION.md). This repository's developer tests use synthetic accounts; never commit real credentials. Large/private local backup material must not be uploaded separately.
 
 The current development version supports multiple loader/install paths. Not every loader/version/mod combination has been tested in a real game session. No measured FPS gain or endorsement is claimed. See the documentation for [loaders](docs/LOADER-CATALOG.md), [skin history](docs/SKIN-HISTORY.md) and the [optional preset](docs/FABULOUSLY-OPTIMIZED.md).
+
+## Arch Linux / CachyOS package
+
+Build an installable `.pkg.tar.zst` from the current checkout:
+
+```sh
+sudo pacman -S --needed base-devel git jdk21-openjdk python
+bash tools/build-arch.sh
+sudo pacman -U packaging/arch/centuria-client-*.pkg.tar.zst
+```
+
+See [Arch packaging instructions](packaging/arch/README.md) for updates,
+removal, credential storage requirements and package validation. Pull requests
+are packaged by the Arch Linux workflow; its artifacts include the package
+and namcap report.
+
+For dependency setup, build, validation and installation in one step, run
+`bash tools/install-arch-local.sh` as your regular user (sudo is requested for pacman).

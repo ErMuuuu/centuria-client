@@ -106,25 +106,26 @@ public final class ModrinthAppImporter {
         List<FileChannel> worldLocks=new ArrayList<>();
         try{
             List<Path> files=contentFiles(source.directory());
-            Map<Path,String> snapshot=snapshot(files);
+            Map<Path,String> snapshot=snapshot(source.directory(),files);
             lockWorlds(files,worldLocks);long total=0;int count=0;
             for(Path file:files){
                 interrupted();Path relative=source.directory().relativize(file);Path dest=staging.resolve(relative);Files.createDirectories(dest.getParent());
-                BasicFileAttributes before=Files.readAttributes(file,BasicFileAttributes.class,LinkOption.NOFOLLOW_LINKS);
+                Path readable=readableContentFile(source.directory(),file);
+                BasicFileAttributes before=Files.readAttributes(readable,BasicFileAttributes.class,LinkOption.NOFOLLOW_LINKS);
                 total=Math.addExact(total,before.size());if(total>MAX_BYTES)throw new IOException("migration.tooLarge");
                 // Do not follow a file replaced with a symlink between discovery and opening.
                 MessageDigest copied=digest();long bytes=0;
-                try(var channel=Files.newByteChannel(file,Set.of(StandardOpenOption.READ,LinkOption.NOFOLLOW_LINKS));var in=Channels.newInputStream(channel);var out=Files.newOutputStream(dest,StandardOpenOption.CREATE_NEW)){
+                try(var channel=Files.newByteChannel(readable,Set.of(StandardOpenOption.READ,LinkOption.NOFOLLOW_LINKS));var in=Channels.newInputStream(channel);var out=Files.newOutputStream(dest,StandardOpenOption.CREATE_NEW)){
                     byte[] buffer=new byte[65536];int n;while((n=in.read(buffer))!=-1){interrupted();bytes+=n;if(bytes>before.size())throw new IOException("migration.changed");out.write(buffer,0,n);copied.update(buffer,0,n);}
                 }
-                BasicFileAttributes after=Files.readAttributes(file,BasicFileAttributes.class,LinkOption.NOFOLLOW_LINKS);
+                BasicFileAttributes after=Files.readAttributes(readable,BasicFileAttributes.class,LinkOption.NOFOLLOW_LINKS);
                 if(bytes!=before.size()||!after.isRegularFile()||before.size()!=after.size()||!before.lastModifiedTime().equals(after.lastModifiedTime())||!Objects.equals(before.fileKey(),after.fileKey()))throw new IOException("migration.changed");
-                MessageDigest current=digest();try(var channel=Files.newByteChannel(file,Set.of(StandardOpenOption.READ,LinkOption.NOFOLLOW_LINKS));var in=Channels.newInputStream(channel)){byte[] b=new byte[65536];int n;while((n=in.read(b))!=-1){interrupted();current.update(b,0,n);}}
+                MessageDigest current=digest();try(var channel=Files.newByteChannel(readable,Set.of(StandardOpenOption.READ,LinkOption.NOFOLLOW_LINKS));var in=Channels.newInputStream(channel)){byte[] b=new byte[65536];int n;while((n=in.read(b))!=-1){interrupted();current.update(b,0,n);}}
                 if(!MessageDigest.isEqual(copied.digest(),current.digest()))throw new IOException("migration.changed");
                 Files.setLastModifiedTime(dest,before.lastModifiedTime());
                 if(progress!=null)progress.accept((++count)+" / "+files.size());
             }
-            if(!snapshot.equals(snapshot(contentFiles(source.directory()))))throw new IOException("migration.changed");
+            if(!snapshot.equals(snapshot(source.directory(),contentFiles(source.directory()))))throw new IOException("migration.changed");
             Instance after=inspector.inspect(source.appRoot()).stream().filter(i->i.sourceId().equals(source.sourceId())).findFirst().orElseThrow(()->new IOException("migration.changed"));
             if(!source.equals(after))throw new IOException("migration.changed");
             Files.createDirectories(staging.resolve("mods"));Modpack pack=new Modpack(name,source.minecraft(),source.loaderVersion());pack.importSourceId=source.sourceId();pack.loader=source.loader();
@@ -135,8 +136,8 @@ public final class ModrinthAppImporter {
             interrupted();Files.createDirectories(target.getParent());Files.move(staging,target);return pack;
         }finally{for(FileChannel channel:worldLocks)try{channel.close();}catch(IOException ignored){}removeTree(staging);}
     }
-    private static Map<Path,String> snapshot(List<Path> files)throws IOException{
-        Map<Path,String> result=new LinkedHashMap<>();for(Path p:files){BasicFileAttributes a=Files.readAttributes(p,BasicFileAttributes.class,LinkOption.NOFOLLOW_LINKS);if(!a.isRegularFile())throw new IOException("migration.link");result.put(p,a.size()+":"+a.lastModifiedTime()+":"+a.fileKey());}return result;
+    private static Map<Path,String> snapshot(Path source,List<Path> files)throws IOException{
+        Map<Path,String> result=new LinkedHashMap<>();for(Path p:files){Path readable=readableContentFile(source,p);BasicFileAttributes a=Files.readAttributes(readable,BasicFileAttributes.class,LinkOption.NOFOLLOW_LINKS);if(!a.isRegularFile())throw new IOException("migration.link");result.put(p,readable+":"+a.size()+":"+a.lastModifiedTime()+":"+a.fileKey());}return result;
     }
     private static void lockWorlds(List<Path> files,List<FileChannel> locks)throws IOException{
         for(Path file:files)if(file.getFileName().toString().equals("session.lock")){
@@ -145,13 +146,30 @@ public final class ModrinthAppImporter {
             catch(java.nio.channels.OverlappingFileLockException inUse){throw new IOException("migration.running");}
         }
     }
+    /** Modrinth shares selected root options through its own synced-options store. */
+    private static Path readableContentFile(Path source,Path file)throws IOException {
+        if(!Files.isSymbolicLink(file))return file;
+        String name=file.getFileName().toString();
+        if(!Objects.equals(file.getParent(),source)||!Set.of("options.txt","optionsof.txt","optionsshaders.txt","servers.dat","servers.dat_old","hotbar.nbt").contains(name))throw new IOException("migration.link");
+        Path profiles=source.getParent();
+        if(profiles==null||!"profiles".equals(profiles.getFileName().toString())||profiles.getParent()==null)throw new IOException("migration.link");
+        Path store=profiles.getParent().resolve("synced-options");
+        if(Files.isSymbolicLink(store)||!Files.isDirectory(store,LinkOption.NOFOLLOW_LINKS))throw new IOException("migration.link");
+        Path target=file.toRealPath();
+        if(!target.startsWith(store.toRealPath())||!Files.isRegularFile(target,LinkOption.NOFOLLOW_LINKS))throw new IOException("migration.link");
+        return target;
+    }
     private static List<Path> contentFiles(Path source)throws IOException{
         var result=new ArrayList<Path>();
         try(var children=Files.list(source)){
             for(Path child:children.sorted().toList()){
                 String name=child.getFileName().toString().toLowerCase(Locale.ROOT);
                 if(!DIRECTORIES.contains(name)&&!FILES.contains(name))continue;
-                if(Files.isSymbolicLink(child))throw new IOException("migration.link");
+                if(Files.isSymbolicLink(child)){
+                    readableContentFile(source,child);
+                    result.add(child);
+                    continue;
+                }
                 if(DIRECTORIES.contains(name)&&Files.isDirectory(child,LinkOption.NOFOLLOW_LINKS))try(var tree=Files.walk(child)){
                     for(var iterator=tree.iterator();iterator.hasNext();){Path p=iterator.next();interrupted();if(Files.isSymbolicLink(p))throw new IOException("migration.link");if(Files.isRegularFile(p,LinkOption.NOFOLLOW_LINKS))result.add(p);else if(!Files.isDirectory(p,LinkOption.NOFOLLOW_LINKS))throw new IOException("migration.link");if(result.size()>250000)throw new IOException("migration.tooLarge");}
                 }

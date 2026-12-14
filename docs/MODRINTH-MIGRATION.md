@@ -31,3 +31,20 @@ Name suffixes avoid overwriting existing packs. A path-derived SHA-256 `importSo
 Reports and previews under `verification/modrinth-migration/` are local and excluded from public source. Windows/macOS native import execution was not part of that review. SQLite JDBC 3.51.3.0 is pinned in Gradle locking.
 
 Schema references: [original profiles](https://github.com/modrinth/code/blob/main/packages/app-lib/migrations/20240711194701_init.sql), [instances and content sets](https://github.com/modrinth/code/blob/main/packages/app-lib/migrations/20260611120000_instances-content-foundation.sql).
+
+## Shared Modrinth options
+
+Modrinth App can link root options files, server lists and hotbar data to its
+`synced-options` store. Imports materialize these files as independent copies
+when their resolved target is a regular file inside the same app root's
+`synced-options` directory. Other symlinks, including nested mod/config links
+and targets outside that store, remain rejected. Source snapshots track the
+resolved target and its file attributes to detect changes during import.
+
+A standalone regression fixture is available at
+`tools/tests/ModrinthSyncedOptionsCheck.java`. After building the launcher,
+run it with JDK 21 and the launcher runtime classpath:
+
+```sh
+java -cp 'launcher/build/install/launcher/lib/*' tools/tests/ModrinthSyncedOptionsCheck.java
+```
