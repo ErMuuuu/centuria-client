@@ -1,6 +1,6 @@
 # Centuria on NixOS
 
-Centuria now has a separate **x86_64 NixOS compatibility package** in the 1.0.1 development source. It reuses the Linux application/runtime image and adds a pinned Nix FHS environment for the launcher and its downloaded Java/game children. The older published 1.0.0 Linux archive does not include this integration. Until the shared release is published, the new package is a locally prepared candidate, not a public download.
+Centuria provides a separate **x86_64 NixOS compatibility package** in the [1.0.1 release](https://github.com/ErMuuuu/centuria-client/releases/tag/v1.0.1). It reuses the Linux application/runtime image and adds a pinned Nix FHS environment for the launcher and its downloaded Java/game children. Use the separate NixOS archive on NixOS.
 
 ## Start the NixOS archive
 
@@ -68,6 +68,6 @@ The module adds a `centuria-client` command and desktop entry without copying th
 
 The pinned environment was built using official Nix 2.36.1 in an isolated local test store. Native linkage checks passed. The actual jpackage executable opened in **light and dark themes inside Nix FHS**, with the bundled Temurin Java, Centuria title/icons and rendered frames. Local checks loaded libsecret, OpenAL, SDL3, OpenGL and X11 and ran a child Java process in that same environment. A missing-font startup failure was reproduced and fixed by including the fallback fonts.
 
-These checks ran on CachyOS/Hyprland using the Nix-built environment, not a booted NixOS desktop. They do not establish live Microsoft sign-in, every GPU/audio device, every mod/Java version or real-account Minecraft gameplay on NixOS. The shared release adds a separate pinned-FHS startup job and requires it, Windows and conventional Linux checks plus asset-digest verification before publication. A full NixOS VM/physical-device session remains to be completed.
+These checks ran on CachyOS/Hyprland using the Nix-built environment, not a booted NixOS desktop. They do not establish live Microsoft sign-in, every GPU/audio device, every mod/Java version or real-account Minecraft gameplay on NixOS. The 1.0.1 release passed its separate pinned-FHS build and packaged light/dark startup job, Windows and conventional Linux checks, and uploaded asset-digest verification before publication. A full NixOS VM/physical-device session remains to be completed.
 
 The FHS environment provides compatibility; it is **not a security boundary for untrusted mods**. The application retains normal access to the user's files/session as needed. [Token trust boundaries](TOKEN-SECURITY.md) still apply. No Minecraft, third-party mod, account or world files are shipped in the archive.
