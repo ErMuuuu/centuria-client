@@ -1,156 +1,139 @@
 package dev.freebuff.launcher.game;
 
-import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import dev.freebuff.launcher.config.LauncherPaths;
 import dev.freebuff.launcher.util.Http;
 import dev.freebuff.launcher.util.Json;
-import dev.freebuff.launcher.util.Sha1;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.concurrent.ConcurrentLinkedQueue;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
+import java.nio.file.*;
+import java.util.*;
+import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
 
-/**
- * Ensures the shared game asset store is complete for a version's
- * {@code assetIndex}: the index file itself plus every object
- * ({@code objects/<first-2-chars-of-sha1>/<sha1>}), downloaded with a small
- * parallel worker pool and SHA-1 verified.
- */
+/** Bounded asset workers; all existing and downloaded objects are verified before use. */
 public final class AssetDownloader {
-
-    private static final Logger LOG = LoggerFactory.getLogger(AssetDownloader.class);
     private static final String RESOURCE_BASE = "https://resources.download.minecraft.net/";
-
+    private static final long MAX_INDEX_BYTES = 16L * 1024 * 1024;
+    private static final long MAX_OBJECT_BYTES = 4L * 1024 * 1024 * 1024;
+    private static final int MAX_OBJECTS = 100000;
+    private static final java.util.regex.Pattern HASH = java.util.regex.Pattern.compile("[a-fA-F0-9]{40}");
     private final LauncherPaths paths;
     private final String resourceBase;
+    private final FileVerificationCache verification = new FileVerificationCache(32768);
+    private record ObjectFile(String hash,long size) { }
+    public AssetDownloader(LauncherPaths paths) { this(paths,RESOURCE_BASE); }
+    AssetDownloader(LauncherPaths paths,String resourceBase) { this.paths=paths;this.resourceBase=resourceBase; }
 
-    public AssetDownloader(LauncherPaths paths) {
-        this(paths, RESOURCE_BASE);
-    }
-
-    AssetDownloader(LauncherPaths paths, String resourceBase) {
-        this.paths = paths;
-        this.resourceBase = resourceBase;
-    }
-
-    /**
-     * Ensures all assets for the version exist.
-     *
-     * @param progress receives (completedCount, totalCount) pairs
-     */
-    public void ensureAssets(JsonObject versionJson, String mcVersion,
-                             java.util.function.BiConsumer<Integer, Integer> progress)
-            throws IOException, InterruptedException {
-        JsonObject indexMeta = versionJson.getAsJsonObject("assetIndex");
-        if (indexMeta == null) {
-            return; // very old versions may not declare one
-        }
-        String indexId = indexMeta.get("id").getAsString();
-        if(!indexId.matches("[A-Za-z0-9_.-]{1,100}")||indexId.equals(".")||indexId.equals(".."))throw new IOException("Invalid asset index id");
-        Path indexFile = this.paths.assetIndexesDir().resolve(indexId + ".json");
-        if (!Files.exists(indexFile)) {
-            Http.downloadToFile(indexMeta.get("url").getAsString(), indexFile, null);
-        }
-
-        if(indexMeta.has("sha1")&&!indexMeta.get("sha1").getAsString().equalsIgnoreCase(Sha1.of(indexFile))){Files.deleteIfExists(indexFile);throw new IOException("Asset index checksum mismatch; retry launch");}
-        JsonObject index = Json.parseFile(indexFile).getAsJsonObject();
-        JsonObject objects = index.getAsJsonObject("objects");
-
-        // Collect missing downloads first so progress denominators are exact.
-        record Pending(String hash, long size) {
-        }
-        ConcurrentLinkedQueue<Pending> queue = new ConcurrentLinkedQueue<>();
-        java.util.Set<String> uniqueHashes = new java.util.HashSet<>();
-        objects.entrySet().forEach(entry -> {
-            JsonObject object = entry.getValue().getAsJsonObject();
-            String hash = object.get("hash").getAsString();
-            if(!hash.matches("[a-f0-9]{40}"))throw new IllegalArgumentException("Invalid asset hash");
-            // Multiple logical asset names can refer to the same physical file.
-            // One worker per hash prevents concurrent writes to the same .part.
-            if (!uniqueHashes.add(hash)) return;
-            Path target = this.paths.assetObjectsDir()
-                    .resolve(hash.substring(0, 2)).resolve(hash);
-            if (!Files.exists(target)) {
-                queue.add(new Pending(hash, object.has("size") ? object.get("size").getAsLong() : 0));
-            }
-        });
-
-        int total = uniqueHashes.size();
-        AtomicInteger done = new AtomicInteger(total - queue.size());
-        progress.accept(done.get(), total);
-
-        if (queue.isEmpty()) {
-            materializeLegacy(index,indexId);return;
-        }
-
-        ExecutorService pool = Executors.newFixedThreadPool(Math.min(8, Runtime.getRuntime().availableProcessors()));
+    /** Shared by game preparation and the launcher panorama loader. Does not download game objects. */
+    public JsonObject ensureIndex(JsonObject versionJson) throws IOException,InterruptedException {
+        JsonObject meta=versionJson.getAsJsonObject("assetIndex");
+        if(meta==null)return null;
         try {
-            AtomicInteger failures = new AtomicInteger();
-            ConcurrentLinkedQueue<Future<?>> futures = new ConcurrentLinkedQueue<>();
-            while (!queue.isEmpty()) {
-                Pending pending = queue.poll();
-                if (pending == null) {
-                    break;
-                }
-                futures.add(pool.submit(() -> {
-                    try {
-                        String hash = pending.hash();
-                        Path target = this.paths.assetObjectsDir()
-                                .resolve(hash.substring(0, 2)).resolve(hash);
-                        Http.downloadToFile(resourceBase + hash.substring(0, 2) + "/" + hash, target, null);
-                        if (!hash.equalsIgnoreCase(Sha1.of(target))) {
-                            Files.deleteIfExists(target);
-                            throw new IOException("Asset hash mismatch: " + hash);
-                        }
-                        int finished = done.incrementAndGet();
-                        progress.accept(finished, total);
-                    } catch (Exception e) {
-                        failures.incrementAndGet();
-                        LOG.warn("Asset download failed: {}", e.toString());
-                    }
-                }));
+            String id=meta.get("id").getAsString();validateIndexId(id);
+            Path file=paths.assetIndexesDir().resolve(id+".json");
+            long size=meta.has("size")?meta.get("size").getAsLong():-1;
+            if(size< -1||size>MAX_INDEX_BYTES)throw new IOException("Invalid asset index size");
+            if(meta.has("sha1")){
+                String sha1=meta.get("sha1").getAsString();
+                if(!HASH.matcher(sha1).matches())throw new IOException("Invalid asset index hash");
+                if(!verification.matches(file,"SHA-1",sha1,size))
+                    verification.downloadSha1(meta.get("url").getAsString(),file,sha1,size,null,MAX_INDEX_BYTES);
+            }else if(!Files.isRegularFile(file,LinkOption.NOFOLLOW_LINKS)){
+                Http.downloadToFile(meta.get("url").getAsString(),file,null,MAX_INDEX_BYTES);
             }
-            for (Future<?> future : futures) {
-                future.get();
-            }
-            if (failures.get() > 0) {
-                throw new IOException(failures.get() + " asset(s) failed to download; retry the launch.");
-            }
-        } catch (java.util.concurrent.ExecutionException e) {
-            throw new IOException("Asset download interrupted", e.getCause());
-        } finally {
-            pool.shutdown();
-        }
-        materializeLegacy(index,indexId);
+            if(Files.size(file)>MAX_INDEX_BYTES)throw new IOException("Asset index exceeds byte limit");
+            JsonObject index=Json.parseFile(file).getAsJsonObject();
+            if(!index.has("objects")||!index.get("objects").isJsonObject()
+                    ||index.getAsJsonObject("objects").size()>MAX_OBJECTS)throw new IOException("Invalid asset index objects");
+            return index;
+        }catch(RuntimeException invalid){throw new IOException("Invalid asset index metadata");}
     }
-
+    public Path ensureObject(JsonObject descriptor,long byteLimit) throws IOException,InterruptedException {
+        if(byteLimit<1||byteLimit>MAX_OBJECT_BYTES)throw new IllegalArgumentException("Invalid asset byte limit");
+        return ensureObject(object(descriptor),byteLimit);
+    }
+    private Path ensureObject(ObjectFile object,long limit) throws IOException,InterruptedException {
+        if(object.size()>limit)throw new IOException("Asset exceeds byte limit");
+        Path target=paths.assetObjectsDir().resolve(object.hash().substring(0,2)).resolve(object.hash());
+        if((Files.isRegularFile(target,LinkOption.NOFOLLOW_LINKS)&&Files.size(target)>limit)
+                ||!verification.matches(target,"SHA-1",object.hash(),object.size()))
+            verification.downloadSha1(resourceBase+object.hash().substring(0,2)+"/"+object.hash(),target,
+                    object.hash(),object.size(),null,limit);
+        return target;
+    }
+    private static ObjectFile object(JsonObject descriptor)throws IOException{
+        try{
+            String hash=descriptor.get("hash").getAsString().toLowerCase(Locale.ROOT);
+            long size=descriptor.has("size")?descriptor.get("size").getAsLong():-1;
+            if(!HASH.matcher(hash).matches()||size< -1||size>MAX_OBJECT_BYTES)
+                throw new IOException("Invalid asset object descriptor");
+            return new ObjectFile(hash,size);
+        }catch(RuntimeException invalid){throw new IOException("Invalid asset object descriptor");}
+    }
+    public void ensureAssets(JsonObject versionJson,String mcVersion,
+                             java.util.function.BiConsumer<Integer,Integer> progress)
+            throws IOException,InterruptedException {
+        JsonObject index=ensureIndex(versionJson);if(index==null)return;
+        Map<String,ObjectFile> unique=new LinkedHashMap<>();
+        for(var entry:index.getAsJsonObject("objects").entrySet()){
+            ObjectFile candidate=object(entry.getValue().getAsJsonObject());
+            ObjectFile previous=unique.putIfAbsent(candidate.hash(),candidate);
+            if(previous!=null&&previous.size()!=candidate.size())throw new IOException("Conflicting asset sizes");
+        }
+        int total=unique.size();AtomicInteger done=new AtomicInteger();
+        var notify=progress==null?(java.util.function.BiConsumer<Integer,Integer>)(a,b)->{}:progress;
+        notify.accept(0,total);
+        if(total==0){materializeLegacy(index,assetIndexId(versionJson));return;}
+        var queue=new ConcurrentLinkedQueue<>(unique.values());
+        ExecutorService pool=Executors.newFixedThreadPool(Math.max(1,Math.min(8,
+                Math.min(Math.max(1,total),Runtime.getRuntime().availableProcessors()))));
+        List<Future<?>> futures=new ArrayList<>();
+        int workers=Math.max(1,Math.min(8,Math.min(Math.max(1,total),Runtime.getRuntime().availableProcessors())));
+        try{
+            // Only one future per worker; a large index cannot create an unbounded executor queue.
+            for(int i=0;i<workers;i++)futures.add(pool.submit(()->{
+                ObjectFile next;
+                while(!Thread.currentThread().isInterrupted()&&(next=queue.poll())!=null){
+                    try{ensureObject(next,MAX_OBJECT_BYTES);notify.accept(done.incrementAndGet(),total);}
+                    catch(InterruptedException cancelled){Thread.currentThread().interrupt();throw new CompletionException(cancelled);}
+                    catch(IOException failed){throw new CompletionException(failed);}
+                }
+            }));
+            for(Future<?> future:futures)future.get();
+        }catch(ExecutionException failed){throw new IOException("Asset verification or download failed");}
+        finally{
+            for(Future<?> future:futures)if(!future.isDone())future.cancel(true);
+            pool.shutdownNow();
+        }
+        if(done.get()!=total)throw new IOException("Asset preparation was interrupted");
+        materializeLegacy(index,assetIndexId(versionJson));
+    }
     private void materializeLegacy(JsonObject index,String id)throws IOException{
         if(!id.equals("pre-1.6")&&(!index.has("virtual")||!index.get("virtual").getAsBoolean()))return;
         Path root=paths.assetsDir().resolve("virtual").resolve(id).toAbsolutePath().normalize();
-        for(var e:index.getAsJsonObject("objects").entrySet()){
-            if(e.getKey().contains("\\")||e.getKey().contains(":"))throw new IOException("Invalid legacy asset path");Path target=root.resolve(e.getKey()).normalize();if(!target.startsWith(root)||target.equals(root))throw new IOException("Invalid legacy asset path");
-            for(Path p=target;p!=null;p=p.getParent())if(Files.isSymbolicLink(p))throw new IOException("Symlink in legacy assets");
-            String hash=e.getValue().getAsJsonObject().get("hash").getAsString();Path source=paths.assetObjectsDir().resolve(hash.substring(0,2)).resolve(hash);Files.createDirectories(target.getParent());
-            if(!Files.isRegularFile(target)||Files.mismatch(source,target)!=-1)Files.copy(source,target,java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        for(var entry:index.getAsJsonObject("objects").entrySet()){
+            String name=entry.getKey();
+            if(name.contains("\\")||name.contains(":"))throw new IOException("Invalid legacy asset path");
+            Path target=root.resolve(name).normalize();
+            if(!target.startsWith(root)||target.equals(root))throw new IOException("Invalid legacy asset path");
+            for(Path parent=target;parent!=null;parent=parent.getParent())
+                if(Files.isSymbolicLink(parent))throw new IOException("Symlink in legacy assets");
+            ObjectFile object=object(entry.getValue().getAsJsonObject());
+            Path source=paths.assetObjectsDir().resolve(object.hash().substring(0,2)).resolve(object.hash());
+            Files.createDirectories(target.getParent());
+            if(!Files.isRegularFile(target)||Files.mismatch(source,target)!=-1)
+                Files.copy(source,target,StandardCopyOption.REPLACE_EXISTING);
         }
     }
-
-    /** @return the JVM arg value for the assets index, e.g. "8" or "17". */
-    public static String assetIndexId(JsonObject versionJson) {
-        JsonObject indexMeta = versionJson.getAsJsonObject("assetIndex");
-        return indexMeta != null && indexMeta.has("id") ? indexMeta.get("id").getAsString() : "legacy";
+    private static void validateIndexId(String id)throws IOException{
+        if(!id.matches("[A-Za-z0-9_.-]{1,100}")||id.equals(".")||id.equals(".."))
+            throw new IOException("Invalid asset index id");
     }
-
-    /** @return assets root argument value ({@code --assetsDir}). */
-    public Path assetsDir() {
-        return this.paths.assetsDir();
+    public static String assetIndexId(JsonObject versionJson){
+        JsonObject meta=versionJson.getAsJsonObject("assetIndex");
+        String id=meta!=null&&meta.has("id")?meta.get("id").getAsString():"legacy";
+        try{validateIndexId(id);}catch(IOException invalid){throw new IllegalArgumentException("Invalid asset index id");}
+        return id;
     }
+    public Path assetsDir(){return paths.assetsDir();}
 }

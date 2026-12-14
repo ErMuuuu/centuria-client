@@ -24,3 +24,7 @@ Local evidence is retained under `verification/security-review/` and is excluded
 The Minecraft access token is supplied through game process arguments and the child-process redaction environment, and exists in game memory. Same-user processes and installed mods may access it; an OS keyring does not remove this boundary. There is no claim of protection against untrusted mods.
 
 JVM strings cannot reliably be zeroed; clearing byte buffers does not prove every memory copy disappeared. This review did not perform a real Microsoft sign-in or test live service behavior. Restart the launcher and game to activate updated log redaction.
+
+## Follow-up — 14 December 2026
+
+The [security and resource review](SECURITY-OPTIMIZATION-2026-12-14.md) reran the synthetic authentication/redaction and isolated native Linux storage checks. The shared non-auth HTTP helper now bounds complete response bodies, refuses credential-bearing cross-origin redirects and emits sanitized transfer errors. Custom-skin fallback logging no longer includes its source URL/path. These changes do not remove the same-user/mod trust boundary described above.

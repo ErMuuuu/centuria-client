@@ -177,7 +177,7 @@ public final class FeaturesView extends VBox {
                 java.util.Map<String,Boolean> states=new java.util.HashMap<>();
                 for(FeatureDef def:FeatureCatalog.FEATURES){
                     String jar=jars.get(def.id());
-                    states.put(def.id(),def.builtin()?flags.getOrDefault(builtinKey(def.id()),false):jar!=null&&existing.contains(jar.toLowerCase()));
+                    states.put(def.id(),def.builtin()?flags.getOrDefault(builtinKey(def.id()),false):dev.freebuff.launcher.modrinth.PackMods.safeJarName(jar)&&existing.contains(jar.toLowerCase(java.util.Locale.ROOT)));
                 }
                 Platform.runLater(()->{if(seq==snapshotSeq&&selectedPack()==pack&&java.util.Objects.equals(version,pack.mcVersion))applySnapshot(pack,version,java.util.Map.copyOf(states));});
             });
@@ -336,13 +336,16 @@ public final class FeaturesView extends VBox {
             return;
         }
         String jar = pack.featureJars.get(def.id());
+        if(jar!=null&&!dev.freebuff.launcher.modrinth.PackMods.safeJarName(jar))
+            throw new IOException("Invalid feature mod filename");
         if (jar != null) {
             // Previously disabled (or partially uninstalled): instant,
             // offline re-enable from disabled_mods when possible; if the
             // jar vanished entirely, fall through to a fresh install.
             Path disabled = modpackDir(pack).resolve(DISABLED_DIR).resolve(jar);
             if (Files.exists(disabled)) {
-                Files.move(disabled, modsDir(pack).resolve(jar), StandardCopyOption.REPLACE_EXISTING);
+                new dev.freebuff.launcher.modrinth.PackMods(this.modpacks).setEnabled(pack,
+                        java.util.Set.of("disabled_mods/"+jar),true);
                 this.modpacks.refreshMods(pack);
                 return;
             }
@@ -370,9 +373,10 @@ public final class FeaturesView extends VBox {
     /** Lowercase jar filenames currently in the mods directory. */
     private static java.util.Set<String> jarNames(Path modsDir) {
         java.util.Set<String> names = new java.util.HashSet<>();
-        if (Files.isDirectory(modsDir)) {
+        if (!Files.isSymbolicLink(modsDir)&&Files.isDirectory(modsDir)) {
             try (var stream = Files.list(modsDir)) {
-                stream.map(p -> p.getFileName().toString().toLowerCase())
+                stream.filter(p->Files.isRegularFile(p,java.nio.file.LinkOption.NOFOLLOW_LINKS))
+                        .map(p -> p.getFileName().toString().toLowerCase(java.util.Locale.ROOT))
                         .filter(n -> n.endsWith(".jar")).forEach(names::add);
             } catch (IOException e) {
                 // Empty snapshot: the diff then reports every jar as new.
@@ -431,11 +435,11 @@ public final class FeaturesView extends VBox {
         if (jar == null) {
             return;
         }
+        if(!dev.freebuff.launcher.modrinth.PackMods.safeJarName(jar))throw new IOException("Invalid feature mod filename");
         Path active = modsDir(pack).resolve(jar);
         if (Files.exists(active)) {
-            Path disabledDir = modpackDir(pack).resolve(DISABLED_DIR);
-            Files.createDirectories(disabledDir);
-            Files.move(active, disabledDir.resolve(jar), StandardCopyOption.REPLACE_EXISTING);
+            new dev.freebuff.launcher.modrinth.PackMods(this.modpacks).setEnabled(pack,
+                    java.util.Set.of("mods/"+jar),false);
         }
         this.modpacks.refreshMods(pack);
     }
@@ -446,7 +450,9 @@ public final class FeaturesView extends VBox {
                     modpackDir(pack), builtinKey(def.id()));
         }
         String jar = pack.featureJars.get(def.id());
-        return jar != null && Files.exists(modsDir(pack).resolve(jar));
+        return dev.freebuff.launcher.modrinth.PackMods.safeJarName(jar)
+                &&!Files.isSymbolicLink(modsDir(pack))
+                &&Files.isRegularFile(modsDir(pack).resolve(jar),java.nio.file.LinkOption.NOFOLLOW_LINKS);
     }
 
     /** Map catalog ids onto the mod's config key names. */

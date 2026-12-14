@@ -36,8 +36,8 @@ import java.util.function.Supplier;
  *       derived from the URL hash when an icon is missing or fails.</li>
  * </ul>
  *
- * <p>Results are cached per source+size; failed fetches are evicted so a
- * retry (next card render) can succeed once connectivity returns.</p>
+ * <p>Preview results are bounded per source/size, with a short failure backoff.
+ * Mod icons use the separate bounded, consumer-sized artwork cache.</p>
  */
 public final class Skins {
 
@@ -50,7 +50,14 @@ public final class Skins {
                 return thread;
             });
 
-    private static final Map<String, CompletableFuture<Image>> CACHE = new ConcurrentHashMap<>();
+    private record CachedImage(CompletableFuture<Image> future,long created){}
+    private static final Map<String,CachedImage> CACHE=new java.util.LinkedHashMap<>(16,.75f,true);
+    private static final java.util.concurrent.ThreadPoolExecutor IMAGE_WORKERS=new java.util.concurrent.ThreadPoolExecutor(
+            2,2,30,java.util.concurrent.TimeUnit.SECONDS,new java.util.concurrent.ArrayBlockingQueue<>(16),r->{
+                Thread thread=new Thread(r,"centuria-preview-images");thread.setDaemon(true);
+                thread.setPriority(Thread.MIN_PRIORITY);return thread;
+            },new java.util.concurrent.ThreadPoolExecutor.AbortPolicy());
+    static { IMAGE_WORKERS.allowCoreThreadTimeOut(true); }
 
     private Skins() {
     }
@@ -86,7 +93,7 @@ public final class Skins {
                         } catch (Exception e) {
                             // Checked exceptions must not escape the Supplier;
                             // null resolves to the Steve fallback image.
-                            LOG.info("Custom skin head unavailable ({}): {}", source, e.toString());
+                            LOG.debug("Custom skin head unavailable");
                             return null;
                         }
                     }, fallback);
@@ -119,26 +126,7 @@ public final class Skins {
      *         is commonly rejected by CDNs.</p>
      */
     public static ObservableValue<Image> modIcon(String iconUrl, String title, int size) {
-        if (iconUrl == null || iconUrl.isBlank()) {
-            return new StaticImage(letterAvatar(title, iconUrl, size));
-        }
-        return new PendingImage("icon:" + iconUrl + ":" + size,
-                () -> {
-                    try {
-                        byte[] bytes = fetchDecodableIcon(iconUrl, size);
-                        Image image = new Image(new java.io.ByteArrayInputStream(bytes));
-                        if (image.isError() || image.getWidth() <= 0) {
-                            throw new IllegalStateException("icon body was not a decodable image");
-                        }
-                        return image;
-                    } catch (java.io.IOException | InterruptedException e) {
-                        if (e instanceof InterruptedException) {
-                            Thread.currentThread().interrupt();
-                        }
-                        LOG.info("Mod icon unavailable ({}): {}", iconUrl, e.toString());
-                        return null; // resolves to the letter-avatar fallback
-                    }
-                }, letterAvatar(title, iconUrl, size));
+        return ModImages.icon(iconUrl,title,size);
     }
 
     /** @return a mod letter-avatar tile (for mods with no bundled artwork). */
@@ -184,7 +172,7 @@ public final class Skins {
         } catch (InterruptedException e) {
             throw e;
         } catch (Exception e) {
-            LOG.info("Icon proxy failed ({}), trying direct: {}", iconUrl, e.toString());
+            LOG.debug("Icon proxy unavailable; trying direct");
         }
         return dev.freebuff.launcher.util.Http.getBytes(iconUrl);
     }
@@ -193,17 +181,22 @@ public final class Skins {
     // Fetch helpers (run on the background pool)
     // ------------------------------------------------------------------
 
-    private static CompletableFuture<Image> fetch(String key, Supplier<Image> loader) {
-        return CACHE.computeIfAbsent(key, k -> {
-            CompletableFuture<Image> created = CompletableFuture.supplyAsync(loader, POOL);
-            created.whenComplete((image, error) -> {
-                if (image == null) {
-                    // Evict failures so the next render can retry.
-                    CACHE.remove(k, created);
-                }
-            });
-            return created;
-        });
+    private static CompletableFuture<Image> fetch(String key,Supplier<Image> loader) {
+        CompletableFuture<Image> future;
+        synchronized(CACHE){
+            CachedImage entry=CACHE.get(key);
+            if(entry!=null&&entry.future().isDone()&&entry.future().getNow(null)==null
+                    &&System.nanoTime()-entry.created()>java.util.concurrent.TimeUnit.SECONDS.toNanos(30)){
+                CACHE.remove(key);entry=null;
+            }
+            if(entry!=null)return entry.future();
+            future=new CompletableFuture<>();CACHE.put(key,new CachedImage(future,System.nanoTime()));
+            while(CACHE.size()>16)CACHE.remove(CACHE.keySet().iterator().next());
+        }
+        try{IMAGE_WORKERS.execute(()->{
+            try{future.complete(loader.get());}catch(RuntimeException unavailable){future.complete(null);}
+        });}catch(java.util.concurrent.RejectedExecutionException saturated){future.complete(null);}
+        return future;
     }
 
     private static Image headFromNetwork(String username, int size) throws Exception {
@@ -229,19 +222,10 @@ public final class Skins {
     }
 
     private static Image headFromSkin(String source, int size) throws Exception {
-        Image skin;
-        if (source.contains("://")) {
-            byte[] bytes = dev.freebuff.launcher.util.Http.getBytes(source);
-            skin = new Image(new java.io.ByteArrayInputStream(bytes));
-        } else {
-            if (!Files.exists(Path.of(source))) {
-                throw new IllegalStateException("Skin file not found: " + source);
-            }
-            skin = new Image(Path.of(source).toAbsolutePath().toUri().toString(), false);
-        }
-        if (skin.isError() || skin.getWidth() < 8 || skin.getHeight() < 16) {
-            throw new IllegalStateException("Not a readable Minecraft skin: " + source);
-        }
+        dev.freebuff.launcher.auth.SkinFile file=source.contains("://")
+                ?dev.freebuff.launcher.auth.SkinFile.decode(dev.freebuff.launcher.util.Http.getBytes(source))
+                :dev.freebuff.launcher.auth.SkinFile.read(Path.of(source));
+        Image skin=new Image(new java.io.ByteArrayInputStream(file.preview()));
         return cropHead(skin, size);
     }
 

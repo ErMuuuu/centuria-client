@@ -15,12 +15,37 @@ final class FileVerificationCache {
     interface Hasher { String hash(Path file,String algorithm)throws IOException; }
     private final StampReader stamps;
     private final Hasher hasher;
-    private final Map<Path,Receipt> receipts=new LinkedHashMap<>(128,0.75f,true){
-        protected boolean removeEldestEntry(Map.Entry<Path,Receipt> entry){return size()>4096;}
-    };
+    private final Map<Path,Receipt> receipts;
+    private static Map<Path,Receipt> receipts(int capacity){
+        if(capacity<1||capacity>65536)throw new IllegalArgumentException("Invalid verification cache capacity");
+        return new LinkedHashMap<>(128,0.75f,true){
+            protected boolean removeEldestEntry(Map.Entry<Path,Receipt> entry){return size()>capacity;}
+        };
+    }
     private long hashes,bytes;
-    FileVerificationCache(){this(FileVerificationCache::stamp,FileVerificationCache::digest);}
-    FileVerificationCache(StampReader stamps,Hasher hasher){this.stamps=stamps;this.hasher=hasher;}
+    private static final java.util.regex.Pattern SHA1 = java.util.regex.Pattern.compile("[a-fA-F0-9]{40}");
+    FileVerificationCache(){this(4096);}
+    FileVerificationCache(int capacity){this.stamps=FileVerificationCache::stamp;this.hasher=FileVerificationCache::digest;this.receipts=receipts(capacity);}
+    FileVerificationCache(StampReader stamps,Hasher hasher){this.stamps=stamps;this.hasher=hasher;this.receipts=receipts(4096);}
+    /** Verify owned staging bytes before replacing an existing managed file. */
+    void downloadSha1(String url,Path target,String expected,long size,java.util.function.LongConsumer progress,long limit)
+            throws IOException,InterruptedException{
+        if(expected==null||!SHA1.matcher(expected).matches())throw new IOException("Invalid expected SHA-1");
+        if(size>limit)throw new IOException("Download exceeds its byte limit");
+        Path destination=target.toAbsolutePath().normalize();Files.createDirectories(destination.getParent());
+        Path temporary=Files.createTempFile(destination.getParent(),".centuria-verified-",".tmp");
+        try{
+            dev.freebuff.launcher.util.Http.downloadToFile(url,temporary,progress,size>0?Math.min(size,limit):limit);
+            long received=Files.size(temporary);
+            synchronized(this){hashes++;bytes+=received;}
+            if((size>=0&&received!=size)||!expected.equalsIgnoreCase(digest(temporary,"SHA-1")))
+                throw new IOException("Downloaded file checksum or size mismatch");
+            if(Thread.currentThread().isInterrupted())throw new InterruptedException("Download interrupted");
+            try{Files.move(temporary,destination,StandardCopyOption.ATOMIC_MOVE,StandardCopyOption.REPLACE_EXISTING);}
+            catch(AtomicMoveNotSupportedException unsupported){Files.move(temporary,destination,StandardCopyOption.REPLACE_EXISTING);}
+            adopted(destination,"SHA-1",expected.toLowerCase(Locale.ROOT));
+        }finally{Files.deleteIfExists(temporary);}
+    }
     synchronized boolean matches(Path file,String algorithm,String expected,long expectedSize)throws IOException {
         Path key=file.toAbsolutePath().normalize();
         Stamp before;
@@ -54,7 +79,10 @@ final class FileVerificationCache {
     }
     static String digest(InputStream input,String algorithm)throws IOException{
         MessageDigest digest=messageDigest(algorithm);byte[] buffer=new byte[64*1024];int count;
-        while((count=input.read(buffer))!=-1)digest.update(buffer,0,count);
+        while((count=input.read(buffer))!=-1){
+            if(Thread.currentThread().isInterrupted())throw new java.io.InterruptedIOException("Verification interrupted");
+            digest.update(buffer,0,count);
+        }
         return HexFormat.of().formatHex(digest.digest());
     }
     static MessageDigest messageDigest(String algorithm)throws IOException{

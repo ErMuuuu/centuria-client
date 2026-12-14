@@ -1,186 +1,248 @@
 package dev.freebuff.launcher.util;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
+import java.io.OutputStream;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.net.http.HttpTimeoutException;
+import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
+import java.nio.file.*;
 import java.time.Duration;
+import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.LongConsumer;
 
-/**
- * Thin, blocking wrapper over {@link HttpClient} with the header policy the
- * Modrinth API mandates and progress-aware binary downloads. Callers invoke
- * from worker threads — never the FX UI thread.
- */
+/** Bounded worker-thread HTTP transfers. Existing files are adopted only after a complete response. */
 public final class Http {
-
-    /** Modrinth requires a descriptive UA; Mojang APIs are happy with it too. */
     public static final String USER_AGENT =
-            "CenturiaLauncher/1.0.0 (github.com/centuria-launcher) java/" + System.getProperty("java.version");
-
+            "CenturiaLauncher/1.0.1 (https://github.com/ErMuuuu/centuria-client) java/"
+                    + System.getProperty("java.version");
+    private static final int MAX_TEXT_BYTES = 16 * 1024 * 1024;
+    private static final int MAX_IMAGE_BYTES = 4 * 1024 * 1024;
+    private static final long MAX_DOWNLOAD_BYTES = 4L * 1024 * 1024 * 1024;
+    private static final Duration METADATA_TIMEOUT = Duration.ofSeconds(30);
+    private static final Duration DOWNLOAD_TIMEOUT = Duration.ofMinutes(5);
     private static final HttpClient CLIENT = HttpClient.newBuilder()
-            .connectTimeout(Duration.ofSeconds(15))
-            .followRedirects(HttpClient.Redirect.NORMAL)
-            .build();
+            .connectTimeout(Duration.ofSeconds(15)).followRedirects(HttpClient.Redirect.NEVER).build();
+    private Http() { }
 
-    private Http() {
+    public static String getString(String url, Map<String, String> headers)
+            throws IOException, InterruptedException {
+        return text(request(url, headers).GET().build());
     }
-
-    /** GET returning the body as text (throws on non-2xx). */
-    public static String getString(String url, Map<String, String> headers) throws IOException, InterruptedException {
-        HttpResponse<String> response = CLIENT.send(request(url, headers).GET().build(),
-                HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
-        if (response.statusCode() / 100 != 2) {
-            throw new IOException("HTTP " + response.statusCode() + " for " + url
-                    + (response.body().isBlank() ? "" : (": " + snippet(response.body()))));
-        }
-        return response.body();
-    }
-
-    /** GET returning the body as text with default headers. */
     public static String getString(String url) throws IOException, InterruptedException {
         return getString(url, Map.of());
     }
-
-    /** GET returning the body as raw bytes (images, small binaries). */
     public static byte[] getBytes(String url) throws IOException, InterruptedException {
-        HttpResponse<byte[]> response = CLIENT.send(request(url, Map.of()).GET().build(),
-                HttpResponse.BodyHandlers.ofByteArray());
-        if (response.statusCode() / 100 != 2) {
-            throw new IOException("HTTP " + response.statusCode() + " for " + url);
-        }
-        return response.body();
+        return getBytes(url, MAX_IMAGE_BYTES);
     }
-
-    /** Bounded image download; closes rejected and oversized bodies without retaining them. */
-    public static byte[] getBytes(String url,int limit) throws IOException,InterruptedException {
-        if(limit<1||limit==Integer.MAX_VALUE)throw new IllegalArgumentException("Invalid byte limit");
-        var response=CLIENT.send(request(url,Map.of()).timeout(Duration.ofSeconds(20)).GET().build(),HttpResponse.BodyHandlers.ofInputStream());
-        try(var input=response.body()){
-            if(response.statusCode()/100!=2)throw new IOException("Image HTTP "+response.statusCode());
-            if(response.headers().firstValueAsLong("Content-Length").orElse(-1)>limit)throw new IOException("Image exceeds byte limit");
-            byte[] bytes=input.readNBytes(limit+1);
-            if(bytes.length>limit)throw new IOException("Image exceeds byte limit");
-            return bytes;
-        }
+    public static byte[] getBytes(String url, int limit) throws IOException, InterruptedException {
+        if (limit < 1 || limit > MAX_TEXT_BYTES) throw new IllegalArgumentException("Invalid byte limit");
+        return receive(request(url, Map.of()).GET().build(), null, limit, null,
+                Duration.ofSeconds(20)).body().bytes();
     }
-
-    /** POST a JSON document, returning the response body as text. */
-    public static String postJson(String url, String jsonBody, Map<String, String> headers)
+    public static String postJson(String url, String json, Map<String, String> headers)
             throws IOException, InterruptedException {
-        HttpRequest.Builder builder = request(url, headers)
-                .header("Content-Type", "application/json")
-                .POST(HttpRequest.BodyPublishers.ofString(jsonBody, StandardCharsets.UTF_8));
-        HttpResponse<String> response = CLIENT.send(builder.build(),
-                HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
-        if (response.statusCode() / 100 != 2) {
-            throw new IOException("HTTP " + response.statusCode() + " for " + url
-                    + (response.body().isBlank() ? "" : (": " + snippet(response.body()))));
-        }
-        return response.body();
+        return text(request(url, headers).header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(json, StandardCharsets.UTF_8)).build());
     }
-
-    /** POST a URL-encoded form body, returning the response body as text. */
-    public static String postForm(String url, String urlEncodedBody, Map<String, String> headers)
+    public static String postForm(String url, String form, Map<String, String> headers)
             throws IOException, InterruptedException {
-        HttpRequest.Builder builder = request(url, headers)
-                .header("Content-Type", "application/x-www-form-urlencoded")
-                .POST(HttpRequest.BodyPublishers.ofString(urlEncodedBody, StandardCharsets.UTF_8));
-        HttpResponse<String> response = CLIENT.send(builder.build(),
-                HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
-        if (response.statusCode() / 100 != 2) {
-            throw new IOException("HTTP " + response.statusCode() + " for " + url
-                    + (response.body().isBlank() ? "" : (": " + snippet(response.body()))));
-        }
-        return response.body();
+        return text(request(url, headers).header("Content-Type", "application/x-www-form-urlencoded")
+                .POST(HttpRequest.BodyPublishers.ofString(form, StandardCharsets.UTF_8)).build());
+    }
+    private static String text(HttpRequest request) throws IOException, InterruptedException {
+        return new String(receive(request, null, MAX_TEXT_BYTES, null, METADATA_TIMEOUT).body().bytes(),
+                StandardCharsets.UTF_8);
     }
 
-    /**
-     * Streams a binary download to {@code target} (atomic via .part rename),
-     * reporting received bytes through {@code progress} (cumulative, may be null).
-     */
+    /** Progress reports byte increments, preserving the existing callers' aggregation contract. */
     public static void downloadToFile(String url, Path target, LongConsumer progress)
             throws IOException, InterruptedException {
-        if (target.getParent() != null) {
-            Files.createDirectories(target.getParent());
-        }
-        Path part = target.resolveSibling(target.getFileName() + ".part");
+        downloadToFile(url, target, progress, MAX_DOWNLOAD_BYTES);
+    }
+    public static void downloadToFile(String url, Path target, LongConsumer progress, long limit)
+            throws IOException, InterruptedException {
+        if (limit < 1 || limit > MAX_DOWNLOAD_BYTES) throw new IllegalArgumentException("Invalid download limit");
         HttpRequest request = request(url, Map.of()).GET().build();
-        HttpResponse<InputStream> response = CLIENT.send(request, HttpResponse.BodyHandlers.ofInputStream());
-        if (response.statusCode() / 100 != 2) {
-            throw new IOException("HTTP " + response.statusCode() + " downloading " + url);
-        }
-        long received = 0;
-        try (InputStream in = response.body()) {
-            try (OutputStreamCounter out = new OutputStreamCounter(part, progress)) {
-                byte[] buffer = new byte[64 * 1024];
-                int read;
-                while ((read = in.read(buffer)) != -1) {
-                    out.write(buffer, 0, read);
-                    received += read;
-                }
+        Path destination = target.toAbsolutePath().normalize();
+        Files.createDirectories(destination.getParent());
+        // A unique owned file avoids collisions, stale .part files and pre-existing .part symlinks.
+        Path temporary = Files.createTempFile(destination.getParent(), ".centuria-download-", ".part");
+        try {
+            receive(request, temporary, limit, progress, DOWNLOAD_TIMEOUT);
+            if (Thread.currentThread().isInterrupted()) throw new InterruptedException("Download interrupted");
+            try {
+                Files.move(temporary, destination, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+            } catch (AtomicMoveNotSupportedException unsupported) {
+                Files.move(temporary, destination, StandardCopyOption.REPLACE_EXISTING);
             }
+        } finally {
+            Files.deleteIfExists(temporary);
         }
-        // Validate before adopting: a truncated stream must not become a jar.
-        long expected = response.headers().firstValueAsLong("Content-Length").orElse(-1);
-        if (expected >= 0 && received != expected) {
-            throw new IOException("Truncated download of " + url + " (" + received + "/" + expected + " bytes)");
-        }
-        Files.move(part, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
     }
-
-    /** @return response headers from a HEAD request (used for size preflight). */
     public static long contentLength(String url) throws IOException, InterruptedException {
-        HttpResponse<Void> response = CLIENT.send(request(url, Map.of()).method("HEAD", HttpRequest.BodyPublishers.noBody()).build(),
-                HttpResponse.BodyHandlers.discarding());
-        return response.headers().firstValueAsLong("Content-Length").orElse(-1);
+        var response = receive(request(url, Map.of()).method("HEAD", HttpRequest.BodyPublishers.noBody()).build(),
+                null, 64 * 1024, null, METADATA_TIMEOUT);
+        try { return response.headers().firstValueAsLong("Content-Length").orElse(-1); }
+        catch (NumberFormatException malformed) { throw new IOException("Invalid HTTP content length"); }
     }
 
-    private static HttpRequest.Builder request(String url, Map<String, String> headers) {
-        HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create(url))
-                .timeout(Duration.ofMinutes(5))
-                .header("User-Agent", USER_AGENT);
+    private record Body(byte[] bytes, long received) { }
+
+    private static HttpResponse<Body> receive(HttpRequest initial, Path target, long limit,
+                                              LongConsumer progress, Duration timeout)
+            throws IOException, InterruptedException {
+        long deadline = System.nanoTime() + timeout.toNanos();
+        HttpRequest request = initial;
+        for (int redirects = 0; ; redirects++) {
+            long remaining = deadline - System.nanoTime();
+            if (remaining <= 0) throw new HttpTimeoutException("HTTP transfer timed out");
+            var current = new AtomicReference<LimitedBody>();
+            boolean head = request.method().equals("HEAD");
+            var pending = CLIENT.sendAsync(request, info -> {
+                boolean success = info.statusCode() / 100 == 2;
+                LimitedBody subscriber = new LimitedBody(success ? target : null,
+                        success ? limit : Math.min(limit, 64 * 1024), success ? progress : null,
+                        head ? -1 : length(info));
+                current.set(subscriber);
+                return subscriber;
+            });
+            HttpResponse<Body> response;
+            try {
+                response = pending.get(remaining, TimeUnit.NANOSECONDS);
+            } catch (InterruptedException interrupted) {
+                abort(current, pending, new IOException("HTTP transfer interrupted"));
+                throw interrupted;
+            } catch (TimeoutException timedOut) {
+                abort(current, pending, new IOException("HTTP transfer timed out"));
+                throw new HttpTimeoutException("HTTP transfer timed out");
+            } catch (ExecutionException failed) {
+                abort(current, pending, new IOException("HTTP transfer failed"));
+                Throwable cause = failed.getCause();
+                if (cause instanceof CancellationException) throw new CancellationException("HTTP transfer cancelled");
+                if (cause instanceof HttpTimeoutException) throw new HttpTimeoutException("HTTP transfer timed out");
+                // Never echo response text, query parameters or bearer-bearing request details into logs.
+                throw new IOException("HTTP transfer failed or exceeded its size limit");
+            }
+            int status = response.statusCode();
+            if (status / 100 == 2) return response;
+            if (status != 301 && status != 302 && status != 303 && status != 307 && status != 308)
+                throw new IOException("HTTP " + status);
+            if (redirects >= 5) throw new IOException("Too many HTTP redirects");
+            if (!request.method().equals("GET") && !request.method().equals("HEAD"))
+                throw new IOException("Redirect refused for HTTP mutation");
+            String location = response.headers().firstValue("Location")
+                    .orElseThrow(() -> new IOException("Missing HTTP redirect location"));
+            URI next;
+            try { next = validated(request.uri().resolve(location).toString()); }
+            catch (IllegalArgumentException malformed) { throw new IOException("Invalid HTTP redirect"); }
+            if (request.uri().getScheme().equalsIgnoreCase("https") && !next.getScheme().equalsIgnoreCase("https"))
+                throw new IOException("Insecure HTTP redirect refused");
+            boolean sameOrigin = sameOrigin(request.uri(), next);
+            // Custom headers can contain credentials, even under a nonstandard header name.
+            boolean customHeaders = request.headers().map().keySet().stream()
+                    .anyMatch(name -> !name.equalsIgnoreCase("User-Agent"));
+            if (!sameOrigin && customHeaders) throw new IOException("Cross-origin credential redirect refused");
+            var builder = HttpRequest.newBuilder(next).timeout(timeout).method(request.method(),
+                    HttpRequest.BodyPublishers.noBody());
+            request.headers().map().forEach((key, values) -> values.forEach(value -> builder.header(key, value)));
+            request = builder.build();
+        }
+    }
+    private static void abort(AtomicReference<LimitedBody> current, CompletableFuture<?> pending, IOException error) {
+        LimitedBody subscriber = current.get();
+        if (subscriber != null) subscriber.fail(error);
+        pending.cancel(true);
+    }
+    private static long length(HttpResponse.ResponseInfo info) {
+        try { return info.headers().firstValueAsLong("Content-Length").orElse(-1); }
+        catch (NumberFormatException invalid) { return Long.MAX_VALUE; }
+    }
+    private static boolean sameOrigin(URI first, URI second) {
+        return first.getScheme().equalsIgnoreCase(second.getScheme())
+                && first.getHost().equalsIgnoreCase(second.getHost()) && port(first) == port(second);
+    }
+    private static int port(URI uri) { return uri.getPort() >= 0 ? uri.getPort() :
+            (uri.getScheme().equalsIgnoreCase("https") ? 443 : 80); }
+    private static URI validated(String url) throws IOException {
+        try {
+            URI uri = URI.create(url);
+            String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase(Locale.ROOT);
+            if ((!scheme.equals("https") && !scheme.equals("http")) || uri.getHost() == null
+                    || uri.getUserInfo() != null || uri.getFragment() != null) throw new IllegalArgumentException();
+            return uri;
+        } catch (IllegalArgumentException invalid) { throw new IOException("Invalid HTTP endpoint"); }
+    }
+    private static HttpRequest.Builder request(String url, Map<String, String> headers) throws IOException {
+        var builder = HttpRequest.newBuilder(validated(url)).timeout(DOWNLOAD_TIMEOUT).header("User-Agent", USER_AGENT);
         headers.forEach(builder::header);
         return builder;
     }
 
-    private static String snippet(String body) {
-        return body.length() > 200 ? body.substring(0, 200) + "…" : body;
-    }
-
-    /** File output stream that forwards written byte counts to a consumer. */
-    private static final class OutputStreamCounter extends java.io.OutputStream {
-        private final java.io.OutputStream delegate;
+    /** Requests one chunk at a time and completes only after the entire bounded body is consumed. */
+    private static final class LimitedBody implements HttpResponse.BodySubscriber<Body> {
+        private final CompletableFuture<Body> result = new CompletableFuture<>();
+        private final Path file;
+        private final long limit, expected;
         private final LongConsumer progress;
-
-        OutputStreamCounter(Path part, LongConsumer progress) throws IOException {
-            this.delegate = Files.newOutputStream(part);
-            this.progress = progress;
+        private final ByteArrayOutputStream bytes;
+        private Flow.Subscription subscription;
+        private OutputStream output;
+        private long received;
+        private byte[] buffer;
+        LimitedBody(Path file, long limit, LongConsumer progress, long expected) {
+            this.file = file; this.limit = limit; this.progress = progress; this.expected = expected;
+            this.bytes = file == null ? new ByteArrayOutputStream() : null;
         }
-
-        @Override
-        public void write(int b) throws IOException {
-            delegate.write(b);
+        public CompletionStage<Body> getBody() { return result; }
+        public synchronized void onSubscribe(Flow.Subscription incoming) {
+            if (subscription != null || result.isDone()) { incoming.cancel(); return; }
+            subscription = incoming;
+            if (expected > limit) { fail(new IOException("HTTP body exceeds byte limit")); return; }
+            try {
+                if (file != null) output = Files.newOutputStream(file, StandardOpenOption.WRITE,
+                        StandardOpenOption.TRUNCATE_EXISTING, LinkOption.NOFOLLOW_LINKS);
+                incoming.request(1);
+            } catch (IOException error) { fail(error); }
         }
-
-        @Override
-        public void write(byte[] b, int off, int len) throws IOException {
-            delegate.write(b, off, len);
-            if (progress != null) {
-                progress.accept(len);
-            }
+        public synchronized void onNext(List<ByteBuffer> chunks) {
+            if (result.isDone()) return;
+            try {
+                for (ByteBuffer chunk : chunks) {
+                    int count = chunk.remaining();
+                    if (count > limit - received) throw new IOException("HTTP body exceeds byte limit");
+                    if (buffer == null) buffer = new byte[64 * 1024];
+                    while (chunk.hasRemaining()) {
+                        int part = Math.min(chunk.remaining(), buffer.length); chunk.get(buffer, 0, part);
+                        if (output != null) output.write(buffer, 0, part); else bytes.write(buffer, 0, part);
+                    }
+                    received += count;
+                    if (progress != null) progress.accept(count);
+                }
+                subscription.request(1);
+            } catch (IOException | RuntimeException failed) { fail(failed); }
         }
-
-        @Override
-        public void close() throws IOException {
-            delegate.close();
+        public synchronized void onError(Throwable error) { fail(error); }
+        public synchronized void onComplete() {
+            if (result.isDone()) return;
+            if (expected >= 0 && received != expected) { fail(new IOException("Truncated HTTP body")); return; }
+            try {
+                if (output != null) { output.close(); output = null; }
+                result.complete(new Body(bytes == null ? null : bytes.toByteArray(), received));
+            } catch (IOException failed) { fail(failed); }
+        }
+        synchronized void fail(Throwable error) {
+            if (subscription != null) subscription.cancel();
+            if (output != null) { try { output.close(); } catch (IOException ignored) { } output = null; }
+            result.completeExceptionally(error);
         }
     }
 }

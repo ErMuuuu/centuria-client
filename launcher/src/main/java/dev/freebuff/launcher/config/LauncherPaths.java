@@ -150,8 +150,18 @@ public final class LauncherPaths {
         return this.root.resolve("versions");
     }
 
+    /** Version identifiers must remain one portable path segment, including historical display names. */
+    private static String versionSegment(String value) {
+        if(value==null||value.isBlank()||value.length()>160||value.equals(".")||value.equals("..")
+                ||value.endsWith(".")||value.endsWith(" ")||value.chars().anyMatch(c->c<32||c==127||"/\\:<>\"|?*".indexOf(c)>=0))
+            throw new IllegalArgumentException("Invalid Minecraft version identifier");
+        String stem=value.split("\\.",2)[0].toUpperCase(java.util.Locale.ROOT);
+        if(stem.matches("CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9]"))throw new IllegalArgumentException("Invalid Minecraft version identifier");
+        return value;
+    }
+
     public Path versionDir(String mcVersion) {
-        return this.versionsDir().resolve(mcVersion);
+        return this.versionsDir().resolve(versionSegment(mcVersion));
     }
 
     public Path versionJar(String mcVersion) {
@@ -179,7 +189,7 @@ public final class LauncherPaths {
     }
 
     public Path nativesDir(String mcVersion) {
-        return this.root.resolve("natives").resolve(mcVersion);
+        return this.root.resolve("natives").resolve(versionSegment(mcVersion));
     }
 
     public Path logsDir() {

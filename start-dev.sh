@@ -2,7 +2,8 @@
 set -euo pipefail
 root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
 lib="$root/launcher/build/install/launcher/lib"
-if [[ ! -f "$lib/launcher-1.0.0.jar" ]]; then
+launchers=("$lib"/launcher-*.jar)
+if [[ ${#launchers[@]} -ne 1 || ! -f ${launchers[0]} ]]; then
     echo 'Development build not found. Run :launcher:installDist first.' >&2
     exit 1
 fi

@@ -97,6 +97,7 @@ public final class ModpackDetailView extends BorderPane {
     private final ComboBox<ModFilter> stateFilter=new ComboBox<>();
     /** Discards scans whose result a newer refresh already superseded. */
     private int scanSeq;
+    private java.util.concurrent.Future<?> scanTask;
 
     private final ImageView banner = new ImageView();
     private final Label bannerTitle = new Label();
@@ -366,12 +367,17 @@ public final class ModpackDetailView extends BorderPane {
             return;
         }
         final int seq = ++this.scanSeq;
+        if(scanTask!=null){
+            scanTask.cancel(true);
+            if(scanTask instanceof Runnable task&&Skins.pool() instanceof java.util.concurrent.ThreadPoolExecutor pool)
+                pool.remove(task);
+        }
         this.scanning = true;
         this.rows = List.of();
         renderRows();
         this.modCount.setText(Lang.tr("common.loading"));
 
-        Skins.pool().submit(() -> {
+        scanTask=Skins.pool().submit(() -> {
             // Sync the registry with the directory (records manual drops' dates).
             try {
                 this.modpacks.refreshMods(pack);
@@ -384,9 +390,11 @@ public final class ModpackDetailView extends BorderPane {
             // Runs on this worker thread, so names are cached before the rows
             // are built and the render needs no further disk reads.
             ModIcons.prefetch(jars);
+            if(Thread.currentThread().isInterrupted())return;
 
             List<ModRow> built = new ArrayList<>(entries.size());
             for (int i = 0; i < entries.size(); i++) {
+                if(Thread.currentThread().isInterrupted())return;
                 String name = entries.get(i).filename();
                 Path path = jars.get(i);
                 long size = -1;
@@ -395,10 +403,11 @@ public final class ModpackDetailView extends BorderPane {
                 } catch (Exception ignored) {
                     // size unknown → sorts last by size
                 }
+                var metadata=ModIcons.cachedInfo(path);
                 built.add(new ModRow(name, path,
                         ModIcons.displayName(path).toLowerCase(Locale.ROOT),
                         this.modpacks.installedAt(pack, name), size,entries.get(i).enabled(),
-                        !(ModIcons.cachedInfo(path)!=null&&dev.freebuff.launcher.game.CenturiaFeaturesInstaller.isFeatureRuntime(ModIcons.cachedInfo(path).id(),ModIcons.cachedInfo(path).name()))));
+                        !(metadata!=null&&dev.freebuff.launcher.game.CenturiaFeaturesInstaller.isFeatureRuntime(metadata.id(),metadata.name()))));
             }
 
             Platform.runLater(() -> {

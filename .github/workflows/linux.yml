@@ -6,7 +6,7 @@ on:
     inputs:
       version:
         type: string
-        default: '1.0.0'
+        default: '1.0.1'
 
 permissions:
   contents: read
@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-22.04
     timeout-minutes: 45
     env:
-      APP_VERSION: ${{ inputs.version || '1.0.0' }}
+      APP_VERSION: ${{ inputs.version || '1.0.1' }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -55,7 +55,7 @@ jobs:
           app="$PWD/launcher/build/Centuria-Client-$APP_VERSION-linux-x86_64/app/bin/Centuria Launcher"
           for theme in light dark; do
             data=$(mktemp -d "$RUNNER_TEMP/centuria-$theme-XXXXXX")
-            printf '{"theme":"%s"}\n' "$theme" > "$data/settings.json"
+            printf '{"theme":"%s","themeModeVersion":1}\n' "$theme" > "$data/settings.json"
             JAVA_TOOL_OPTIONS="-Dcenturia.dataRoot=$data -Dprism.order=sw" "$app" > "$data/process.log" 2>&1 &
             child=$!
             trap 'kill "$child" 2>/dev/null || true' EXIT

@@ -13,7 +13,8 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
@@ -32,7 +33,11 @@ public final class ModIcons {
     public record Info(String id, String name, String version) {
     }
 
-    private static final Map<String, CompletableFuture<Info>> INFO_CACHE = new ConcurrentHashMap<>();
+    private static final int MAX_METADATA_BYTES=1024*1024;
+    private static final Map<String, CompletableFuture<Info>> INFO_CACHE = Collections.synchronizedMap(
+            new LinkedHashMap<>(128,.75f,true){
+                protected boolean removeEldestEntry(Map.Entry<String,CompletableFuture<Info>> entry){return size()>1024;}
+            });
 
     private ModIcons() {
     }
@@ -44,6 +49,7 @@ public final class ModIcons {
      */
     public static void prefetch(List<Path> jars) {
         for (Path jar : jars) {
+            if(Thread.currentThread().isInterrupted())return;
             String key = key(jar);
             if (!INFO_CACHE.containsKey(key)) {
                 INFO_CACHE.put(key, CompletableFuture.completedFuture(readInfo(jar)));
@@ -161,11 +167,13 @@ public final class ModIcons {
 
     private static JsonObject fabricMeta(ZipFile zip) {
         ZipEntry entry = zip.getEntry("fabric.mod.json");
-        if (entry == null) {
+        if (entry == null || entry.isDirectory() || entry.getSize()>MAX_METADATA_BYTES) {
             return null;
         }
         try (var in = zip.getInputStream(entry)) {
-            String text = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+            byte[] bytes=in.readNBytes(MAX_METADATA_BYTES+1);
+            if(bytes.length>MAX_METADATA_BYTES)return null;
+            String text = new String(bytes, StandardCharsets.UTF_8);
             var parsed = Json.parse(text);
             return parsed.isJsonObject() ? parsed.getAsJsonObject() : null;
         } catch (IOException | RuntimeException e) {
@@ -175,15 +183,17 @@ public final class ModIcons {
 
     private static String key(Path jar) {
         try {
-            return jar.toAbsolutePath() + "|" + Files.size(jar) + "|"
-                    + Files.getLastModifiedTime(jar).toMillis();
+            var attributes=Files.readAttributes(jar,java.nio.file.attribute.BasicFileAttributes.class,
+                    java.nio.file.LinkOption.NOFOLLOW_LINKS);
+            return jar.toAbsolutePath()+"|"+attributes.size()+"|"+attributes.lastModifiedTime();
         } catch (IOException e) {
             return jar.toAbsolutePath().toString();
         }
     }
 
     private static String str(JsonObject object, String key) {
-        return object.has(key) && !object.get(key).isJsonNull()
-                && object.get(key).isJsonPrimitive() ? object.get(key).getAsString() : "";
+        if(!object.has(key)||object.get(key).isJsonNull()||!object.get(key).isJsonPrimitive())return "";
+        String value=object.get(key).getAsString();
+        return value.length()>512?value.substring(0,512):value;
     }
 }

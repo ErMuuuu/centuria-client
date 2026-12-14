@@ -15,7 +15,7 @@ java {
     targetCompatibility = JavaVersion.VERSION_21
 }
 
-def javafxVersion = '21.0.2'
+def javafxVersion = providers.gradleProperty('javafxVersion').get()
 def osName = System.getProperty('os.name').toLowerCase()
 def fxPlatform = osName.startsWith('windows') ? 'win' : (osName.contains('mac') ? 'mac' : 'linux')
 def fxArm = System.getProperty('os.arch').toLowerCase() in ['aarch64', 'arm64']
@@ -110,7 +110,7 @@ run {
 
 def iconFile = layout.projectDirectory.file(osName.startsWith('windows')
         ? 'centuria.ico' : 'src/main/resources/images/centuria-logo.png')
-def appVersion = (project.findProperty('appVersion') ?: '1.0.0').toString()
+def appVersion = (project.findProperty('appVersion') ?: project.version).toString()
 def isWindows = org.gradle.internal.os.OperatingSystem.current().isWindows()
 
 // jpackage ships inside the JDK (bin/) since 14 — use the JDK running Gradle.

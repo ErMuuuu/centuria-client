@@ -46,12 +46,14 @@ def main():
     entries = [{'component': 'Temurin runtime', 'version': version, 'file': name,
                 'url': base + name, 'sha256': actual}]
     for component, filename, url in [
-        ('OpenJFX 21.0.2, Java and native sources', 'OpenJFX-21.0.2-source.zip',
-         'https://github.com/openjdk/jfx21u/archive/refs/tags/21.0.2-ga.zip'),
+        ('OpenJFX 21.0.13.1, Java and native sources', 'OpenJFX-21.0.13.1-source.zip',
+         'https://github.com/openjdk/jfx21u/archive/5497f2f46abff58bea405b310fb6c9670686709e.zip'),
         ('MinecraftAuth 5.0.2', 'MinecraftAuth-5.0.2-source.zip',
          'https://github.com/RaphiMC/MinecraftAuth/archive/refs/tags/v5.0.2.zip'),
     ]:
         digest = download(url, OUT / filename)
+        if filename == 'OpenJFX-21.0.13.1-source.zip' and digest != '2f208ece482a355cc52d55a7a0627de82d3fbf2501894de0095590c08406f604':
+            raise SystemExit('OpenJFX corresponding source checksum mismatch.')
         entries.append({'component': component, 'file': filename, 'url': url, 'sha256': digest})
     (OUT / 'sources-manifest.json').write_text(json.dumps(entries, indent=2) + '\n')
     (OUT / 'README.txt').write_text(

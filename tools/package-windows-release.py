@@ -32,8 +32,10 @@ def validate_image(app):
     for jar in current.glob('*.jar'):
         if not (app / 'app' / jar.name).is_file() or digest(jar) != digest(app / 'app' / jar.name):
             raise ValueError('Stale or missing packaged library: ' + jar.name)
-    launcher = app / 'app/launcher-1.0.0.jar'
-    with zipfile.ZipFile(launcher) as archive:
+    launchers = list((app / 'app').glob('launcher-*.jar'))
+    if len(launchers) != 1:
+        raise ValueError('Expected exactly one launcher JAR')
+    with zipfile.ZipFile(launchers[0]) as archive:
         names = set(archive.namelist())
         required_resources = {'legal/PRIVACY.md', 'legal/TERMS.md', 'legal/LICENSE.txt',
                               'images/centuria-logo-light.png', 'images/centuria-logo-dark.png',
@@ -71,7 +73,7 @@ def make_zip(folder, output):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--version', default='1.0.0')
+    parser.add_argument('--version', default='1.0.1')
     args = parser.parse_args()
     if sys.platform != 'win32':
         raise SystemExit('Build and validate the Windows image on Windows.')

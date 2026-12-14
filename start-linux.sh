@@ -7,8 +7,11 @@ for directory in launcher/build/jpackage launcher/build/jpackage-*; do
         latest=$directory
     fi
 done
-dev_jar="launcher/build/install/launcher/lib/launcher-1.0.0.jar"
-if [[ -x start-dev.sh && -f $dev_jar && ( -z $latest || $dev_jar -nt "$latest/Centuria Launcher/lib/app/launcher-1.0.0.jar" ) ]]; then
+dev_jars=(launcher/build/install/launcher/lib/launcher-*.jar)
+dev_jar=${dev_jars[0]}
+packaged_jars=("$latest"/Centuria\ Launcher/lib/app/launcher-*.jar)
+packaged_jar=${packaged_jars[0]}
+if [[ -x start-dev.sh && -f $dev_jar && ( -z $latest || $dev_jar -nt "$packaged_jar" ) ]]; then
     exec ./start-dev.sh "$@"
 fi
 if [[ -n $latest ]]; then

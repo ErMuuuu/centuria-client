@@ -152,6 +152,8 @@ public final class LibraryResolver {
             return null;
         }
         String relative = artifact.get("path").getAsString();
+        if(relative.contains("\\")||relative.contains(":")||java.util.Arrays.asList(relative.split("/")).contains(".."))
+            throw new IOException("Invalid library artifact path");
         Path root = this.paths.librariesDir().toAbsolutePath().normalize();
         Path target = root.resolve(relative).normalize();
         if (!target.startsWith(root) || target.equals(root)) throw new IOException("Invalid library artifact path");
@@ -163,15 +165,22 @@ public final class LibraryResolver {
                 : verification.matches(target, "SHA-1", expectedSha1, expectedSize)
                     && (expectedSize > 0 || Files.size(target) > 0);
         if (valid) return target;
-        if (Files.exists(target)) {
-            LOG.warn("Library {} failed its integrity check; re-downloading", relative);
-            Files.delete(target);
-        }
-        Http.downloadToFile(artifact.get("url").getAsString(), target, null);
-        if (Files.size(target) == 0 || (expectedSize >= 0 && Files.size(target) != expectedSize)
-                || (!expectedSha1.isBlank() && !verification.matches(target, "SHA-1", expectedSha1, expectedSize))) {
-            Files.deleteIfExists(target);
-            throw new IOException("Library hash mismatch: " + relative);
+        if (!expectedSha1.isBlank()) {
+            verification.downloadSha1(artifact.get("url").getAsString(),target,expectedSha1,expectedSize,
+                    null,4L*1024*1024*1024);
+        } else {
+            Files.createDirectories(target.getParent());
+            Path temporary=Files.createTempFile(target.getParent(),".centuria-library-",".tmp");
+            try {
+                Http.downloadToFile(artifact.get("url").getAsString(),temporary,null,
+                        expectedSize>0?Math.min(expectedSize,4L*1024*1024*1024):4L*1024*1024*1024);
+                if(Files.size(temporary)==0||(expectedSize>=0&&Files.size(temporary)!=expectedSize))
+                    throw new IOException("Library size mismatch");
+                try { Files.move(temporary,target,java.nio.file.StandardCopyOption.ATOMIC_MOVE,
+                        java.nio.file.StandardCopyOption.REPLACE_EXISTING); }
+                catch(java.nio.file.AtomicMoveNotSupportedException unsupported){Files.move(temporary,target,
+                        java.nio.file.StandardCopyOption.REPLACE_EXISTING);}
+            } finally {Files.deleteIfExists(temporary);}
         }
         return target;
     }

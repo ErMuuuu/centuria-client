@@ -11,6 +11,13 @@ import java.util.zip.ZipFile;
 /** Offline inventory and reversible state changes, shared by the detail view and updater. */
 public final class PackMods {
     public record Entry(String key,String filename,Path path,boolean enabled){}
+    /** Portable single-file names only; imported feature mappings must never act as paths. */
+    public static boolean safeJarName(String name){
+        if(name==null||name.isBlank()||name.length()>240||!name.toLowerCase(Locale.ROOT).endsWith(".jar")
+                ||name.chars().anyMatch(c->c<32||c==127||"/\\:<>\"|?*".indexOf(c)>=0))return false;
+        String stem=name.split("\\.",2)[0].toUpperCase(Locale.ROOT);
+        return !stem.matches("CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9]");
+    }
     public static final class Failure extends IOException {
         public final String key,detail;
         public Failure(String key){this(key,"");}

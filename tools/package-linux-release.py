@@ -39,7 +39,10 @@ def validate_image(app):
     for jar in (app / 'lib/app').glob('javafx-*.jar'):
         if jar.stem.endswith(('win', 'mac', 'aarch64')):
             raise ValueError('Unexpected JavaFX platform: ' + jar.name)
-    with zipfile.ZipFile(app / 'lib/app/launcher-1.0.0.jar') as archive:
+    launchers = list((app / 'lib/app').glob('launcher-*.jar'))
+    if len(launchers) != 1:
+        raise ValueError('Expected exactly one launcher JAR')
+    with zipfile.ZipFile(launchers[0]) as archive:
         names = set(archive.namelist())
         required = {'legal/PRIVACY.md', 'legal/TERMS.md', 'legal/LICENSE.txt',
                     'images/skins/centuria-default.png', 'images/home/centuria-horizon.png'}
@@ -64,7 +67,9 @@ def main():
     validate_image(source)
     cfg = (source / 'lib/app/Centuria Launcher.cfg').read_text()
     version = next((line.split('=', 2)[2] for line in cfg.splitlines()
-                    if line.startswith('java-options=-Djpackage.app-version=')), '1.0.0')
+                    if line.startswith('java-options=-Djpackage.app-version=')), '')
+    if not __import__('re').fullmatch(r'\d+\.\d+\.\d+', version):
+        raise ValueError('Missing or invalid packaged version')
     name = f'Centuria-Client-{version}-linux-x86_64'
     release = ROOT / 'release'
     release.mkdir(exist_ok=True)

@@ -77,6 +77,8 @@ Centuria's custom in-game runtime remains **Fabric-specific**. Loader launch pat
 
 ## Fixes and responsiveness improvements
 
+The **1.0.1 development candidate** adds bounded HTTP transfers, safer staged replacements, client/asset cache verification, guarded feature toggles and smaller preview/metadata caches. [Security and resource review — 14 December 2026](docs/SECURITY-OPTIMIZATION-2026-12-14.md). The download buttons above continue to point to the published 1.0.0 packages until the new shared release passes both platform jobs.
+
 - **Zoom:** corrected the Minecraft 26.3 FOV/input path, prevented double zoom with Zoomify and removed Left Alt so Alt+Tab does not trigger zoom.
 - **Inventory and chest input:** stopped physical Shift/Ctrl state from injecting sneak/sprint while screens are open; native Shift-click item transfer remains available.
 - **Linux desktop behavior:** moved hover hints into the existing window for Hyprland, corrected minimized-window restoration and added Centuria application names/icons.

@@ -10,6 +10,7 @@ import java.util.zip.*;
 /** Complete pack snapshots. Restores always create a new pack, preserving worlds. */
 public final class PackArchives {
     private static final long MAX_BYTES = 32L * 1024 * 1024 * 1024;
+    private static final int MAX_COVER_BYTES = 16 * 1024 * 1024;
     private final ModpackManager manager;
     private final LauncherPaths paths;
     public PackArchives(ModpackManager manager) { this.manager=manager; this.paths=manager.paths(); }
@@ -53,7 +54,8 @@ public final class PackArchives {
                         }
                     }
                     if(privateBackup&&Files.isDirectory(source)) try(var files=Files.walk(source)) {
-                        for(Path file:files.toList()) {
+                        for(var iterator=files.iterator();iterator.hasNext();) {
+                            Path file=iterator.next();
                             if(Files.isSymbolicLink(file)) throw new IOException("ux.archiveInvalid");
                             if(!Files.isRegularFile(file)) continue;
                             String relative=source.relativize(file).toString().replace('\\','/');
@@ -63,7 +65,13 @@ public final class PackArchives {
                     }
                     if(privateBackup&&pack.bannerPath!=null&&!pack.bannerPath.isBlank()) {
                         Path banner=Path.of(pack.bannerPath);
-                        if(Files.isRegularFile(banner)&&!Files.isSymbolicLink(banner)) put(zip,"cover.png",Files.readAllBytes(banner));
+                        if(Files.isRegularFile(banner)&&!Files.isSymbolicLink(banner)) {
+                            try(var input=Files.newInputStream(banner)){
+                                byte[] bytes=input.readNBytes(MAX_COVER_BYTES+1);
+                                if(bytes.length>MAX_COVER_BYTES)throw new IOException("ux.archiveInvalid");
+                                put(zip,"cover.png",bytes);
+                            }
+                        }
                     }
                 }
                 Files.move(temporary,target,StandardCopyOption.REPLACE_EXISTING);
@@ -100,18 +108,33 @@ public final class PackArchives {
                         if(entry.isDirectory()){Files.createDirectories(output);continue;}
                         Files.createDirectories(output.getParent());
                         try(OutputStream out=Files.newOutputStream(output,StandardOpenOption.CREATE_NEW)) {
-                            int bytes; while((bytes=zip.read(buffer))!=-1){total+=bytes;if(total>MAX_BYTES)throw new IOException("ux.archiveInvalid");out.write(buffer,0,bytes);}
+                            long entryBytes=0;
+                            int bytes; while((bytes=zip.read(buffer))!=-1){total+=bytes;entryBytes+=bytes;
+                                if(total>MAX_BYTES||(key.equals("cover.png")&&entryBytes>MAX_COVER_BYTES))throw new IOException("ux.archiveInvalid");
+                                out.write(buffer,0,bytes);}
                         }
                     } else throw new IOException("ux.archiveInvalid");
                 }
             }
-            if(metadata==null||!validVersion(metadata.mcVersion)||!validVersion(metadata.loaderVersion)||!"fabric".equals(metadata.loader))
+            if(metadata==null||!validVersion(metadata.mcVersion)||metadata.loader==null)
                 throw new IOException("ux.archiveInvalid");
+            try{dev.freebuff.launcher.game.ModLoaderResolver.validatePack(metadata);paths.versionDir(metadata.mcVersion);}
+            catch(IOException|RuntimeException invalid){throw new IOException("ux.archiveInvalid");}
+            if(!"vanilla".equals(metadata.loader)&&!validVersion(metadata.loaderVersion))throw new IOException("ux.archiveInvalid");
+            if(metadata.featureJars!=null){
+                if(metadata.featureJars.size()>128)throw new IOException("ux.archiveInvalid");
+                for(var mapping:metadata.featureJars.entrySet())
+                    if(mapping.getKey()==null||!mapping.getKey().matches("[A-Za-z0-9_-]{1,80}")
+                            ||!dev.freebuff.launcher.modrinth.PackMods.safeJarName(mapping.getValue()))
+                        throw new IOException("ux.archiveInvalid");
+            }
+            metadata.importSourceId="";metadata.importSourceLauncher="";
             metadata.presetId="";metadata.presetVisited=false;metadata.presetReady=false;metadata.presetRevision=0;metadata.id=UUID.randomUUID().toString();metadata.name=clean;metadata.sessionStart=0;metadata.preferred=false;metadata.pinned=false;
             metadata.lastPlayed=0;metadata.playtimeMs=0;
             metadata.bannerPath=Files.isRegularFile(staging.resolve(".centuria-cover.png"))?target.resolve(".centuria-cover.png").toString():"";
-            if(metadata.mods==null)metadata.mods=new ArrayList<>();
+            metadata.mods=new ArrayList<>(shareFiles(staging,"mods"));
             if(metadata.modInstalledAt==null)metadata.modInstalledAt=new HashMap<>();
+            else metadata.modInstalledAt.entrySet().removeIf(e->!dev.freebuff.launcher.modrinth.PackMods.safeJarName(e.getKey())||e.getValue()==null);
             if(metadata.featureJars==null)metadata.featureJars=new HashMap<>();
             Files.createDirectories(staging.resolve("mods"));Files.createDirectories(target.getParent());
             Files.move(staging,target); return metadata;
@@ -125,7 +148,7 @@ public final class PackArchives {
         if(!Files.isDirectory(directory,LinkOption.NOFOLLOW_LINKS))return List.of();
         try(var files=Files.list(directory)){return files.filter(p->Files.isRegularFile(p,LinkOption.NOFOLLOW_LINKS)&&!Files.isSymbolicLink(p)&&p.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".jar")).map(p->p.getFileName().toString()).sorted().toList();}
     }
-    private static boolean validVersion(String value){return value!=null&&value.matches("[A-Za-z0-9._+\\-]{1,100}");}
+    private static boolean validVersion(String value){return value!=null&&!value.equals(".")&&!value.equals("..")&&value.matches("[A-Za-z0-9._+\\-]{1,100}");}
     private static void put(ZipOutputStream zip,String name,byte[] bytes)throws IOException{zip.putNextEntry(new ZipEntry(name));zip.write(bytes);zip.closeEntry();}
     private static void removeStaging(Path staging,Path root)throws IOException {
         if(!staging.normalize().startsWith(root.normalize())||!Files.exists(staging))return;

@@ -2,6 +2,10 @@
 
 This record describes work implemented in Centuria's development source, including earlier changes documented on 13 December 2026 and the documentation refresh on 14 December 2026. It is not a claim that every loader, Minecraft version, Linux distribution or mod combination has passed real gameplay testing. Source-only changes after the 1.0.0 build do not update its already published binaries.
 
+## Security and resource update — 14 December 2026
+
+The 1.0.1 candidate bounds complete HTTP transfers, validates cached client/assets before use, preserves prior files through staged verification, guards imported feature actions and limits image/metadata caches and queued work. OpenJFX is updated to 21.0.13.1 with matching notices/source. The local review passed 98 new checks plus existing account, import, cache, input and UI regressions. See the [review and component measurement](SECURITY-OPTIMIZATION-2026-12-14.md) for exact scope and limits. Published 1.0.0 downloads remain unchanged until a replacement release succeeds.
+
 ## Input and game menus
 
 - **Zoom on C:** the Minecraft 26.3 camera projection and SDL key paths were corrected. Centuria avoids applying an extra FOV multiplier while Zoomify is actively zooming. Left Alt is excluded and legacy Alt bindings migrate to C, preserving Alt+Tab for window switching. The English feature description now matches that behavior. [Zoom implementation and historical checks](ZOOM.md).

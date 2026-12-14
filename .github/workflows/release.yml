@@ -6,7 +6,7 @@ on:
       version:
         description: Release version (major.minor.patch)
         type: string
-        default: '1.0.0'
+        default: '1.0.1'
         required: true
 
 permissions:
@@ -50,7 +50,7 @@ jobs:
           gh release create "v$APP_VERSION" release-assets/* \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "Centuria Client $APP_VERSION — Windows and Linux" \
-            --draft --prerelease --notes-file docs/RELEASE-1.0.0.md
+            --draft --prerelease --notes-file "docs/RELEASE-$APP_VERSION.md"
       - name: Verify uploaded digests and publish
         run: |
           gh api "repos/$GITHUB_REPOSITORY/releases" --jq "map(select(.tag_name == \"v$APP_VERSION\")) | .[0]" > release-assets/remote-release.json
