@@ -21,5 +21,10 @@ if ! command -v "$java_bin" >/dev/null 2>&1; then
     echo 'JDK 21 is required: sudo pacman -S --needed jdk21-openjdk' >&2
     exit 1
 fi
+java_version=$("$java_bin" -version 2>&1)
+if [[ ! $java_version =~ version\ \"21[.\"] ]]; then
+    echo 'JDK 21 is required. Set JAVA_HOME to a JDK 21 installation.' >&2
+    exit 1
+fi
 export GRADLE_USER_HOME=${GRADLE_USER_HOME:-"$PWD/.gradle-user-home"}
 exec ./gradlew :features-runtime:build :launcher:installDist :launcher:jpackage --configure-on-demand --console=plain "$@"
