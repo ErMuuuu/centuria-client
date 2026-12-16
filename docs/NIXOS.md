@@ -1,10 +1,10 @@
 # Centuria on NixOS
 
-Centuria provides a separate **x86_64 NixOS compatibility package** in the [1.0.1 release](https://github.com/ErMuuuu/centuria-client/releases/tag/v1.0.1). It reuses the Linux application/runtime image and adds a pinned Nix FHS environment for the launcher and its downloaded Java/game children. Use the separate NixOS archive on NixOS.
+Centuria provides a separate **x86_64 NixOS compatibility package** in the [1.0.2 release](https://github.com/ErMuuuu/centuria-client/releases/tag/v1.0.2). It reuses the Linux application/runtime image and adds a pinned Nix FHS environment for the launcher and its downloaded Java/game children. Use the separate NixOS archive on NixOS.
 
 ## Start the NixOS archive
 
-Extract `Centuria-Client-1.0.1-nixos-x86_64.tar.gz` completely to a permanent folder, then run:
+Extract `Centuria-Client-1.0.2-nixos-x86_64.tar.gz` completely to a permanent folder, then run:
 
 ```sh
 bash ./Centuria-Client.sh
@@ -42,8 +42,8 @@ GTK, X11, font, audio, OpenAL, SDL2/SDL3, USB and common compression/TLS librari
 From a source checkout, the same runtime can wrap a fully extracted Linux archive or raw jpackage image:
 
 ```sh
-bash ./start-nixos.sh /absolute/path/to/Centuria-Client-1.0.1-linux-x86_64
-bash ./start-nixos.sh --check /absolute/path/to/Centuria-Client-1.0.1-linux-x86_64
+bash ./start-nixos.sh /absolute/path/to/Centuria-Client-1.0.2-linux-x86_64
+bash ./start-nixos.sh --check /absolute/path/to/Centuria-Client-1.0.2-linux-x86_64
 ```
 
 This is an application-image wrapper, not a reproducible Gradle source build. Do not run the raw bundled ELF executable directly on NixOS. The ordinary Linux archive remains intended for conventional glibc desktops; use the NixOS archive/helper on NixOS.
@@ -57,7 +57,7 @@ You may import `nixos/module.nix` from a trusted local copy and reference the ex
   imports = [ /absolute/path/to/centuria/nixos/module.nix ];
   programs.centuria-client = {
     enable = true;
-    packageDirectory = "/home/alex/Applications/Centuria-Client-1.0.1-nixos-x86_64";
+    packageDirectory = "/home/alex/Applications/Centuria-Client-1.0.2-nixos-x86_64";
   };
 }
 ```
@@ -68,6 +68,6 @@ The module adds a `centuria-client` command and desktop entry without copying th
 
 The pinned environment was built using official Nix 2.36.1 in an isolated local test store. Native linkage checks passed. The actual jpackage executable opened in **light and dark themes inside Nix FHS**, with the bundled Temurin Java, Centuria title/icons and rendered frames. Local checks loaded libsecret, OpenAL, SDL3, OpenGL and X11 and ran a child Java process in that same environment. A missing-font startup failure was reproduced and fixed by including the fallback fonts.
 
-These checks ran on CachyOS/Hyprland using the Nix-built environment, not a booted NixOS desktop. They do not establish live Microsoft sign-in, every GPU/audio device, every mod/Java version or real-account Minecraft gameplay on NixOS. The 1.0.1 release passed its separate pinned-FHS build and packaged light/dark startup job, Windows and conventional Linux checks, and uploaded asset-digest verification before publication. A full NixOS VM/physical-device session remains to be completed.
+These checks ran on CachyOS/Hyprland using the Nix-built environment, not a booted NixOS desktop. They do not establish live Microsoft sign-in, every GPU/audio device, every mod/Java version or real-account Minecraft gameplay on NixOS. The 1.0.2 release passed its separate pinned-FHS build and packaged light/dark startup job, Windows and conventional Linux checks, and uploaded asset-digest verification before publication. A full NixOS VM/physical-device session remains to be completed.
 
 The FHS environment provides compatibility; it is **not a security boundary for untrusted mods**. The application retains normal access to the user's files/session as needed. [Token trust boundaries](TOKEN-SECURITY.md) still apply. No Minecraft, third-party mod, account or world files are shipped in the archive.
