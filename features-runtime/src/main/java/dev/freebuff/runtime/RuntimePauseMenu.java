@@ -74,10 +74,10 @@ public final class RuntimePauseMenu {
             if(state.actions==null)return false;
             Object font=RuntimeHooks.get(screen,"font","textRenderer","field_22793");if(font==null)return false;
             PauseMenuLayout l=state.layout;boolean tr=RuntimeUi.tr();
-            painter.fill(graphics,0,0,width,height,0xB510141A);
-            painter.fill(graphics,l.left+3,l.top+4,l.left+l.width+3,l.top+l.height+4,0x65000000);
-            painter.fill(graphics,l.left,l.top,l.left+l.width,l.top+l.height,0xF5191F27);
-            painter.fill(graphics,l.left,l.top,l.left+l.width,l.top+2,0xFFC3A878);
+            painter.fill(graphics,0,0,width,height,0x3810141A);
+            painter.fill(graphics,l.left+3,l.top+4,l.left+l.width+3,l.top+l.height+4,0x18000000);
+            painter.fill(graphics,l.left,l.top,l.left+l.width,l.top+l.height,0x50191F27);
+            painter.fill(graphics,l.left,l.top,l.left+l.width,l.top+2,0xB3C3A878);
             painter.text(graphics,font,"CENTURIA",l.left+15,l.top+13,0xFFC3A878);
             if(l.header>=60){painter.text(graphics,font,tr?"Oyun menüsü":"Game menu",l.left+15,l.top+29,0xFFF4F5F7);painter.text(graphics,font,painter.fit(font,tr?"Bir nefes al. Macerana kaldığın yerden devam et.":"Take a moment. Your adventure is waiting.",l.width-30),l.left+15,l.top+43,0xFF9AA8B9);}
             else painter.text(graphics,font,tr?"Oyun menüsü":"Game menu",l.left+15,l.top+27,0xFFF4F5F7);
@@ -87,11 +87,16 @@ public final class RuntimePauseMenu {
                 boolean focused=Boolean.TRUE.equals(RuntimeHooks.callQuiet(action.widget(),new String[]{"isFocused","method_25370"}));
                 boolean over=mx>=x&&mx<x+w&&my>=y&&my<y+h;
                 boolean gold=action.role.equals("resume"),danger=action.role.equals("exit");
-                int bg=gold?(over||focused?0xFFE0C18C:0xFFC3A878):danger?(over||focused?0xFF563438:0xFF36282F):(over||focused?0xFF394655:0xFF293340);
+                int bg=!enabled?0x50202731:gold?(over||focused?0xB36E5C3D:0x8050422E):danger?(over||focused?0xB3563438:0x7036282F):(over||focused?0xB3394655:0x80212B36);
                 painter.fill(graphics,x,y,x+w,y+h,bg);
+                int edge=focused?0xFFF6E7C9:over?0xC3C3A878:0x405D6C7E;
+                painter.fill(graphics,x,y,x+w,y+1,edge);
+                painter.fill(graphics,x,y+h-1,x+w,y+h,edge);
+                painter.fill(graphics,x,y,x+1,y+h,edge);
+                painter.fill(graphics,x+w-1,y,x+w,y+h,edge);
                 if(focused){painter.fill(graphics,x,y,x+w,y+1,0xFFF6E7C9);painter.fill(graphics,x,y+h-1,x+w,y+h,0xFFF6E7C9);}
                 String label=action.role.equals("features")?(tr?"Centuria özellikleri":"Centuria features"):action.role.equals("mods")?(tr?"Modlar":"Mods"):caption(action.widget());
-                label=painter.fit(font,label,w-16);int color=!enabled?0xFF718093:gold?0xFF191F27:danger?0xFFF1B8B8:0xFFE5EBF2;
+                label=painter.fit(font,label,w-16);int color=!enabled?0xFF718093:gold?0xFFFFE2AB:danger?0xFFF1B8B8:0xFFE5EBF2;
                 painter.text(graphics,font,label,x+(w-painter.width(font,label))/2,y+(h-8)/2,color);
             }
             String hint=tr?"Esc · Oyuna dön":"Esc · Back to game";painter.text(graphics,font,hint,l.left+15,l.top+l.height-l.footer+10,0xFF96A3B3);

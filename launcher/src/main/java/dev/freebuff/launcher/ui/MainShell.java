@@ -51,6 +51,7 @@ public final class MainShell {
     private AccountView accountView;
     private FeaturesView featuresView;
     private SettingsView settingsView;
+    private UpdateLogView updateLogView;
 
     /** The view currently on stage (a re-show must not re-animate it). */
     private Region currentView;
@@ -144,11 +145,7 @@ public final class MainShell {
         Label appLabel = Lang.label("ux.app");
         appLabel.getStyleClass().add("sidebar-section");
 
-        Region spring = new Region();
-        VBox.setVgrow(spring, Priority.ALWAYS);
-
-        sidebar.getChildren().setAll(
-                brand,
+        VBox navigation = new VBox(4,
                 libraryLabel,
                 nav(this.playView, "nav.play", this::showPlay),
                 nav(this.modsView, "nav.mods", this::showMods),
@@ -157,7 +154,15 @@ public final class MainShell {
                 nav(this.featuresView, "nav.features", this::showFeatures),
                 nav(this.accountView, "nav.account", this::showAccountTab),
                 nav(this.settingsView, "nav.settings", this::showSettings),
-                spring);
+                nav(this.updateLogView, "nav.updates", this::showUpdates));
+        javafx.scene.control.ScrollPane navigationScroll = new javafx.scene.control.ScrollPane(navigation);
+        navigationScroll.setFitToWidth(true);
+        navigationScroll.setMinSize(0, 0);
+        navigationScroll.setHbarPolicy(javafx.scene.control.ScrollPane.ScrollBarPolicy.NEVER);
+        navigationScroll.setVbarPolicy(javafx.scene.control.ScrollPane.ScrollBarPolicy.AS_NEEDED);
+        navigationScroll.getStyleClass().add("sidebar-scroll");
+        VBox.setVgrow(navigationScroll, Priority.ALWAYS);
+        sidebar.getChildren().setAll(brand, navigationScroll, ProjectLinks.profileButton());
         return sidebar;
     }
 
@@ -213,6 +218,11 @@ public final class MainShell {
     private void showSettings() {
         if(settingsView==null)settingsView=new SettingsView(settings,paths);
         showView(this.settingsView,"nav.settings");
+    }
+
+    private void showUpdates() {
+        if (updateLogView == null) updateLogView = new UpdateLogView();
+        showView(updateLogView, "nav.updates");
     }
 
     /** Opens the Offline Account Manager. */

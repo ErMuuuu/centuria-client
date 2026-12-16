@@ -100,6 +100,7 @@ public final class Theme {
         }
         void dispose(){
             disposed=true;monitor.stop();
+            ThemeDissolve.cancel(scene);
             if(window!=null)window.showingProperty().removeListener(showing);
             scene.windowProperty().removeListener(windowChanged);scene.rootProperty().removeListener(rootChanged);
             settings.themeProperty().removeListener(weak);settings.accentColorProperty().removeListener(weak);
@@ -108,7 +109,11 @@ public final class Theme {
         void apply(){
             String key=isDark(settings.theme())+"|"+settings.accentColor()+"|"+settings.gradientFrom()+"|"+settings.gradientTo();
             if(key.equals(applied)&&scene.getRoot()==appliedRoot)return;
-            applyNow(scene,settings.theme(),settings.accentColor(),settings.gradientFrom(),settings.gradientTo());
+            boolean themeChanged=applied!=null&&scene.getRoot()==appliedRoot
+                    &&!applied.substring(0,applied.indexOf('|')).equals(Boolean.toString(isDark(settings.theme())));
+            Runnable restyle=()->applyNow(scene,settings.theme(),settings.accentColor(),settings.gradientFrom(),settings.gradientTo());
+            if(themeChanged)ThemeDissolve.play(scene,settings,restyle);
+            else {ThemeDissolve.cancel(scene);restyle.run();}
             applied=key;appliedRoot=scene.getRoot();
         }
     }

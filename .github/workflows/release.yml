@@ -1,4 +1,4 @@
-name: Windows and Linux release
+name: Windows, Linux and NixOS release
 
 on:
   workflow_dispatch:
@@ -6,7 +6,7 @@ on:
       version:
         description: Release version (major.minor.patch)
         type: string
-        default: '1.0.1'
+        default: '1.0.2'
         required: true
 
 permissions:
@@ -50,7 +50,7 @@ jobs:
           path: release-input
       - name: Verify platform archives and collect release assets
         run: python3 tools/collect-release-assets.py --version "$APP_VERSION"
-      - name: Create draft with both platform packages
+      - name: Create draft with all platform packages
         run: |
           gh release create "v$APP_VERSION" release-assets/* \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \

@@ -2,13 +2,19 @@
 
 Version 1.6.0 extends the design to the Esc screen family; see [screen styling](ESC-UI.md) and [inventory input](INVENTORY-INPUT.md). The measurements below record the initial runtime 1.4.0 menu implementation.
 
-Modern Minecraft's native pause screen is drawn with Centuria's dark/gold panels: Resume, Options, Mods, Centuria Features and Save/Quit. Other native actions, including advancements, statistics and world options, remain available. Returning from a child screen returns to the same pause screen.
+Modern Minecraft's native pause screen is drawn with Centuria's translucent dark/gold panels: Resume, Options, Mods, Centuria Features and Save/Quit. Other native actions, including advancements, statistics and world options, remain available. Returning from a child screen returns to the same pause screen.
 
 Buttons remain Minecraft widgets with their original save/disconnect callbacks. Drawing and hit targets share `PauseMenuLayout` geometry; keyboard focus, disabled state and narration remain native. Added actions are also native widgets. The menu renders in the game window rather than opening a separate Linux window.
 
 When Mod Menu is installed, its existing action/screen is used. Otherwise Centuria shows a paginated name/version list from Fabric Loader, without installing/removing/deleting mods while the game runs. Features opens the existing feature/keybind screen. Optional localized labels follow game language; vanilla actions keep their own translations.
 
 Incompatible modern render APIs fall back to the standard menu with the Centuria Features button. The 1.8.9 path retains its existing menu action. Real-game design validation covered 26.3, not every Minecraft version.
+
+## Translucent menu — runtime 1.6.2
+
+The pause screen uses a light full-screen shade, a translucent central panel and translucent buttons. The world remains visible behind every surface. Hover and keyboard focus use brighter borders; the Resume label stays light gold for contrast. Native action callbacks, shared hit-target geometry and fallback behavior are preserved. The design takes visual inspiration from the [Lunar Client Escape menu example](https://www.lunarclient.com/news/introducing-hosted-worlds), retaining Centuria artwork and colors.
+
+The launcher also includes an offline update log and a user-initiated link to the publisher's GitHub profile. Switching light/dark themes dissolves a bounded screenshot into small drifting grains over the live new theme. The effect lasts about 1.1 seconds, allows clicks through, and releases its snapshot on completion, resizing, hiding, root replacement or cancellation. Reduced motion disables it. Color-picker adjustments remain immediate.
 
 ## Installation
 

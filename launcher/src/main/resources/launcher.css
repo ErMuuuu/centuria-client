@@ -1727,3 +1727,26 @@
 
 /* The NixOS runtime supplies this family even on a minimal desktop. */
 .root.nixos-runtime { -fx-font-family: "DejaVu Sans"; }
+
+/* Offline update history follows the live theme tokens. */
+.updates-card {
+    -fx-background-color: -bg-card;
+    -fx-background-radius: 14;
+    -fx-border-color: -border-soft;
+    -fx-border-radius: 14;
+    -fx-padding: 20;
+}
+.updates-title { -fx-text-fill: -text-1; -fx-font-size: 18px; -fx-font-weight: bold; }
+.updates-badge {
+    -fx-text-fill: -accent;
+    -fx-background-color: -accent-soft;
+    -fx-background-radius: 20;
+    -fx-padding: 4 10;
+    -fx-font-size: 11px;
+}
+.updates-line { -fx-text-fill: -text-2; -fx-font-size: 13px; -fx-line-spacing: 3; }
+.sidebar-scroll, .sidebar-scroll > .viewport {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
