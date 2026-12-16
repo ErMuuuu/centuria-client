@@ -1750,3 +1750,8 @@
     -fx-background-insets: 0;
     -fx-padding: 0;
 }
+
+.sidebar-item.sidebar-icon-button { -fx-padding: 10; -fx-graphic-text-gap: 0; }
+.github-mark { -fx-fill: -text-3; -fx-stroke: transparent; }
+.sidebar-item:hover .github-mark { -fx-fill: -text-1; }
+.sidebar-item.sidebar-icon-button:focused { -fx-border-color: -accent; -fx-border-radius: 10; }

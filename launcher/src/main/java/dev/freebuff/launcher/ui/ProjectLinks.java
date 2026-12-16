@@ -18,12 +18,16 @@ final class ProjectLinks {
     static Button profileButton() {
         Button button = Lang.button("project.github");
         button.setId("github-profile");
-        button.getStyleClass().add("sidebar-item");
-        button.setGraphic(UiIcon.of("external", 20));
-        button.setAlignment(Pos.CENTER_LEFT);
-        button.setMaxWidth(Double.MAX_VALUE);
-        button.setMinHeight(42);
-        Tooltip tip = new Tooltip(PROFILE.toString());
+        button.getStyleClass().addAll("sidebar-item", "sidebar-icon-button");
+        button.setGraphic(UiIcon.github(22));
+        button.setContentDisplay(javafx.scene.control.ContentDisplay.GRAPHIC_ONLY);
+        button.accessibleTextProperty().bind(Lang.bindingText("project.github"));
+        button.setAlignment(Pos.CENTER);
+        button.setMinSize(44, 44);
+        button.setPrefSize(44, 44);
+        button.setMaxSize(44, 44);
+        Tooltip tip = new Tooltip();
+        tip.textProperty().bind(Lang.bindingText("project.github").concat("\n" + PROFILE));
         button.setTooltip(tip);
         button.setOnAction(event -> LauncherApp.invokeAsync(() -> {
             try {

@@ -73,7 +73,7 @@ def make_zip(folder, output):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--version', default='1.0.2')
+    parser.add_argument('--version', default='1.0.3')
     args = parser.parse_args()
     if sys.platform != 'win32':
         raise SystemExit('Build and validate the Windows image on Windows.')
