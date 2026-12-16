@@ -1,6 +1,6 @@
 # Centuria on Linux
 
-Windows and Linux are first-class Centuria platforms. Conventional Linux desktops use the portable archive below; NixOS uses the [separate pinned compatibility package](NIXOS.md) included in the 1.0.2 release. Package architecture and native runtime requirements still apply. Public x86_64 packages are published alongside Windows in the [1.0.2 release](https://github.com/ErMuuuu/centuria-client/releases/tag/v1.0.2). Extract the entire archive, then run:
+Windows and Linux are first-class Centuria platforms. Conventional Linux desktops use the portable archive below; NixOS uses the [separate pinned compatibility package](NIXOS.md) included in the 1.0.3 release. Package architecture and native runtime requirements still apply. Public x86_64 packages are published alongside Windows in the [1.0.3 release](https://github.com/ErMuuuu/centuria-client/releases/tag/v1.0.3). Extract the entire archive, then run:
 
 ```sh
 bash ./Centuria-Client.sh
