@@ -20,7 +20,7 @@ in {
     enable = lib.mkEnableOption "Centuria's NixOS runtime and desktop entry";
     packageDirectory = lib.mkOption {
       type = lib.types.str;
-      example = "/home/alex/Applications/Centuria-Client-1.0.2-nixos-x86_64";
+      example = "/home/alex/Applications/Centuria-Client-1.0.3-nixos-x86_64";
       description = "Absolute path to the extracted portable archive. This path is referenced, never copied into the Nix store.";
     };
   };

@@ -4,7 +4,7 @@
 # No Minecraft, mod, account or home-directory contents are copied into the store.
 buildFHSEnv {
   pname = "centuria-nixos";
-  version = "1.0.2";
+  version = "1.0.3";
   multiArch = false;
   targetPkgs = p: with p; [
     bash coreutils findutils gnugrep gnused gnutar gzip unzip which

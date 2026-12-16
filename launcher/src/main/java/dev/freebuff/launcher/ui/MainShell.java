@@ -140,21 +140,11 @@ public final class MainShell {
         brand.setAlignment(Pos.CENTER_LEFT);
         brand.setPadding(new Insets(4, 8, 16, 8));
 
-        Label libraryLabel = Lang.label("ux.library");
-        libraryLabel.getStyleClass().add("sidebar-section");
-        Label appLabel = Lang.label("ux.app");
-        appLabel.getStyleClass().add("sidebar-section");
-
         VBox navigation = new VBox(4,
-                libraryLabel,
                 nav(this.playView, "nav.play", this::showPlay),
                 nav(this.modsView, "nav.mods", this::showMods),
                 nav(this.modpacksView, "nav.modpacks", this::showModpacks),
-                appLabel,
-                nav(this.featuresView, "nav.features", this::showFeatures),
-                nav(this.accountView, "nav.account", this::showAccountTab),
-                nav(this.settingsView, "nav.settings", this::showSettings),
-                nav(this.updateLogView, "nav.updates", this::showUpdates));
+                nav(this.featuresView, "nav.features", this::showFeatures));
         javafx.scene.control.ScrollPane navigationScroll = new javafx.scene.control.ScrollPane(navigation);
         navigationScroll.setFitToWidth(true);
         navigationScroll.setMinSize(0, 0);
@@ -162,7 +152,27 @@ public final class MainShell {
         navigationScroll.setVbarPolicy(javafx.scene.control.ScrollPane.ScrollBarPolicy.AS_NEEDED);
         navigationScroll.getStyleClass().add("sidebar-scroll");
         VBox.setVgrow(navigationScroll, Priority.ALWAYS);
-        sidebar.getChildren().setAll(brand, navigationScroll, ProjectLinks.profileButton());
+        Button updates = nav(this.updateLogView, "nav.updates", this::showUpdates);
+        updates.setId("update-log-button");
+        updates.setContentDisplay(javafx.scene.control.ContentDisplay.GRAPHIC_ONLY);
+        updates.accessibleTextProperty().bind(Lang.bindingText("nav.updates"));
+        javafx.scene.control.Tooltip updatesTip = new javafx.scene.control.Tooltip();
+        updatesTip.textProperty().bind(Lang.bindingText("nav.updates"));
+        updates.setTooltip(updatesTip);
+        updates.getStyleClass().add("sidebar-icon-button");
+        updates.setAlignment(Pos.CENTER);
+        updates.setMinSize(44, 44);
+        updates.setPrefSize(44, 44);
+        updates.setMaxSize(44, 44);
+        HBox shortcuts = new HBox(8, ProjectLinks.profileButton(), updates);
+        shortcuts.setId("sidebar-shortcuts");
+        shortcuts.setAlignment(Pos.CENTER_LEFT);
+        shortcuts.setPadding(new Insets(0, 8, 6, 8));
+        VBox bottom = new VBox(4, shortcuts,
+                nav(this.accountView, "nav.account", this::showAccountTab),
+                nav(this.settingsView, "nav.settings", this::showSettings));
+        bottom.setId("sidebar-bottom");
+        sidebar.getChildren().setAll(brand, navigationScroll, bottom);
         return sidebar;
     }
 
