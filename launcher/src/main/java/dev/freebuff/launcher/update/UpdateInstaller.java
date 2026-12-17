@@ -16,6 +16,8 @@ public final class UpdateInstaller {
         Path app=Path.of(p.getProperty("app")).toAbsolutePath().normalize(),candidate=Path.of(p.getProperty("candidate")).toAbsolutePath().normalize(),data=Path.of(p.getProperty("data")).toAbsolutePath().normalize();
         if(!stage.getFileName().toString().startsWith(".centuria-update-")||!stage.getParent().equals(app.getParent())||!candidate.startsWith(stage)||candidate.equals(stage)||data.startsWith(app)||app.startsWith(data))throw new IOException("Unsafe update plan");
         rejectLinks(app);rejectLinks(candidate);rejectLinks(stage);
+        Path physicalApp=app.toRealPath(),physicalData=data.toRealPath();
+        if(physicalData.startsWith(physicalApp)||physicalApp.startsWith(physicalData))throw new IOException("Application and data paths overlap");
         Files.writeString(stage.resolve("helper-ready"),"ready",StandardOpenOption.CREATE_NEW);
         long parent=Long.parseLong(p.getProperty("parent"));
         try{ProcessHandle.of(parent).ifPresent(handle->{try{handle.onExit().get(90,java.util.concurrent.TimeUnit.SECONDS);}catch(Exception e){throw new IllegalStateException("Launcher did not exit",e);}});}catch(RuntimeException e){result(data,"failed",stage);throw e;}

@@ -64,7 +64,8 @@ public final class UpdateService {
     /** The helper and its JVM live outside both app trees, so Windows can rename either image. */
     public Path prepare(Release release,Installation install,Path dataRoot,LongConsumer progress)throws Exception{
         Path app=install.app().toRealPath(),data=dataRoot.toAbsolutePath().normalize();
-        if(data.startsWith(app)||app.startsWith(data)||Files.isSymbolicLink(install.app()))throw new IOException("Application and user data must be separate");
+        Path physicalData=data.toRealPath();
+        if(physicalData.startsWith(app)||app.startsWith(physicalData)||Files.isSymbolicLink(install.app()))throw new IOException("Application and user data must be separate");
         if(!Files.isWritable(app.getParent()))throw new IOException("Application folder is not writable");
         Path stage=Files.createTempDirectory(app.getParent(),".centuria-update-");
         try{
