@@ -61,7 +61,11 @@ def main():
             env.pop(key, None)
         env['CENTURIA_DATA_ROOT'] = str(work / 'user data')
         subprocess.run(command + ['prepare', str(work), str(archive), args.version, platform], check=True, env=env, timeout=150)
-        subprocess.run(command + ['finish', str(work)], check=True, env=env, timeout=130)
+        # Never reopen the old image while the helper is moving it (Windows locks loaded JVM DLLs).
+        plan = Path((work / 'plan-path.txt').read_text())
+        verifier = [str(plan.parent / ('helper-runtime/bin/java.exe' if win else 'helper-runtime/bin/java')),
+                    '-cp', classpath, 'dev.freebuff.launcher.update.PackagedUpdateCheck']
+        subprocess.run(verifier + ['finish', str(work)], check=True, env=env, timeout=130)
     except Exception:
         print('Native update test retained for diagnostics:', work, flush=True)
         for pattern in ['installed/.centuria-update-*/update.log', 'user data/logs/update-restart.log']:

@@ -49,10 +49,18 @@ public final class UpdateInstaller {
         IOException last=null;for(int n=0;n<30;n++)try{Files.move(from,to);return;}catch(IOException e){last=e;Thread.sleep(200);}throw last;
     }
     private static boolean healthyRestart(Properties p,Path stage,Path data)throws Exception{
-        Path ready=stage.resolve("ready-"+UUID.randomUUID());Process child=restart(p,data,ready);Files.writeString(stage.resolve("new-pid"),Long.toString(child.pid()));
-        long deadline=System.nanoTime()+Duration.ofSeconds(45).toNanos();
-        while(child.isAlive()&&System.nanoTime()<deadline){if(Files.isRegularFile(ready,LinkOption.NOFOLLOW_LINKS))return true;Thread.sleep(200);}
-        child.destroy();if(!child.waitFor(10,java.util.concurrent.TimeUnit.SECONDS)){child.destroyForcibly();child.waitFor(10,java.util.concurrent.TimeUnit.SECONDS);}return false;
+        Path ready=stage.resolve("ready-"+UUID.randomUUID());Process child=restart(p,data,ready);boolean healthy=false;
+        try{
+            Files.writeString(stage.resolve("new-pid"),Long.toString(child.pid()));
+            long deadline=System.nanoTime()+Duration.ofSeconds(45).toNanos();
+            while(child.isAlive()&&System.nanoTime()<deadline){
+                if(Files.isRegularFile(ready,LinkOption.NOFOLLOW_LINKS)){healthy=true;return true;}
+                Thread.sleep(200);
+            }
+            return false;
+        }finally{
+            if(!healthy){child.destroy();if(!child.waitFor(10,java.util.concurrent.TimeUnit.SECONDS)){child.destroyForcibly();child.waitFor(10,java.util.concurrent.TimeUnit.SECONDS);}}
+        }
     }
     private static Process restart(Properties p,Path data,Path ready)throws IOException{
         String executable=p.getProperty("restart");ProcessBuilder builder=Boolean.parseBoolean(p.getProperty("nixos"))?new ProcessBuilder("bash",executable):new ProcessBuilder(executable);

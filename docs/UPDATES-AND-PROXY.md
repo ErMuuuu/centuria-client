@@ -32,3 +32,11 @@ The game runtime must be loadable by the selected Fabric/Legacy Fabric pack. A n
 - Isolated Minecraft 1.21.1 session: actual server-list ping/pong, separate legacy ping bootstrap and native login/disconnect all traverse a local SOCKS5 peer while retaining the original destination/handshake. No Microsoft authentication or external Minecraft server is involved.
 
 Run `:features-runtime:check :launcher:check` for regressions, and `:launcher:checkPackagedUpdater` for native update/restart verification (desktop or Xvfb required). The existing HUD/settings checks remain enabled.
+
+## Interface
+
+![Update controls and proxy entry in the lower sidebar](images/update-proxy-sidebar.png)
+
+![Game proxy type, address and port](images/update-proxy-settings.png)
+
+The proxy form was checked in Turkish with both light and dark themes, including save/reopen, invalid-port rejection and the sidebar at 900×560 content size. Minecraft 1.8.9, 1.21.1 and 26.3 connection/pinger bytecode adapters were checked; only 1.21.1 networking was exercised in a running game.
