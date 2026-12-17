@@ -35,6 +35,7 @@ public final class RuntimeProxy {
         catch(IOException e){SLOTS.release();throw e;}
         Thread thread=new Thread(new Runnable(){public void run(){
             try(ServerSocket server=listener;final Socket local=server.accept();final Socket upstream=new Socket(java.net.Proxy.NO_PROXY)){
+                listener.close();
                 upstream.connect(new InetSocketAddress(host,port),10000);upstream.setSoTimeout(10000);upstream.setTcpNoDelay(true);local.setTcpNoDelay(true);
                 handshake(upstream,type,target);upstream.setSoTimeout(0);
                 Thread outbound=new Thread(new Runnable(){public void run(){try{copy(local.getInputStream(),upstream.getOutputStream());upstream.shutdownOutput();}catch(IOException e){close(upstream);close(local);}}},"centuria-proxy-out");
