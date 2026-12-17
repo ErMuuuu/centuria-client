@@ -124,6 +124,14 @@ public final class LauncherApp extends Application {
             // The native caption bar must follow the app theme too; otherwise
             // a white strip sits above the dark UI.
             WindowsTitleBar.apply(stage, darkMode.get());
+            // A newly installed image acknowledges a rendered window before the helper keeps it.
+            String ready=System.getenv("CENTURIA_UPDATE_READY");
+            if(ready!=null&&!ready.isBlank()){
+                var acknowledgement=new javafx.animation.PauseTransition(javafx.util.Duration.seconds(1));
+                acknowledgement.setOnFinished(e->{
+                    if(stage.isShowing())try{Files.writeString(java.nio.file.Path.of(ready),"ready",java.nio.file.StandardOpenOption.CREATE_NEW);}catch(IOException ignored){}
+                });acknowledgement.play();
+            }
         } catch (IOException e) {
             LOG.error("Launcher failed to start", e);
             System.exit(1);

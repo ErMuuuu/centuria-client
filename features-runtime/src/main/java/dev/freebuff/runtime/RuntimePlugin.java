@@ -16,8 +16,8 @@ public final class RuntimePlugin implements IMixinConfigPlugin, Opcodes {
         boolean legacy=false;try{String[] parts=version.split("\\.");legacy=parts.length>1&&parts[0].equals("1")&&Integer.parseInt(parts[1])<14;}catch(NumberFormatException ignored){}
         if(!target.startsWith("net.minecraft.class_"))return true;
         String simple=target.substring(target.lastIndexOf('.')+1);
-        return legacy?named(simple,"class_1600","class_524","class_864","class_385")
-                :named(simple,"class_310","class_312","class_329","class_757","class_4184","class_1297","class_7172","class_433","class_437","class_4264","class_347","class_357","class_350","class_342");
+        return legacy?named(simple,"class_1600","class_524","class_864","class_385","class_1957","class_1848")
+                :named(simple,"class_2535","class_644","class_310","class_312","class_329","class_757","class_4184","class_1297","class_7172","class_433","class_437","class_4264","class_347","class_357","class_350","class_342");
     }
     public void acceptTargets(Set<String> own,Set<String> other){}
     public List<String> getMixins(){
@@ -56,6 +56,7 @@ public final class RuntimePlugin implements IMixinConfigPlugin, Opcodes {
         boolean settingsList=named(simple,"AbstractSelectionList","EntryListWidget","class_350");
         boolean settingsEdit=named(simple,"EditBox","TextFieldWidget","class_342");
         boolean modWidget=node.name.equals("net/caffeinemc/mods/sodium/client/gui/widgets/AbstractWidget")||node.name.equals("me/flashyreese/mods/reeses_sodium_options/client/gui/widget/BaseWidget");
+        if(named(simple,"ClientConnection","Connection","NetworkManager","class_2535","class_1957","MultiplayerServerListPinger","ServerStatusPinger","class_644","class_1848"))RuntimeProxyTransform.apply(node);
         for(MethodNode method:node.methods){
             if(modWidget&&named(method.name,"drawRect","drawBorder","border")&&Type.getArgumentTypes(method.desc).length==6){int slot=(method.access&ACC_STATIC)!=0?5:6;InsnList color=new InsnList();color.add(new VarInsnNode(ILOAD,slot));color.add(new MethodInsnNode(INVOKESTATIC,"dev/freebuff/runtime/RuntimeSettingsTheme","modColor","(I)I",false));color.add(new VarInsnNode(ISTORE,slot));method.instructions.insert(color);RuntimeHooks.hook("settings-mod-palette");}
             if(modWidget&&named(method.name,"drawString","drawCenteredString")&&Type.getArgumentTypes(method.desc).length==5){InsnList color=new InsnList();color.add(new VarInsnNode(ILOAD,5));color.add(new MethodInsnNode(INVOKESTATIC,"dev/freebuff/runtime/RuntimeSettingsTheme","modTextColor","(I)I",false));color.add(new VarInsnNode(ISTORE,5));method.instructions.insert(color);}
