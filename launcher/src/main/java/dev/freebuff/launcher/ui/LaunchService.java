@@ -128,7 +128,7 @@ public final class LaunchService {
     }
 
     public static String failureKey(Throwable failure) {
-        if(java.util.Set.of("preset.failed","preset.version","preset.conflict","preset.hash").contains(String.valueOf(failure.getMessage())))return failure.getMessage();
+        if(java.util.Set.of("preset.failed","preset.version","preset.conflict","preset.hash","proxy.invalid","proxy.fabricRequired").contains(String.valueOf(failure.getMessage())))return failure.getMessage();
         for(Throwable cause=failure;cause!=null;cause=cause.getCause()){
             if(cause instanceof java.net.ConnectException||cause instanceof java.net.UnknownHostException||cause instanceof java.net.http.HttpTimeoutException)
                 return "ux.failure.network";
