@@ -35,6 +35,7 @@ public final class ProfileStore {
     }
     public static JsonObject validate(JsonObject p){
         if(!p.has("product")||!"centuria-profile".equals(p.get("product").getAsString())||p.get("schema").getAsInt()!=1)throw new IllegalArgumentException("Not a supported Centuria profile");
+        if(!p.has("name")||!p.has("hud")||!p.get("hud").isJsonObject()||!p.has("crosshair")||!p.get("crosshair").isJsonObject()||!p.has("features")||!p.get("features").isJsonObject())throw new IllegalArgumentException("Incomplete Centuria profile");
         return snapshot(p.get("name").getAsString(),HudLayout.fromJson(p.getAsJsonObject("hud")),CrosshairSettings.fromJson(p.getAsJsonObject("crosshair")),p.getAsJsonObject("features"));
     }
     public String add(JsonObject profile)throws IOException{

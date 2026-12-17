@@ -59,6 +59,9 @@ public final class RuntimeHudEditor {
         if(!down&&s.wasDown&&s.drag!=null){s.drag=null;persist(s);RuntimeUi.rebuild(screen);s=state(screen);}
         s.wasDown=down;
     }
+    static boolean covered(int x,int y,int w,int h){
+        State s=states.get(RuntimeHud.screen());return s!=null&&!s.collapsed&&x<s.width-12&&x+w>s.width-174&&y<Math.min(s.height-37,controlY(s)+132)&&y+h>30;
+    }
     static boolean paint(Object screen,Object graphics,int mx,int my)throws Exception{
         State s=state(screen);RuntimeUi.Painter p=RuntimeUi.PAINTERS.get(graphics.getClass());Object font=RuntimeHooks.get(screen,"font","textRenderer","field_22793");if(!p.valid()||font==null)return false;
         pointer(screen,mx,my,RuntimeHud.leftDown);s=state(screen);

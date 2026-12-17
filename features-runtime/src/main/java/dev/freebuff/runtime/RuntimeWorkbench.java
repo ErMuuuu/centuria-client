@@ -207,7 +207,10 @@ public final class RuntimeWorkbench {
         boolean wide=l.content>=300;int formWidth=wide?(l.content-16)/2:l.content,previewX=wide?l.x+formWidth+12:l.x,previewY=l.gridTop,previewW=wide?l.content-formWidth-12:l.content,previewH=wide?l.gridBottom-l.gridTop:Math.min(64,(l.gridBottom-l.gridTop)/3);
         p.fill(g,previewX,previewY,previewX+previewW,previewY+previewH,0xFF101820);
         int cx=previewX+previewW/2,cy=previewY+previewH/2;p.fill(g,cx,previewY,cx+1,previewY+previewH,0x3046505B);p.fill(g,previewX,cy,previewX+previewW,cy+1,0x3046505B);
-        RuntimeCrosshair.draw(p,g,c,cx,cy,c.dynamic&&(System.nanoTime()/1_000_000_000L)%2==0);
+        int extent=2;for(int[] rect:c.rectangles(true))extent=Math.max(extent,Math.max(Math.abs(rect[0])+rect[2],Math.abs(rect[1])+rect[3])+2);
+        int zoom=Math.max(1,Math.min(4,Math.min(previewW,Math.max(12,previewH-20))/(extent*2)));
+        p.text(g,font,t("PREVIEW ","ÖNİZLEME ")+zoom+"x",previewX+5,previewY+5,0xFF7D8E9E);
+        RuntimeCrosshair.draw(p,g,c,cx,cy+4,c.dynamic&&(System.nanoTime()/1_000_000_000L)%2==0,zoom);
         int rows=formRows(l),start=l.gridTop+(wide?0:previewH+8);
         for(int i=0;i<rows&&s.page*rows+i<13;i++){int setting=s.page*rows+i;if(setting>=6)p.text(g,font,p.fit(font,settingLabel(setting,c),formWidth-52),l.x+2,start+i*25+7,0xFFCDD6E2);}
     }

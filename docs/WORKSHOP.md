@@ -14,7 +14,7 @@ The original seven native feature toggles remain available. HUD cards toggle ind
 - Eight color presets plus separate red/green/blue adjustment.
 - Length, gap, thickness, opacity, outline and center-dot controls.
 - Dynamic gap expands while sprinting; the preview demonstrates both states.
-- The exact same geometry paints the preview and gameplay. Geometry is cached until its inputs change.
+- The exact same geometry paints the preview and gameplay; the preview magnifies small designs up to 4×. Geometry is cached until its inputs change.
 - Custom rendering replaces the vanilla crosshair only in first person during gameplay. F1, open screens, third person, spectator mode and the default disabled state retain normal behavior.
 
 Changes save per pack in `config/centuria-crosshair.json`. Invalid files are preserved and reported instead of overwritten with defaults.
@@ -61,3 +61,6 @@ These are third-party integrations, not native Centuria implementations. They do
 ## Validation
 
 Portable regression checks cover old HUD migration, all widget drag/scale bounds, geometry caching, profile validation/limits/import/export, preservation of malformed files, forbidden/reserved keys and responsive Workshop geometry. Native test fixtures use synthetic identities and isolated worlds; no real Microsoft sessions, servers or existing personal worlds are used. See the accompanying development verification notes for version-specific results. Native client modules are part of the shared modern Fabric runtime; the 1.8.9 adapter retains its legacy feature screen and does not expose this unsupported editor.
+
+
+Development validation on 17 December 2026: native Minecraft 1.21.1 tests passed search, favorites, key capture, all HUD samples (including actual equipment/effects), profile save/apply, malformed-destination preservation, drag/editor navigation and all four screens at 320×240. An isolated 26.3 / Fabric 0.20.1 world with the performance pack and e4mc passed Workshop/search, Crosshair Studio, presets, HUD editor and all extended metric adapters. Modrinth returned Fabric-compatible releases for all eight optional projects on both 1.21.1 and 26.3. These API checks establish availability, not a gameplay test of every optional mod together. Native file-picker interaction and voice/replay sessions are not part of the automated game fixture.

@@ -65,7 +65,7 @@ public final class RuntimeHud {
                         String text=id.equals("fps")?fps+" FPS":id.equals("cps")?cps(false)+" | "+cps(true)+" CPS":(ping<0?"--":Integer.toString(ping))+" ms";p.text(graphics,font,text,ox+7,oy+6,fg);
                     }else if(id.equals("armor")){
                         int row=0;for(Object stack:RuntimeHudMetrics.armor){int yy=oy+3+row*18;if(!RuntimeHudMetrics.empty(stack)){
-                            item(graphics,stack,ox+3,yy);p.text(graphics,font,p.fit(font,RuntimeHudMetrics.durability(stack),101),ox+23,yy+4,RuntimeHudMetrics.worn(stack)?alpha(0xFFFF9977,opacity):fg);
+                            if(!editor||!RuntimeHudEditor.covered(x+(int)(3*e.scale),y+(int)((3+row*18)*e.scale),(int)(16*e.scale),(int)(16*e.scale)))item(graphics,stack,ox+3,yy);p.text(graphics,font,p.fit(font,RuntimeHudMetrics.durability(stack),101),ox+23,yy+4,RuntimeHudMetrics.worn(stack)?alpha(0xFFFF9977,opacity):fg);
                         }else p.text(graphics,font,"--",ox+24,yy+4,alpha(0xFF8894A2,opacity));if(++row>=4)break;}
                         if(row==0)p.text(graphics,font,RuntimeUi.tr()?"Zırh yok":"No armor",ox+6,oy+6,fg);
                     }else{
