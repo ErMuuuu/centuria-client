@@ -2,7 +2,7 @@
 
 ## Download
 
-Windows portable releases are published in the same repository's [Releases](https://github.com/ErMuuuu/centuria-client/releases). Download `Centuria-Client-1.2.0-windows-x86_64.zip`, extract the whole archive, and run `Start-Centuria.cmd` or `app/Centuria Launcher.exe`. Keep the complete app folder together. Java is bundled; no administrator privileges are needed. Windows 10/11 x64 is the target. These development builds are unsigned.
+Windows portable releases are published in the same repository's [Releases](https://github.com/ErMuuuu/centuria-client/releases). Download `Centuria-Client-1.2.1-windows-x86_64.zip`, extract the whole archive, and run `Start-Centuria.cmd` or `app/Centuria Launcher.exe`. Keep the complete app folder together. Java is bundled; no administrator privileges are needed. Windows 10/11 x64 is the target. These development builds are unsigned.
 
 The light/dark logos, Windows title bar and application icon use the same Centuria artwork as the Linux build. Installed launcher imports follow Windows application-data paths. Game runtimes are downloaded for the current operating system as needed. Minecraft requires the user's own licensed Microsoft account and internet access for initial downloads.
 
@@ -18,7 +18,7 @@ Install a 64-bit **JDK 21**, set `JAVA_HOME`, then run from the repository root:
 For a portable app image with an included Java runtime:
 
 ```powershell
-.\tools\build-windows.ps1 -Version 1.2.0
+.\tools\build-windows.ps1 -Version 1.2.1
 ```
 
 The executable is under `launcher/build/jpackage/Centuria Launcher/`. Repeated builds preserve older app images in timestamped sibling directories. An EXE installer is optional (`:launcher:jpackageInstaller`, WiX 3 required); the published ZIP uses an app image and does not require WiX.
@@ -33,4 +33,4 @@ CI checks package integrity, native self-update/restart with synthetic user-data
 
 ## Updating from 1.1.0 or earlier
 
-Install 1.2.0 manually once; earlier binaries do not contain the updater. Writable portable Windows/Linux app images can then use **Download and restart**. System-managed and separate NixOS FHS installations use manual/package-manager updates. Account sessions, settings, modpacks and worlds remain at the existing data root. See [updates and proxy](UPDATES-AND-PROXY.md).
+Install 1.2.1 manually once; earlier binaries do not contain the updater. Writable portable Windows/Linux app images can then use **Download and restart**. System-managed and separate NixOS FHS installations use manual/package-manager updates. Account sessions, settings, modpacks and worlds remain at the existing data root. See [updates and proxy](UPDATES-AND-PROXY.md).
