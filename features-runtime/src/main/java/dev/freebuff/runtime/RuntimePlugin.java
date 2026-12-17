@@ -17,7 +17,7 @@ public final class RuntimePlugin implements IMixinConfigPlugin, Opcodes {
         if(!target.startsWith("net.minecraft.class_"))return true;
         String simple=target.substring(target.lastIndexOf('.')+1);
         return legacy?named(simple,"class_1600","class_524","class_864","class_385")
-                :named(simple,"class_310","class_757","class_4184","class_1297","class_7172","class_433","class_437","class_4264","class_357","class_350","class_342");
+                :named(simple,"class_310","class_312","class_329","class_757","class_4184","class_1297","class_7172","class_433","class_437","class_4264","class_347","class_357","class_350","class_342");
     }
     public void acceptTargets(Set<String> own,Set<String> other){}
     public List<String> getMixins(){
@@ -41,6 +41,8 @@ public final class RuntimePlugin implements IMixinConfigPlugin, Opcodes {
     public void postApply(String target,ClassNode node,String mixin,IMixinInfo info){
         String simple=node.name.substring(node.name.lastIndexOf('/')+1);
         boolean client=named(simple,"class_310","class_1600","MinecraftClient","Minecraft");
+        boolean hud=named(simple,"class_329","InGameHud","Hud");
+        boolean mouse=named(simple,"class_312","Mouse","MouseHandler");
         boolean renderer=named(simple,"class_757","class_524","GameRenderer");
         boolean camera=named(simple,"class_4184","Camera");
         boolean entity=named(simple,"class_1297","class_864","Entity");
@@ -49,6 +51,7 @@ public final class RuntimePlugin implements IMixinConfigPlugin, Opcodes {
         boolean calculatedFov=camera&&node.methods.stream().anyMatch(m->m.name.equals("calculateFov")&&m.desc.equals("(F)F"));
         boolean baseScreen=named(simple,"Screen","class_437");
         boolean settingsButton=named(simple,"AbstractButton","PressableWidget","class_4264");
+        boolean settingsLock=named(simple,"LockIconButton","LockButtonWidget","class_347");
         boolean settingsSlider=named(simple,"AbstractSliderButton","SliderWidget","class_357");
         boolean settingsList=named(simple,"AbstractSelectionList","EntryListWidget","class_350");
         boolean settingsEdit=named(simple,"EditBox","TextFieldWidget","class_342");
@@ -62,9 +65,25 @@ public final class RuntimePlugin implements IMixinConfigPlugin, Opcodes {
                 if(last!=null){AbstractInsnNode after=last.getNext();while(method.instructions.getFirst()!=after)method.instructions.remove(method.instructions.getFirst());InsnList skin=new InsnList();skin.add(new VarInsnNode(ALOAD,0));skin.add(new VarInsnNode(ALOAD,1));skin.add(new MethodInsnNode(INVOKESTATIC,"dev/freebuff/runtime/RuntimeSettingsTheme","fixedAdvancementFrame","(Ljava/lang/Object;Ljava/lang/Object;)V",false));method.instructions.insert(skin);RuntimeHooks.hook("advancements-frame");}
             }
             if(simple.equals("AdvancementsScreen")||simple.equals("PaginatedAdvancementScreen"))for(AbstractInsnNode ins:method.instructions.toArray())if(ins instanceof LdcInsnNode&&Integer.valueOf(-12566464).equals(((LdcInsnNode)ins).cst))((LdcInsnNode)ins).cst=Integer.valueOf(0xFFE5EBF2);
-            if((method.access&ACC_STATIC)!=0)continue;
+            if((method.access&(ACC_STATIC|ACC_ABSTRACT))!=0)continue;
             Type result=Type.getReturnType(method.desc);Type[] args=Type.getArgumentTypes(method.desc);
+            if(hud&&result.getSort()==Type.VOID&&args.length==2&&args[0].getSort()==Type.OBJECT&&named(method.name,"render","method_1753","extractRenderState")){
+                for(AbstractInsnNode instruction:method.instructions.toArray())if(instruction.getOpcode()==RETURN){InsnList draw=new InsnList();draw.add(new VarInsnNode(ALOAD,1));draw.add(new MethodInsnNode(INVOKESTATIC,"dev/freebuff/runtime/RuntimeHud","paint","(Ljava/lang/Object;)V",false));method.instructions.insertBefore(instruction,draw);}RuntimeHooks.hook("hud-render");
+            }
+            if(mouse&&result.getSort()==Type.VOID&&named(method.name,"onMouseButton","method_1601","onButton")){
+                InsnList event=new InsnList();
+                if(method.desc.equals("(JIII)V")){event.add(new VarInsnNode(ILOAD,3));event.add(new VarInsnNode(ILOAD,4));event.add(new MethodInsnNode(INVOKESTATIC,"dev/freebuff/runtime/RuntimeHud","mouse","(II)V",false));}
+                else if(args.length==3&&args[0].getSort()==Type.LONG&&args[1].getSort()==Type.OBJECT&&args[2].getSort()==Type.INT){event.add(new VarInsnNode(ALOAD,3));event.add(new VarInsnNode(ILOAD,4));event.add(new MethodInsnNode(INVOKESTATIC,"dev/freebuff/runtime/RuntimeHud","mouseInfo","(Ljava/lang/Object;I)V",false));}
+                if(event.size()>0){method.instructions.insert(event);RuntimeHooks.hook("hud-cps-input");}
+            }
             boolean graphicsArgs=args.length==4&&args[0].getSort()==Type.OBJECT&&args[1].getSort()==Type.INT&&args[2].getSort()==Type.INT&&args[3].getSort()==Type.FLOAT;
+            if(baseScreen&&result.getSort()==Type.VOID&&named(method.name,"blur","applyBlur","method_48267","method_57734","renderBackground","extractBackground","method_25420")){
+                InsnList code=new InsnList();code.add(new VarInsnNode(ALOAD,0));
+                code.add(new MethodInsnNode(INVOKESTATIC,"dev/freebuff/runtime/RuntimePauseMenu","suppressBackground","(Ljava/lang/Object;)Z",false));conditional(method,code);RuntimeHooks.hook("pause-no-blur");
+            }
+            if(renderer&&result.getSort()==Type.VOID&&named(method.name,"renderBlur","processBlurEffect","method_57796")){
+                InsnList code=new InsnList();code.add(new MethodInsnNode(INVOKESTATIC,"dev/freebuff/runtime/RuntimePauseMenu","suppressCurrentBlur","()Z",false));conditional(method,code);RuntimeHooks.hook("pause-no-blur");
+            }
             if(baseScreen&&graphicsArgs&&named(method.name,"extractRenderStateWithTooltipAndSubtitles","renderWithTooltip","method_47413")){
                 InsnList begin=new InsnList();begin.add(new VarInsnNode(ALOAD,0));begin.add(new MethodInsnNode(INVOKESTATIC,"dev/freebuff/runtime/RuntimeSettingsTheme","begin","(Ljava/lang/Object;)V",false));method.instructions.insert(begin);
                 AbstractInsnNode background=null;for(AbstractInsnNode ins:method.instructions.toArray())if(ins instanceof MethodInsnNode&&named(((MethodInsnNode)ins).name,"extractBackground","renderBackground","method_25420")){background=ins;break;}
@@ -73,6 +92,7 @@ public final class RuntimePlugin implements IMixinConfigPlugin, Opcodes {
             String skin=null;
             if(baseScreen&&graphicsArgs&&named(method.name,"extractBackground","renderBackground","method_25420"))skin="background";
             if(settingsButton&&args.length==1&&args[0].getSort()==Type.OBJECT&&named(method.name,"extractDefaultSprite"))skin="button";
+            if((settingsButton||settingsLock)&&graphicsArgs&&named(method.name,"renderWidget","renderButton","method_48579","extractContents"))skin="control";
             if(settingsSlider&&graphicsArgs&&named(method.name,"extractWidgetRenderState","renderWidget","renderButton","method_48579"))skin="slider";
             if(skin!=null&&result.getSort()==Type.VOID){InsnList code=new InsnList();code.add(new VarInsnNode(ALOAD,0));code.add(new VarInsnNode(ALOAD,1));code.add(new MethodInsnNode(INVOKESTATIC,"dev/freebuff/runtime/RuntimeSettingsTheme",skin,"(Ljava/lang/Object;Ljava/lang/Object;)Z",false));conditional(method,code);RuntimeHooks.hook("settings-"+skin);}
             if(settingsList&&args.length==1&&args[0].getSort()==Type.OBJECT&&named(method.name,"extractListBackground","extractListSeparators")){

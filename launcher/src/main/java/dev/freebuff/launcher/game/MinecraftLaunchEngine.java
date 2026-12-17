@@ -41,6 +41,8 @@ import java.util.function.Consumer;
  * is reported through the {@code progress} consumer as human-readable lines.</p>
  */
 public final class MinecraftLaunchEngine {
+    private volatile Consumer<String> skinStudio = uuid -> {};
+    public void skinStudio(Consumer<String> action) { this.skinStudio = java.util.Objects.requireNonNull(action); }
 
     private final LauncherPaths paths;
     private final SettingsStore settings;
@@ -251,8 +253,11 @@ public final class MinecraftLaunchEngine {
         // The logging configuration contains an environment lookup, never a token on disk.
         builder.environment().put("CENTURIA_LOG_REDACTION_PATTERN",java.util.regex.Pattern.quote(account.accessToken()));
         Process process;
+        GameUiBridge bridge = new GameUiBridge(() -> skinStudio.accept(account.uuid()));
+        bridge.configure(builder);
         try{process=auth.withLaunchPermission((MicrosoftAuthService.ValidatedSession)account,builder::start);}
-        catch(IOException ex){throw ex;}catch(Exception ex){throw new IOException("Unable to start the authenticated game");}
+        catch(IOException ex){bridge.close();throw ex;}catch(Exception ex){bridge.close();throw new IOException("Unable to start the authenticated game");}
+        process.onExit().whenComplete((exited, failure) -> bridge.close());
         SecretRedactor.Scope redaction=new SecretRedactor.Scope(account.accessToken());
 
         Thread logPump = new Thread(() -> {

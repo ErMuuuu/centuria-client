@@ -295,3 +295,24 @@ tasks.named('processResources') {
     from(rootProject.file('LICENSE')) { into 'legal'; rename { 'LICENSE.txt' } }
     from(file('src/legal')) { into 'legal/licenses' }
 }
+
+sourceSets {
+    regression {
+        java.srcDir rootProject.file('tools/tests')
+        java.include 'GameUiBridgeCheck.java', 'DpapiTokenStoreCheck.java'
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += output + sourceSets.main.runtimeClasspath
+    }
+}
+tasks.register('checkUiBridge', JavaExec) {
+    dependsOn tasks.named('regressionClasses')
+    classpath = sourceSets.regression.runtimeClasspath
+    mainClass = 'GameUiBridgeCheck'
+}
+tasks.register('checkWindowsCredentialStore', JavaExec) {
+    dependsOn tasks.named('regressionClasses')
+    onlyIf { System.getProperty('os.name').toLowerCase().startsWith('windows') }
+    classpath = sourceSets.regression.runtimeClasspath
+    mainClass = 'dev.freebuff.launcher.auth.DpapiTokenStoreCheck'
+}
+tasks.named('check') { dependsOn 'checkUiBridge', 'checkWindowsCredentialStore' }

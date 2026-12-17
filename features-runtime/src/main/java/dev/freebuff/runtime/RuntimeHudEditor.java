@@ -1,0 +1,72 @@
+package dev.freebuff.runtime;
+
+import java.util.*;
+import java.lang.ref.WeakReference;
+
+/** Native accessible controls plus direct manipulation of real HUD bounds. */
+public final class RuntimeHudEditor {
+    private static final Map<Object,State> states=new WeakHashMap<Object,State>();
+    private static final class Control {WeakReference<Object> widget;String label;int x,y,w,h;Control(Object widget,String label,int x,int y,int w,int h){this.widget=new WeakReference<Object>(widget);this.label=label;this.x=x;this.y=y;this.w=w;this.h=h;}}
+    private static final class State {String selected="fps",drag,message="";boolean collapsed,wasDown,allowUnsaved;double dx,dy;int width,height;final List<Control> controls=new ArrayList<Control>();}
+    private static State state(Object screen){State s=states.get(screen);if(s==null){s=new State();states.put(screen,s);}return s;}
+    private static int number(Object n){return n instanceof Number?((Number)n).intValue():0;}
+    static void populate(final Object screen)throws Exception{
+        final State s=state(screen);s.width=number(RuntimeHooks.get(screen,"width","field_22789"));s.height=number(RuntimeHooks.get(screen,"height","field_22790"));s.controls.clear();s.wasDown=RuntimeHud.leftDown;s.drag=null;
+        int x=s.width-164,y=40;final WeakReference<Object> owner=new WeakReference<Object>(screen);
+        if(!s.collapsed){
+            for(int i=0;i<4;i++){final String id=HudLayout.IDS[i];button(screen,s,x+(i%2)*73,y+(i/2)*25,68,21,title(id),new Runnable(){public void run(){s.selected=id;refresh(owner);}});}
+            y+=60;
+            button(screen,s,x,y,32,21,"-",new Runnable(){public void run(){change(s,-.1,0);refresh(owner);}});
+            button(screen,s,x+110,y,31,21,"+",new Runnable(){public void run(){change(s,.1,0);refresh(owner);}});
+            button(screen,s,x,y+42,32,21,"-",new Runnable(){public void run(){change(s,0,-.05);refresh(owner);}});
+            button(screen,s,x+110,y+42,31,21,"+",new Runnable(){public void run(){change(s,0,.05);refresh(owner);}});
+            final HudLayout.Element e=RuntimeHud.layout().elements.get(s.selected);
+            button(screen,s,x,y+76,141,21,e.enabled?(RuntimeUi.tr()?"Görünür: Açık":"Visible: On"):(RuntimeUi.tr()?"Görünür: Kapalı":"Visible: Off"),new Runnable(){public void run(){HudLayout.Element current=RuntimeHud.layout().elements.get(s.selected);current.enabled=!current.enabled;persist(s);refresh(owner);}});
+            button(screen,s,(s.width-74)/2,s.height-29,74,21,RuntimeUi.tr()?"Sıfırla":"Reset",new Runnable(){public void run(){RuntimeHud.layout().elements.put(s.selected,new HudLayout().elements.get(s.selected));persist(s);refresh(owner);}});
+        }
+        button(screen,s,12,s.height-29,100,21,s.collapsed?(RuntimeUi.tr()?"Kontrolleri göster":"Show controls"):(RuntimeUi.tr()?"Kontrolleri gizle":"Hide controls"),new Runnable(){public void run(){s.collapsed=!s.collapsed;refresh(owner);}});
+        button(screen,s,s.width-106,s.height-29,94,21,!s.message.isEmpty()?(RuntimeUi.tr()?"Kaydetmeden dön":"Back (unsaved)"):(RuntimeUi.tr()?"Kaydet ve dön":"Save and back"),new Runnable(){public void run(){Object value=owner.get();if(value!=null){s.allowUnsaved=!s.message.isEmpty();RuntimeUi.back(value);if(!s.message.isEmpty()&&!s.allowUnsaved)refresh(owner);}}});
+    }
+    private static void button(Object screen,State s,int x,int y,int w,int h,String label,Runnable action)throws Exception{
+        Object widget=RuntimeUi.button(screen,32600+s.controls.size(),x,y,w,h,label,action);s.controls.add(new Control(widget,label,x,y,w,h));
+    }
+    private static void refresh(WeakReference<Object> owner){Object screen=owner.get();if(screen!=null)RuntimeUi.rebuild(screen);}
+    private static void persist(State s){s.message=RuntimeHud.save()?"":RuntimeUi.tr()?"HUD kaydedilemedi; klasör izinlerini kontrol et.":"Could not save HUD; check folder permissions.";}
+    private static void change(State s,double scale,double opacity){HudLayout.Element e=RuntimeHud.layout().elements.get(s.selected);e.scale=Math.rint((e.scale+scale)*100)/100;e.opacity=Math.rint((e.opacity+opacity)*100)/100;e.validate();persist(s);}
+    static String title(String id){return id.equals("keys")?(RuntimeUi.tr()?"Tuşlar":"Keystrokes"):id.toUpperCase(Locale.ROOT);}
+    public static boolean finish(Object screen){State s=states.get(screen);if(s==null)return true;s.drag=null;if(!s.allowUnsaved){persist(s);if(!s.message.isEmpty())return false;}states.remove(screen);return true;}
+    public static boolean key(Object screen,int raw){
+        State s=states.get(screen);if(s==null)return false;String key=RuntimeBindings.fromRaw(raw);HudLayout.Element e=RuntimeHud.layout().elements.get(s.selected);int dx="KEY_LEFT".equals(key)?-1:"KEY_RIGHT".equals(key)?1:0,dy="KEY_UP".equals(key)?-1:"KEY_DOWN".equals(key)?1:0;
+        if(dx==0&&dy==0)return false;e.move(s.selected,e.left(s.selected,s.width)+dx,e.top(s.selected,s.height)+dy,s.width,s.height);persist(s);return true;
+    }
+    /** Shared direct-manipulation input used by render callbacks and regression checks. */
+    public static void pointer(Object screen,int mx,int my,boolean down){
+        State s=state(screen);
+        boolean blocked=(!s.collapsed&&mx>=s.width-174&&my>=30&&my<206)||my>=s.height-34;
+        if(down&&!s.wasDown&&!blocked){
+            List<String> ids=new ArrayList<String>(Arrays.asList(HudLayout.IDS));Collections.reverse(ids);
+            for(String id:ids){HudLayout.Element e=RuntimeHud.layout().elements.get(id);int x=e.left(id,s.width),y=e.top(id,s.height);if(mx>=x&&mx<x+e.width(id)&&my>=y&&my<y+e.height(id)){s.selected=id;s.drag=id;s.dx=mx-x;s.dy=my-y;break;}}
+        }
+        if(down&&s.drag!=null)RuntimeHud.layout().elements.get(s.drag).move(s.drag,mx-s.dx,my-s.dy,s.width,s.height);
+        if(!down&&s.wasDown&&s.drag!=null){s.drag=null;persist(s);RuntimeUi.rebuild(screen);s=state(screen);}
+        s.wasDown=down;
+    }
+    static boolean paint(Object screen,Object graphics,int mx,int my)throws Exception{
+        State s=state(screen);RuntimeUi.Painter p=RuntimeUi.PAINTERS.get(graphics.getClass());Object font=RuntimeHooks.get(screen,"font","textRenderer","field_22793");if(!p.valid()||font==null)return false;
+        pointer(screen,mx,my,RuntimeHud.leftDown);s=state(screen);
+        p.fill(graphics,0,0,s.width,s.height,0x50000000);
+        RuntimeHud.draw(graphics,s.width,s.height,true,s.selected);
+        p.fill(graphics,s.width/2-72,0,s.width/2+72,27,0xB0000000);p.text(graphics,font,"HUD EDITOR",s.width/2-30,10,0xFFF5F6F8);
+        if(s.width>=640)p.text(graphics,font,RuntimeUi.tr()?"Sürükle · Ok tuşları: hassas konum":"Drag widgets · Arrow keys: fine movement",120,30,0xFFA9B3C0);
+        if(!s.collapsed){
+            int x=s.width-174,y=30;p.fill(graphics,x,y,s.width-12,Math.min(s.height-37,206),0xD011151B);
+            HudLayout.Element e=RuntimeHud.layout().elements.get(s.selected);
+            p.text(graphics,font,p.fit(font,title(s.selected),140),x+10,92,0xFFFFFFFF);
+            String scale=(RuntimeUi.tr()?"Boyut ":"Size ")+Math.round(e.scale*100)+"%",opacity=(RuntimeUi.tr()?"Opaklık ":"Opacity ")+Math.round(e.opacity*100)+"%";
+            p.text(graphics,font,scale,x+47,107,0xFFD3DBE5);p.text(graphics,font,opacity,x+47,149,0xFFD3DBE5);
+        }
+        for(Control c:s.controls){boolean over=mx>=c.x&&mx<c.x+c.w&&my>=c.y&&my<c.y+c.h,focus=Boolean.TRUE.equals(RuntimeHooks.callQuiet(c.widget.get(),new String[]{"isFocused","method_25370"}));p.fill(graphics,c.x,c.y,c.x+c.w,c.y+c.h,over||focus?0xB0434A54:0x90000000);if(focus)RuntimeHud.outline(p,graphics,c.x,c.y,c.w,c.h,0xFFFFFFFF);String label=p.fit(font,c.label,c.w-6);p.text(graphics,font,label,c.x+(c.w-p.width(font,label))/2,c.y+(c.h-8)/2,0xFFF1F4F7);}
+        if(!s.message.isEmpty())p.text(graphics,font,p.fit(font,s.message,s.width-24),12,s.height-42,0xFFFFA3A3);
+        return true;
+    }
+}

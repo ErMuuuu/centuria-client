@@ -1,5 +1,5 @@
 plugins { id 'java' }
-version = '1.6.2'
+version = '1.8.0'
 base { archivesName = 'centuria-features' }
 java { sourceCompatibility = JavaVersion.VERSION_1_8; targetCompatibility = JavaVersion.VERSION_1_8 }
 tasks.withType(JavaCompile).configureEach { options.release = 8; options.compilerArgs += ['-proc:none'] }
@@ -10,6 +10,13 @@ dependencies {
     compileOnly 'com.google.code.gson:gson:2.10.1'
 }
 processResources { inputs.property 'version', project.version; filesMatching('fabric.mod.json') { expand version:project.version } }
+tasks.named('processResources') {
+    inputs.property 'clientVersion', rootProject.version.toString()
+    filesMatching('centuria-build.properties') { expand clientVersion:rootProject.version.toString() }
+    from(rootProject.file('launcher/src/main/resources/images/centuria-logo.png')) {
+        into 'assets/centuria'; rename { 'pause-logo.png' }
+    }
+}
 tasks.register('copyToLauncher', Copy) {
     dependsOn tasks.named('jar')
     from tasks.named('jar').flatMap { it.archiveFile }
@@ -19,3 +26,22 @@ tasks.register('copyToLauncher', Copy) {
 tasks.named('build') { dependsOn 'copyToLauncher' }
 
 sourceSets.main.java.srcDir(rootProject.file('shared/src/main/java'))
+
+// Portable regression programs run on both CI platforms, without starting Minecraft or touching accounts.
+sourceSets {
+    regression {
+        java.srcDir rootProject.file('tools/tests')
+        java.include 'HudLayoutCheck.java', 'SettingsBackgroundCheck.java'
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += output + compileClasspath
+    }
+}
+tasks.named('compileRegressionJava') { options.release = 21 }
+['HudLayoutCheck', 'SettingsBackgroundCheck'].each { checkClass ->
+    def checkTask = tasks.register('run' + checkClass, JavaExec) {
+        dependsOn tasks.named('regressionClasses')
+        classpath = sourceSets.regression.runtimeClasspath
+        mainClass = checkClass
+    }
+    tasks.named('check') { dependsOn checkTask }
+}

@@ -10,8 +10,7 @@
     "WorldRendererMixin",
     "KeyboardMixin",
     "ClientConnectionMixin",
-    "SimpleOptionAccessor",
-    "TitleScreenMixin"
+    "SimpleOptionAccessor"
   ],
   "injectors": {
     "defaultRequire": 0
