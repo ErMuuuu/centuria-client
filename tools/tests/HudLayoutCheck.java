@@ -14,7 +14,7 @@ public final class HudLayoutCheck {
    var fps=layout.elements.get("fps");fps.move("fps",105,63,640,360);fps.scale=1.4;fps.opacity=.35;fps.enabled=false;
    layout.save(file);var loaded=HudLayout.read(file).elements.get("fps");require(loaded.x==fps.x&&loaded.y==fps.y&&loaded.scale==1.4&&loaded.opacity==.35&&!loaded.enabled,"Round-trip all editor settings");checks++;
    Files.writeString(file,"{\"fps\":{\"x\":999,\"y\":-5,\"scale\":100,\"opacity\":-4}}");loaded=HudLayout.read(file).elements.get("fps");require(loaded.x==1&&loaded.y==0&&loaded.scale==2.5&&loaded.opacity==0,"Validate external settings");checks++;
-   Files.writeString(file,"broken json");try{HudLayout.read(file);throw new AssertionError("Malformed input accepted");}catch(com.google.gson.JsonParseException|IllegalStateException expected){}require(Files.readString(file).equals("broken json"),"Loading never overwrites a broken file");checks++;
+   Files.writeString(file,"broken json");try{HudLayout.read(file);throw new AssertionError("Malformed input accepted");}catch(com.google.gson.JsonParseException|IllegalStateException|java.io.IOException expected){}require(Files.readString(file).equals("broken json"),"Loading never overwrites a broken file");checks++;
    System.out.println("PASS: "+checks+" HUD layout and persistence checks");
   }finally{try(var files=Files.walk(root)){for(Path p:files.sorted(java.util.Comparator.reverseOrder()).toList())Files.delete(p);}}
  }

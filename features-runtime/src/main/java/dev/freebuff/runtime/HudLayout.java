@@ -7,7 +7,7 @@ import java.util.*;
 
 /** Validated per-pack HUD state, stored independently from feature/keybind settings. */
 public final class HudLayout {
-    public static final String[] IDS={"fps","cps","ping","keys"};
+    public static final String[] IDS={"fps","cps","ping","keys","coordinates","direction","armor","item","effects","clock","session","memory","speed","biome","itemcount"};
     public static final class Element {
         public boolean enabled=true;
         public double x,y,scale=1,opacity=.9;
@@ -20,25 +20,31 @@ public final class HudLayout {
         public void validate(){x=clamp(x,0,1);y=clamp(y,0,1);scale=clamp(scale,.5,2.5);opacity=clamp(opacity,0,1);}
     }
     public final Map<String,Element> elements=new LinkedHashMap<String,Element>();
-    public HudLayout(){for(int i=0;i<IDS.length;i++)elements.put(IDS[i],new Element(.02,i==3?.24:.025+i*.065));}
-    public static int baseWidth(String id){return id.equals("cps")?104:id.equals("ping")?82:72;}
-    public static int baseHeight(String id){return id.equals("keys")?82:20;}
+    public HudLayout(){
+        for(int i=0;i<IDS.length;i++){
+            double[] xx={.02,.02,.02,.02,.98,.98,.98,.98,.98,.98,.02,.43,.02,.43,.43};
+            double[] yy={.025,.09,.155,.24,.025,.14,.26,.52,.7,.96,.92,.025,.8,.92,.83};
+            Element e=new Element(xx[i],yy[i]);
+            e.enabled=i<4;elements.put(IDS[i],e);
+        }
+    }
+    public static int baseWidth(String id){return id.equals("coordinates")||id.equals("armor")||id.equals("item")||id.equals("effects")||id.equals("biome")||id.equals("memory")?128:id.equals("session")?116:id.equals("itemcount")?118:id.equals("direction")||id.equals("speed")?104:id.equals("cps")?104:id.equals("ping")?82:72;}
+    public static int baseHeight(String id){return id.equals("keys")?82:id.equals("armor")?78:id.equals("effects")?76:id.equals("item")||id.equals("coordinates")?34:20;}
     public static double clamp(double value,double min,double max){return Double.isNaN(value)||Double.isInfinite(value)?min:Math.max(min,Math.min(max,value));}
     public static HudLayout read(Path file)throws Exception{
-        HudLayout layout=new HudLayout();if(!Files.exists(file))return layout;
-        if(!Files.isRegularFile(file,LinkOption.NOFOLLOW_LINKS)||Files.size(file)>65536)throw new java.io.IOException("Invalid HUD settings");
-        JsonObject json=new JsonParser().parse(new String(Files.readAllBytes(file),StandardCharsets.UTF_8)).getAsJsonObject();
+        if(!Files.exists(file))return new HudLayout();
+        return fromJson(WorkshopFiles.read(file,65536));
+    }
+    public static HudLayout fromJson(JsonObject json){
+        HudLayout layout=new HudLayout();
         for(String id:IDS){if(!json.has(id)||!json.get(id).isJsonObject())continue;JsonObject e=json.getAsJsonObject(id);Element item=layout.elements.get(id);
             if(e.has("enabled"))item.enabled=e.get("enabled").getAsBoolean();
             if(e.has("x"))item.x=e.get("x").getAsDouble();if(e.has("y"))item.y=e.get("y").getAsDouble();
             if(e.has("scale"))item.scale=e.get("scale").getAsDouble();if(e.has("opacity"))item.opacity=e.get("opacity").getAsDouble();item.validate();
         }return layout;
     }
-    public void save(Path file)throws Exception{
-        JsonObject json=new JsonObject();for(String id:IDS){Element e=elements.get(id);e.validate();json.add(id,new Gson().toJsonTree(e));}
-        Files.createDirectories(file.toAbsolutePath().getParent());Path temporary=Files.createTempFile(file.toAbsolutePath().getParent(),"centuria-hud-",".tmp");
-        try{Files.write(temporary,new GsonBuilder().setPrettyPrinting().create().toJson(json).getBytes(StandardCharsets.UTF_8));
-            try{Files.move(temporary,file,StandardCopyOption.ATOMIC_MOVE,StandardCopyOption.REPLACE_EXISTING);}catch(AtomicMoveNotSupportedException unsupported){Files.move(temporary,file,StandardCopyOption.REPLACE_EXISTING);}
-        }finally{Files.deleteIfExists(temporary);}
+    public JsonObject toJson(){
+        JsonObject json=new JsonObject();for(String id:IDS){Element e=elements.get(id);e.validate();json.add(id,new Gson().toJsonTree(e));}return json;
     }
+    public void save(Path file)throws Exception{WorkshopFiles.write(file,toJson());}
 }

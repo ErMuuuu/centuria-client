@@ -113,7 +113,7 @@ public final class FeaturesView extends VBox {
         search.setId("feature-search");search.setMinWidth(0);Lang.bindPrompt(search,"featui.search");
         search.textProperty().addListener((obs,old,value)->{applyFilters();if(scroller!=null)scroller.setVvalue(0);});search.setOnKeyPressed(e->{if(e.getCode()==javafx.scene.input.KeyCode.ESCAPE){search.clear();e.consume();}});
         javafx.scene.layout.FlowPane filterBar=new javafx.scene.layout.FlowPane(8,8);
-        for(String key:List.of("all","enabled","camera","movement","visual")){
+        for(String key:List.of("all","enabled","camera","movement","visual","utility","social")){
             var button=new javafx.scene.control.ToggleButton();Lang.bind(button,"featui."+key);button.setId("feature-filter-"+key);button.setUserData(key);button.setToggleGroup(filters);button.getStyleClass().add("feature-filter");filterBar.getChildren().add(button);
         }
         filters.selectedToggleProperty().addListener((obs,old,value)->{if(value==null){filters.selectToggle(old);return;}filter=value.getUserData().toString();applyFilters();if(scroller!=null)scroller.setVvalue(0);});filters.selectToggle(filters.getToggles().getFirst());
@@ -136,7 +136,8 @@ public final class FeaturesView extends VBox {
         emptyAction.setOnAction(e->{if(selectedPack()==null){if(managePacks!=null)managePacks.run();}else{search.clear();filters.selectToggle(filters.getToggles().getFirst());}});
         emptyState.setAlignment(Pos.CENTER);emptyState.getStyleClass().add("features-empty");emptyState.getChildren().setAll(UiIcon.of("features",40),emptyTitle,emptyHelp,emptyAction);emptyState.setVisible(false);emptyState.managedProperty().bind(emptyState.visibleProperty());
         var content=new javafx.scene.layout.StackPane(scroller,emptyState);content.setMinSize(0,0);VBox.setVgrow(content,Priority.ALWAYS);
-        getChildren().addAll(header,search,filterBar,summary,this.status,content);
+        Label workshop=Lang.label("featui.workshop");workshop.setWrapText(true);workshop.getStyleClass().add("feature-summary");
+        getChildren().addAll(header,workshop,search,filterBar,summary,this.status,content);
         this.status.managedProperty().bind(this.status.textProperty().isNotEmpty());
         this.status.visibleProperty().bind(this.status.managedProperty());
         syncPackOptions();
@@ -200,7 +201,7 @@ public final class FeaturesView extends VBox {
     }
 
     private static String normalized(String text){return java.text.Normalizer.normalize(text,java.text.Normalizer.Form.NFD).replaceAll("\\p{M}+","").toLowerCase(java.util.Locale.ROOT).replace('ı','i');}
-    private static String category(String id){return switch(id){case "freelook","zoom","nohurtcam"->"camera";case "togglesprint","togglesneak"->"movement";default->"visual";};}
+    private static String category(String id){return switch(id){case "freelook","zoom","nohurtcam"->"camera";case "togglesprint","togglesneak"->"movement";case "minimap","worldmap","shulkerpreview","saturation","replay"->"utility";case "voicechat","chatheads"->"social";default->"visual";};}
     private void applyFilters(){
         if(summary==null)return;
         Modpack pack=selectedPack();String query=normalized(search.getText()==null?"":search.getText().trim());int shown=0;
@@ -360,65 +361,22 @@ public final class FeaturesView extends VBox {
                 project.has("description")?project.get("description").getAsString():"",
                 "mod","",0,java.util.List.of());
         Path mods = modsDir(pack);
-        // Snapshot BEFORE: install() returns the LAST fetched file, which is
-        // often a dependency (e.g. Fabric API) — never use it as the feature
-        // jar or toggle-off would disable the dependency instead.
-        var before = jarNames(mods);
-        this.installer.install(hit, pack, null);
-        String root = pickRootJar(mods, before, def.slug(), hit.slug());
+        // Bind the toggle to the API's resolved root artifact, never a dependency filename.
+        var plan=this.installer.plan(hit,pack);
+        String root=plan.closure().resolved().stream().filter(r->r.projectId().equals(projectId))
+                .findFirst().orElseThrow(()->new IOException("Feature root is missing from the install plan")).file().filename();
+        if(!dev.freebuff.launcher.modrinth.PackMods.safeJarName(root))throw new IOException("Invalid feature artifact name");
+        this.installer.install(plan,pack,null);
+        if(!Files.isRegularFile(mods.resolve(root),java.nio.file.LinkOption.NOFOLLOW_LINKS))throw new IOException("Feature artifact was not installed");
         pack.featureJars.put(def.id(), root);
         this.modpacks.save();
     }
 
-    /** Lowercase jar filenames currently in the mods directory. */
-    private static java.util.Set<String> jarNames(Path modsDir) {
-        java.util.Set<String> names = new java.util.HashSet<>();
-        if (!Files.isSymbolicLink(modsDir)&&Files.isDirectory(modsDir)) {
-            try (var stream = Files.list(modsDir)) {
-                stream.filter(p->Files.isRegularFile(p,java.nio.file.LinkOption.NOFOLLOW_LINKS))
-                        .map(p -> p.getFileName().toString().toLowerCase(java.util.Locale.ROOT))
-                        .filter(n -> n.endsWith(".jar")).forEach(names::add);
-            } catch (IOException e) {
-                // Empty snapshot: the diff then reports every jar as new.
-            }
-        }
-        return names;
-    }
-
-    /**
-     * Picks the jar that belongs to the feature: prefers a NEW jar whose
-     * name contains the slug (dash/underscore-insensitive), then any new
-     * jar, then an existing jar containing the slug ("already installed"
-     * case). Never returns null as long as any jar exists.
-     */
-    private static String pickRootJar(Path modsDir, java.util.Set<String> before,
-                                      String... slugs) throws IOException {
-        var now = jarNames(modsDir);
-        var added = new java.util.ArrayList<>(now);
-        added.removeAll(before);
-        for (String slug : slugs) {
-            String key = slug.toLowerCase().replace('_', '-');
-            for (String name : added) {
-                if (name.replace('_', '-').contains(key)) {
-                    return name;
-                }
-            }
-        }
-        if (!added.isEmpty()) {
-            return added.get(added.size() - 1);
-        }
-        for (String slug : slugs) {
-            String key = slug.toLowerCase().replace('_', '-');
-            for (String name : now) {
-                if (name.replace('_', '-').contains(key)) {
-                    return name;
-                }
-            }
-        }
-        if (now.isEmpty()) {
-            throw new IOException("No jar found in mods after installing feature");
-        }
-        return now.iterator().next();
+    private static java.util.Set<String> jarNames(Path directory){
+        java.util.Set<String> names=new java.util.HashSet<>();
+        if(!Files.isSymbolicLink(directory)&&Files.isDirectory(directory))try(var files=Files.list(directory)){
+            files.filter(p->Files.isRegularFile(p,java.nio.file.LinkOption.NOFOLLOW_LINKS)).map(p->p.getFileName().toString().toLowerCase(java.util.Locale.ROOT)).filter(n->n.endsWith(".jar")).forEach(names::add);
+        }catch(IOException ignored){}return names;
     }
 
     /**

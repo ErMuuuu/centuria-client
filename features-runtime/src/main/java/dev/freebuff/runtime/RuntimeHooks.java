@@ -76,6 +76,8 @@ public final class RuntimeHooks {
             if(loaded!=null){JsonObject json=GSON.fromJson(new String(Files.readAllBytes(config),StandardCharsets.UTF_8),JsonObject.class);if(json.has("togglesprint"))loaded.toggleSprint=json.get("togglesprint").getAsBoolean();if(json.has("togglesneak"))loaded.toggleSneak=json.get("togglesneak").getAsBoolean();state=loaded;RuntimeBindings.load(json);stamp=modified;}
         }catch(Exception failure){warn("config",failure);}
     }
+    static Path configFile(){if(config==null)init();return config;}
+    static void refreshConfig(){stamp=-1;reload();sprintLatch=false;sneakLatch=false;}
     public static synchronized void toggle(String name){
         try {
             State.class.getField(name).setBoolean(state,!State.class.getField(name).getBoolean(state));

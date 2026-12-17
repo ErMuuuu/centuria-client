@@ -1,0 +1,63 @@
+# Centuria Workshop
+
+Open **Right Shift** in a world, or **Esc → Client Features**. The original Minecraft title menu stays intact. Workshop uses Centuria's charcoal/gold design and Minecraft's native buttons, text entry, keyboard focus and narration; no competing client's code or artwork is included.
+
+## Features and favorites
+
+Search by English/Turkish feature name or internal ID. The sidebar filters All, Favorites, Gameplay, HUD and Visuals. The small **+ / \*** control adds/removes a favorite without changing the feature itself. Favorites persist per modpack. **Keys** switches the feature cards to key assignment; Esc cancels capture and Backspace/Delete clears it. Right Shift remains reserved for opening Workshop, and Left Alt cannot become Zoom.
+
+The original seven native feature toggles remain available. HUD cards toggle individual widgets; the **HUD editor** positions them. **Crosshair** and **Profiles** open their dedicated studios. Pages adapt to the current GUI size; Previous/Next controls keep small screens usable.
+
+## Crosshair Studio
+
+- Four shapes: Cross, Dot, Ring and Brackets.
+- Eight color presets plus separate red/green/blue adjustment.
+- Length, gap, thickness, opacity, outline and center-dot controls.
+- Dynamic gap expands while sprinting; the preview demonstrates both states.
+- The exact same geometry paints the preview and gameplay. Geometry is cached until its inputs change.
+- Custom rendering replaces the vanilla crosshair only in first person during gameplay. F1, open screens, third person, spectator mode and the default disabled state retain normal behavior.
+
+Changes save per pack in `config/centuria-crosshair.json`. Invalid files are preserved and reported instead of overwritten with defaults.
+
+## Expanded HUD
+
+15 widgets are available: FPS, left/right CPS, ping, keystrokes, coordinates, facing direction, armor durability, held item, potion effects, local clock, session duration, JVM memory, horizontal movement speed, biome and inventory item count.
+
+The original four widgets keep their existing positions, scales, opacity and visibility. Added widgets start disabled. Data comes from the local game: no extra ping requests or fake counters. Item count totals the main 36 inventory slots; speed is horizontal velocity in blocks/metres per second. Session time starts when the player joins the world and includes time spent in menus. JVM memory describes the game process, not system-wide memory. Missing version-specific values are shown as unavailable.
+
+Armor uses native item icons and remaining/maximum durability; items below 10% durability use a warning color. Item textures remain provided by the user's game/resource packs.
+
+In the HUD editor, Previous/Next selects among all widgets. Drag to position; arrow keys move one GUI pixel. Size ranges from 50–250%; opacity from 0–100%. Grid mode snaps dragging to 8 GUI pixels. Hide controls frees the inspector area. Reset changes only the selected widget. Disabled/transparent elements stay available as editable previews. A failed save is displayed and requires an explicit unsaved exit.
+
+HUD state remains in `config/centuria-hud.json`. Extended metrics are sampled four times per second when needed; disabled extended widgets do not cause inventory/effect sampling unless the editor is open.
+
+## Profiles
+
+**Profiles → Save new** captures the current HUD, crosshair, native feature toggles and their key assignments. Profiles are local to each pack, with a maximum of 24 entries and names of 1–40 characters. Select a profile to update/export/delete it, or press its **Apply** button. Overwrite and Delete require a second confirming click.
+
+**Presets** adds Centuria PvP, Survival and Minimal examples without replacing existing profiles. They are editable starting points; no automatic server-based switching is performed.
+
+Import/Export uses Minecraft's bundled TinyFD native file chooser and a small JSON document. Import adds a new independent profile and does not activate it automatically. Export preserves existing files; choose a new filename. Only allowed settings are imported/exported: accounts, secure sessions, proxy addresses, JVM arguments, installed mod JARs, worlds and external paths are excluded. Switching a Workshop profile does not change the selected modpack or install/remove mods.
+
+Applying a profile validates all three destination files before writing. Replacement uses staged atomic writes and rolls back already-written files if a later write fails. Corrupt files are preserved for repair. Profile storage is `config/centuria-profiles.json`; favorites use `config/centuria-workbench.json`.
+
+## Optional launcher integrations
+
+The launcher Features page now also includes these opt-in cards, resolved from their own Modrinth projects for the selected Minecraft version and loader:
+
+| Card | Project |
+| --- | --- |
+| Minimap and waypoints | [Xaero's Minimap](https://modrinth.com/mod/xaeros-minimap) |
+| World map | [Xaero's World Map](https://modrinth.com/mod/xaeros-world-map) |
+| Proximity voice | [Simple Voice Chat](https://modrinth.com/plugin/simple-voice-chat) |
+| Replay recording | [ReplayMod](https://modrinth.com/mod/replaymod) |
+| Shulker preview | [Shulker Box Tooltip](https://modrinth.com/mod/shulkerboxtooltip) |
+| Chat avatars | [Chat Heads](https://modrinth.com/mod/chat-heads) |
+| Food/saturation information | [AppleSkin](https://modrinth.com/mod/appleskin) |
+| Dropped item physics | [ItemPhysic Lite](https://modrinth.com/mod/itemphysic-lite) |
+
+These are third-party integrations, not native Centuria implementations. They download only when enabled by the user, retain their own licenses/settings, require a game restart and may be unavailable for a particular version/loader. None of their JARs are bundled in this source change. Voice requires compatible server support and uses UDP separately from Centuria's TCP game proxy. Replay integration does not implement Lunar Rewind or a Centuria recording backend.
+
+## Validation
+
+Portable regression checks cover old HUD migration, all widget drag/scale bounds, geometry caching, profile validation/limits/import/export, preservation of malformed files, forbidden/reserved keys and responsive Workshop geometry. Native test fixtures use synthetic identities and isolated worlds; no real Microsoft sessions, servers or existing personal worlds are used. See the accompanying development verification notes for version-specific results. Native client modules are part of the shared modern Fabric runtime; the 1.8.9 adapter retains its legacy feature screen and does not expose this unsupported editor.

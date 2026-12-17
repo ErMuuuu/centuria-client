@@ -12,10 +12,10 @@ public final class RuntimeBindings {
  private static void add(String name,int glfw,int lwjgl){CODES.put(name,new int[]{glfw,lwjgl});}
  private static int legacy(char c){int[] codes={30,48,46,32,18,33,34,35,23,36,37,38,50,49,24,25,16,19,31,20,22,47,17,45,21,44};return codes[c-'A'];}
  private static Map<String,String> defaults(){Map<String,String> result=new HashMap<String,String>();for(String flag:FLAGS)result.put(flag,"UNBOUND");result.put("zoom","KEY_C");result.put("freelook","KEY_RALT");return Collections.unmodifiableMap(result);}
- public static void load(JsonObject json){Map<String,String> next=new HashMap<String,String>(defaults());JsonObject stored=null;try{stored=json.getAsJsonObject("keybinds");}catch(RuntimeException ignored){}if(stored!=null)for(String flag:FLAGS)try{String key=stored.get(flag).getAsString();if(valid(key)&&!(flag.equals("zoom")&&key.equals("KEY_LALT")))next.put(flag,key);}catch(Exception ignored){}keys=Collections.unmodifiableMap(next);}
+ public static void load(JsonObject json){Map<String,String> next=new HashMap<String,String>(defaults());JsonObject stored=null;try{stored=json.getAsJsonObject("keybinds");}catch(RuntimeException ignored){}if(stored!=null)for(String flag:FLAGS)try{String key=stored.get(flag).getAsString();if(validKey(key)&&!(flag.equals("zoom")&&key.equals("KEY_LALT")))next.put(flag,key);}catch(Exception ignored){}keys=Collections.unmodifiableMap(next);}
  public static boolean assigned(String flag){return !"UNBOUND".equals(key(flag));}public static String key(String flag){String key=keys.get(flag);return key==null?"UNBOUND":key;}
- private static boolean valid(String name){return "UNBOUND".equals(name)||CODES.containsKey(name);}
- public static boolean bind(String flag,String key)throws Exception{if(!Arrays.asList(FLAGS).contains(flag)||!valid(key)||key.equals("KEY_ESCAPE")||flag.equals("zoom")&&key.equals("KEY_LALT"))return false;
+ public static boolean validKey(String name){return "UNBOUND".equals(name)||CODES.containsKey(name);}
+ public static boolean bind(String flag,String key)throws Exception{if(!Arrays.asList(FLAGS).contains(flag)||!validKey(key)||(key.equals("KEY_ESCAPE")||key.equals("KEY_RSHIFT"))||flag.equals("zoom")&&key.equals("KEY_LALT"))return false;
   if(!key.equals("UNBOUND"))for(String other:FLAGS)if(!other.equals(flag)&&key(other).equals(key))return false;
   Map<String,String> next=new HashMap<String,String>(keys);next.put(flag,key);JsonObject json=new JsonObject();for(String f:FLAGS)json.addProperty(f,next.get(f));RuntimeHooks.saveBindings(json);keys=Collections.unmodifiableMap(next);return true;
  }

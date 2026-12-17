@@ -1,4 +1,9 @@
-# HUD editor and Client Features — runtime 1.8.0
+# HUD editor and Centuria Workshop — runtime 1.10.0
+
+The original FPS/CPS/ping/keystrokes editor now includes 15 widgets, a snap grid and a searchable Workshop with favorites, Crosshair Studio and portable profiles. Existing HUD files migrate without changing the original four elements. New widgets start disabled.
+
+See [Workshop controls, profile format and compatibility](WORKSHOP.md) for the current feature set. The section below records the original editor's behavior and initial verification.
+
 
 Press **Right Shift** during gameplay, or use **Client Features** at the lower left of the pause menu. The panel contains the existing feature toggles/keybind controls and a **HUD editor** card. Closing a panel opened directly from gameplay returns to the game; opening it from pause preserves the original pause screen.
 

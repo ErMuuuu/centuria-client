@@ -39,6 +39,7 @@ public final class RuntimeUi implements Opcodes {
         if(RuntimeHooks.legacy||RuntimeHooks.player==null||RuntimeHud.screen()!=null)return false;
         try{openFeatures(null);return true;}catch(Exception failure){RuntimeHooks.warn("quick-panel",failure);return false;}
     }
+    static boolean hudEditing(){MenuState state=menus.get(RuntimeHud.screen());return state!=null&&state.hud;}
     static void openHudEditor(Object parent)throws Exception{
         if(generated==null)generated=screenClass();Object screen=generated.getConstructor(Object.class).newInstance(parent);menu(screen).hud=true;open(screen);
     }
@@ -61,6 +62,7 @@ public final class RuntimeUi implements Opcodes {
             if(menu(screen).hud){RuntimeHudEditor.populate(screen);return;}
             if(menu(screen).updates){populateUpdates(screen);return;}
             if(menu(screen).mods){populateMods(screen);return;}
+            if(!RuntimeHooks.legacy){RuntimeWorkbench.populate(screen);return;}
             legacyActions.remove(screen);
             int width=((Number)RuntimeHooks.get(screen,"field_22789","field_1230","width")).intValue();
             int height=((Number)RuntimeHooks.get(screen,"field_22790","field_1231","height")).intValue();
@@ -86,7 +88,7 @@ public final class RuntimeUi implements Opcodes {
     static boolean tr(){Object lang=RuntimeHooks.get(RuntimeHooks.options,"language","languageCode","field_1883","field_950");return lang instanceof String&&((String)lang).startsWith("tr");}
     private static String hint(int index){if(index==0||index==1)return (tr()?"Basılı tut: ":"Hold ")+RuntimeBindings.label(FLAGS[index]);if(index>=4&&RuntimeBindings.assigned(FLAGS[index]))return RuntimeBindings.label(FLAGS[index])+ (tr()?" ile aç/kapat":" to toggle");return (tr()?HINTS_TR:HINTS)[index];}
 
-    private static Object text(String value)throws Exception{
+    static Object text(String value)throws Exception{
         Class<?> type=RuntimeHooks.type("net.minecraft.class_2561","net.minecraft.text.Text","net.minecraft.network.chat.Component");
         if(type==null)return value;
         Object result=RuntimeHooks.callQuiet(type,new String[]{"method_43470","literal"},value);
@@ -193,6 +195,7 @@ public final class RuntimeUi implements Opcodes {
             if(menu(screen).hud)return RuntimeHudEditor.paint(screen,graphics,mouseX,mouseY);
             if(menu(screen).updates)return paintUpdates(screen,graphics,mouseX,mouseY);
             if(menu(screen).mods)return paintMods(screen,graphics,mouseX,mouseY);
+            if(!RuntimeHooks.legacy)return RuntimeWorkbench.paint(screen,graphics,mouseX,mouseY,delta);
             int w=((Number)RuntimeHooks.get(screen,"field_22789","field_1230","width")).intValue(),h=((Number)RuntimeHooks.get(screen,"field_22790","field_1231","height")).intValue();
             Object font=RuntimeHooks.get(screen,"font","textRenderer","field_22793","field_1229");
             if(font==null)font=RuntimeHooks.get(RuntimeHooks.client,"font","textRenderer","field_1772","field_3814");
@@ -282,7 +285,7 @@ public final class RuntimeUi implements Opcodes {
     private static void footer(Painter p,Object g,Object font,int x,int y,int width,String text,int mx,int my)throws Exception{p.fill(g,x,y,x+width,y+24,mx>=x&&mx<x+width&&my>=y&&my<y+24?0xFF3C4857:0xFF28323D);p.text(g,font,text,x+(width-p.width(font,text))/2,y+8,0xFFDBE2EB);}
     static void rebuild(Object screen){try{if(RuntimeHooks.legacy){Object list=RuntimeHooks.get(screen,"field_1232","buttons","buttonList");if(list instanceof List)((List<?>)list).clear();}else RuntimeHooks.call(screen,new String[]{"clearWidgets","clearChildren","method_37067"});populate(screen);}catch(Exception failure){RuntimeHooks.warn("features-rebuild",failure);}}
     public static int eventKey(Object event){Object value=RuntimeHooks.callQuiet(event,new String[]{"key","keyCode","getKey"});return value instanceof Number?((Number)value).intValue():-1;}
-    public static boolean capture(Object screen,int raw){MenuState state=menu(screen);if(state.hud)return RuntimeHudEditor.key(screen,raw);if(state.waiting==null)return false;String key=RuntimeBindings.fromRaw(raw);if("KEY_ESCAPE".equals(key)){state.waiting=null;state.message="";return true;}if("KEY_BACKSPACE".equals(key)||"KEY_DELETE".equals(key))key="UNBOUND";if("zoom".equals(state.waiting)&&"KEY_LALT".equals(key)){state.message=tr()?"Sol Alt pencere değiştirmek için ayrıldı.":"Left Alt is reserved for switching windows.";return true;}if(key==null){state.message=tr()?"Bir klavye tuşu seç.":"Choose a keyboard key.";return true;}try{if(RuntimeBindings.bind(state.waiting,key)){state.waiting=null;state.message=tr()?"Tuş kaydedildi.":"Key saved.";}else state.message=tr()?"Bu tuş başka bir özelliğe atanmış.":"That key is already assigned.";}catch(Exception failure){state.message=tr()?"Tuş kaydedilemedi.":"Could not save keys.";}return true;}
+    public static boolean capture(Object screen,int raw){MenuState state=menu(screen);if(state.hud)return RuntimeHudEditor.key(screen,raw);if(!RuntimeHooks.legacy&&RuntimeWorkbench.key(screen,raw))return true;if(state.waiting==null)return false;String key=RuntimeBindings.fromRaw(raw);if("KEY_ESCAPE".equals(key)){state.waiting=null;state.message="";return true;}if("KEY_BACKSPACE".equals(key)||"KEY_DELETE".equals(key))key="UNBOUND";if("zoom".equals(state.waiting)&&"KEY_LALT".equals(key)){state.message=tr()?"Sol Alt pencere değiştirmek için ayrıldı.":"Left Alt is reserved for switching windows.";return true;}if(key==null){state.message=tr()?"Bir klavye tuşu seç.":"Choose a keyboard key.";return true;}try{if(RuntimeBindings.bind(state.waiting,key)){state.waiting=null;state.message=tr()?"Tuş kaydedildi.":"Key saved.";}else state.message=tr()?"Bu tuş başka bir özelliğe atanmış.":"That key is already assigned.";}catch(Exception failure){state.message=tr()?"Tuş kaydedilemedi.":"Could not save keys.";}return true;}
     static final ClassValue<Painter> PAINTERS=new ClassValue<Painter>(){protected Painter computeValue(Class<?> type){return new Painter(type);}};
     static final class Painter {
         final Method fill,text;private Method width;private Class<?> fontType;

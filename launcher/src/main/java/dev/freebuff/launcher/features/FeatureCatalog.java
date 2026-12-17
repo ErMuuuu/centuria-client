@@ -52,7 +52,15 @@ public final class FeatureCatalog {
             new FeatureDef("dynamiclights", "lambdynamiclights"),
             new FeatureDef("animations", "not-enough-animations"),
             new FeatureDef("skin3d", "3dskinlayers"),
-            new FeatureDef("smoothanim", "fastanim"));
+            new FeatureDef("smoothanim", "fastanim"),
+            new FeatureDef("minimap", "xaeros-minimap"),
+            new FeatureDef("worldmap", "xaeros-world-map"),
+            new FeatureDef("voicechat", "simple-voice-chat"),
+            new FeatureDef("replay", "replaymod"),
+            new FeatureDef("shulkerpreview", "shulkerboxtooltip"),
+            new FeatureDef("chatheads", "chat-heads"),
+            new FeatureDef("saturation", "appleskin"),
+            new FeatureDef("itemphysics", "itemphysic-lite"));
 
     private FeatureCatalog() {
     }
