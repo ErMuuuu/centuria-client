@@ -1,6 +1,6 @@
 # Centuria on Linux
 
-Windows and Linux are first-class Centuria platforms. Conventional Linux desktops use the portable archive below; NixOS uses the [separate pinned compatibility package](NIXOS.md) included in the 1.2.1 release. Package architecture and native runtime requirements still apply. Public x86_64 packages are published alongside Windows in the [1.2.1 release](https://github.com/ErMuuuu/centuria-client/releases/tag/v1.2.1). Extract the entire archive, then run:
+Windows and Linux are first-class Centuria platforms. Conventional Linux desktops use the portable archive below; NixOS uses the [separate pinned compatibility package](NIXOS.md) included in the 1.2.2 release. Package architecture and native runtime requirements still apply. Public x86_64 packages are published alongside Windows in the [1.2.2 release](https://github.com/ErMuuuu/centuria-client/releases/tag/v1.2.2). Extract the entire archive, then run:
 
 ```sh
 bash ./Centuria-Client.sh
@@ -12,7 +12,7 @@ The portable package includes Java. GTK 3, X11/XWayland, a working OpenGL driver
 
 ## Application menu and dock
 
-In builds with desktop integration, launching the full portable package registers the current user's application-menu entry automatically. `Install-Shortcuts.sh` also adds a desktop shortcut. The desktop-file ID, icon name and native GTK window class are all `CenturiaClient`; search for **Centuria Client** in your application launcher and pin it using your desktop's menu. Source builds use `bash tools/install-linux-desktop.sh`. After moving the folder, start it once or rerun the helper. Existing 1.2.1 public archives require running their shortcut helper manually. Registration does not change accounts or game data. Development and isolated data-root launches skip automatic registration; `-Dcenturia.desktopIntegration=false` also disables it.
+In builds with desktop integration, launching the full portable package registers the current user's application-menu entry automatically. `Install-Shortcuts.sh` also adds a desktop shortcut. The desktop-file ID and native GTK window class are both `CenturiaClient`; the icon uses the installed logo's absolute path to bypass stale theme caches. Search for **Centuria Client** in your application launcher and pin it using your desktop's menu. Source builds use `bash tools/install-linux-desktop.sh`. After moving the folder, start it once or rerun the helper. The 1.2.1 and earlier public archives require running their shortcut helper manually. Registration does not change accounts or game data. Development and isolated data-root launches skip automatic registration; `-Dcenturia.desktopIntegration=false` also disables it.
 
 ## Distribution compatibility
 
@@ -52,4 +52,4 @@ References: [libsecret store](https://gnome.pages.gitlab.gnome.org/libsecret/fun
 
 ## Updating from 1.1.0 or earlier
 
-Install 1.2.1 manually once; earlier binaries do not contain the updater. Writable portable Windows/Linux app images can then use **Download and restart**. System-managed and separate NixOS FHS installations use manual/package-manager updates. Account sessions, settings, modpacks and worlds remain at the existing data root. See [updates and proxy](UPDATES-AND-PROXY.md).
+Install 1.2.2 manually once; earlier binaries do not contain the updater. Writable portable Windows/Linux app images can then use **Download and restart**. System-managed and separate NixOS FHS installations use manual/package-manager updates. Account sessions, settings, modpacks and worlds remain at the existing data root. See [updates and proxy](UPDATES-AND-PROXY.md).

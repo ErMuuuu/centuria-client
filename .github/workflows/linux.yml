@@ -5,13 +5,13 @@ on:
     inputs:
       version:
         type: string
-        default: '1.2.1'
+        default: '1.2.2'
         required: true
   workflow_call:
     inputs:
       version:
         type: string
-        default: '1.2.1'
+        default: '1.2.2'
 
 permissions:
   contents: read
@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-22.04
     timeout-minutes: 45
     env:
-      APP_VERSION: ${{ inputs.version || '1.2.1' }}
+      APP_VERSION: ${{ inputs.version || '1.2.2' }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
