@@ -1755,3 +1755,7 @@
 .github-mark { -fx-fill: -text-3; -fx-stroke: transparent; }
 .sidebar-item:hover .github-mark { -fx-fill: -text-1; }
 .sidebar-item.sidebar-icon-button:focused { -fx-border-color: -accent; -fx-border-radius: 10; }
+
+.client-update-card { -fx-padding: 8 8 10 8; -fx-spacing: 6; }
+.client-update-card .support-note { -fx-font-size: 10px; }
+.client-update-card .button { -fx-font-size: 11px; -fx-padding: 6 10; }

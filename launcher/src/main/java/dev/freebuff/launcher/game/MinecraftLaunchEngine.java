@@ -82,6 +82,9 @@ public final class MinecraftLaunchEngine {
         this.compatGuard = new ModCompatGuard(new ModrinthService(), paths, modpacks);
     }
 
+    private static final java.util.Set<Process> LIVE_GAMES=java.util.concurrent.ConcurrentHashMap.newKeySet();
+    public static boolean hasRunningGames(){return LIVE_GAMES.stream().anyMatch(Process::isAlive);}
+
     /** A running game plus its process handle. */
     public record LaunchHandle(Process process, String commandLine) {
 
@@ -110,17 +113,23 @@ public final class MinecraftLaunchEngine {
     public LaunchHandle launch(Modpack modpack, Account account,
                                Consumer<String> progress, Consumer<String> logLines,Consumer<LaunchProgress> stages)
             throws IOException, InterruptedException {
-        stages.accept(LaunchProgress.stage(LaunchProgress.Stage.AUTHENTICATION));
-        MicrosoftAuthService auth=MicrosoftAuthService.forPaths(this.paths);
-        try(var session=auth.requireSession(account)){
-            return launchAuthenticated(modpack,session,auth,progress,logLines,stages);
-        }
+        dev.freebuff.launcher.update.UpdateGate.beginLaunch();
+        try {
+            stages.accept(LaunchProgress.stage(LaunchProgress.Stage.AUTHENTICATION));
+            MicrosoftAuthService auth=MicrosoftAuthService.forPaths(this.paths);
+            try(var session=auth.requireSession(account)){
+                return launchAuthenticated(modpack,session,auth,progress,logLines,stages);
+            }
+        } finally { dev.freebuff.launcher.update.UpdateGate.endLaunch(); }
     }
     private LaunchHandle launchAuthenticated(Modpack modpack,Account account,MicrosoftAuthService auth,
                                Consumer<String> progress,Consumer<String> logLines,Consumer<LaunchProgress> stages)
             throws IOException,InterruptedException {
         ModLoaderResolver.validatePack(modpack);
         boolean fabricPack=usesFabric(modpack);
+        dev.freebuff.launcher.config.GameProxy proxy=dev.freebuff.launcher.config.GameProxy.load(paths);
+        if(proxy.type()!=dev.freebuff.launcher.config.GameProxy.Type.OFF&&!fabricPack)
+            throw new IOException(dev.freebuff.launcher.ui.Lang.tr("proxy.fabricRequired"));
         stages.accept(LaunchProgress.stage(LaunchProgress.Stage.MINECRAFT));
         progress.accept("Resolving Minecraft " + modpack.mcVersion);
         JsonObject versionJson = this.manifest.versionJson(modpack.mcVersion);
@@ -248,6 +257,7 @@ public final class MinecraftLaunchEngine {
         ProcessBuilder builder = new ProcessBuilder(command);
         // The launcher owns Centuria activity so in-game RPC cannot override its privacy switches.
         builder.environment().put("CENTURIA_DISCORD_MANAGED","true");
+        proxy.configure(builder);
         builder.directory(gameDir.toFile());
         builder.redirectErrorStream(true);
         // The logging configuration contains an environment lookup, never a token on disk.
@@ -257,7 +267,8 @@ public final class MinecraftLaunchEngine {
         bridge.configure(builder);
         try{process=auth.withLaunchPermission((MicrosoftAuthService.ValidatedSession)account,builder::start);}
         catch(IOException ex){bridge.close();throw ex;}catch(Exception ex){bridge.close();throw new IOException("Unable to start the authenticated game");}
-        process.onExit().whenComplete((exited, failure) -> bridge.close());
+        LIVE_GAMES.add(process);
+        process.onExit().whenComplete((exited, failure) -> {LIVE_GAMES.remove(process);bridge.close();});
         SecretRedactor.Scope redaction=new SecretRedactor.Scope(account.accessToken());
 
         Thread logPump = new Thread(() -> {

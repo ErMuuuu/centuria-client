@@ -45,6 +45,7 @@ public final class LauncherPaths {
      */
     public static Path defaultRoot() {
         String explicit=System.getProperty("centuria.dataRoot");
+        if(explicit==null||explicit.isBlank())explicit=System.getenv("CENTURIA_DATA_ROOT");
         if(explicit!=null&&!explicit.isBlank())return Path.of(explicit).toAbsolutePath().normalize();
         Os os=Os.current();Path home=Paths.get(System.getProperty("user.home"));
         if(os==Os.WINDOWS){String appData=System.getenv("APPDATA");return existingRoot(appData==null?home:Paths.get(appData),".centuria",false);}

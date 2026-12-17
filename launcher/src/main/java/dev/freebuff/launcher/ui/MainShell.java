@@ -175,7 +175,7 @@ public final class MainShell {
         shortcuts.setId("sidebar-shortcuts");
         shortcuts.setAlignment(Pos.CENTER_LEFT);
         shortcuts.setPadding(new Insets(0, 8, 6, 8));
-        VBox bottom = new VBox(4, shortcuts,
+        VBox bottom = new VBox(4, new UpdateControl(paths,()->modpacks.modpacks().stream().anyMatch(p->p.operation.get()||p.busy),locked->this.root.setDisable(locked)), ProxyControl.button(paths,layerRoot), shortcuts,
                 nav(this.accountView, "nav.account", this::showAccountTab),
                 nav(this.settingsView, "nav.settings", this::showSettings));
         bottom.setId("sidebar-bottom");

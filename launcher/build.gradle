@@ -299,7 +299,7 @@ tasks.named('processResources') {
 sourceSets {
     regression {
         java.srcDir rootProject.file('tools/tests')
-        java.include 'GameUiBridgeCheck.java', 'DpapiTokenStoreCheck.java'
+        java.include 'GameUiBridgeCheck.java', 'DpapiTokenStoreCheck.java', 'UpdaterCheck.java', 'PackagedUpdateCheck.java'
         compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
         runtimeClasspath += output + sourceSets.main.runtimeClasspath
     }
@@ -316,3 +316,26 @@ tasks.register('checkWindowsCredentialStore', JavaExec) {
     mainClass = 'dev.freebuff.launcher.auth.DpapiTokenStoreCheck'
 }
 tasks.named('check') { dependsOn 'checkUiBridge', 'checkWindowsCredentialStore' }
+
+// Version fallback for development/installDist; native app images also provide jpackage.app-version.
+tasks.named('processResources') {
+    inputs.property 'launcherVersion', rootProject.version.toString()
+    filesMatching('centuria-version.properties') { expand version:rootProject.version.toString() }
+}
+
+tasks.register('checkUpdater', JavaExec) {
+    dependsOn tasks.named('regressionClasses')
+    classpath = sourceSets.regression.runtimeClasspath
+    mainClass = 'dev.freebuff.launcher.update.UpdaterCheck'
+}
+tasks.named('check') { dependsOn 'checkUpdater' }
+
+tasks.register('checkPackagedUpdater', Exec) {
+    dependsOn tasks.named('regressionClasses'), tasks.named('jpackage')
+    doFirst {
+        def classpathFile = layout.buildDirectory.file('regression-classpath.txt').get().asFile
+        classpathFile.text = sourceSets.regression.runtimeClasspath.asPath
+        commandLine(isWindows ? 'python' : 'python3', rootProject.file('tools/check-packaged-update.py').absolutePath,
+            '--version', rootProject.version.toString(), '--classpath-file', classpathFile.absolutePath)
+    }
+}
