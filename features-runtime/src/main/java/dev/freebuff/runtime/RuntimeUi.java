@@ -39,6 +39,7 @@ public final class RuntimeUi implements Opcodes {
         if(RuntimeHooks.legacy||RuntimeHooks.player==null||RuntimeHud.screen()!=null)return false;
         try{openFeatures(null);return true;}catch(Exception failure){RuntimeHooks.warn("quick-panel",failure);return false;}
     }
+    static void openHudEditorFor(Object parent,String id)throws Exception{if(generated==null)generated=screenClass();Object screen=generated.getConstructor(Object.class).newInstance(parent);menu(screen).hud=true;RuntimeHudEditor.selectInitial(screen,id);open(screen);}
     static boolean hudEditing(){MenuState state=menus.get(RuntimeHud.screen());return state!=null&&state.hud;}
     static void openHudEditor(Object parent)throws Exception{
         if(generated==null)generated=screenClass();Object screen=generated.getConstructor(Object.class).newInstance(parent);menu(screen).hud=true;open(screen);
@@ -140,12 +141,12 @@ public final class RuntimeUi implements Opcodes {
         }
         return button;
     }
-    private static void message(Object button,String value)throws Exception{
+    static void message(Object button,String value)throws Exception{
         if(RuntimeHooks.legacy)RuntimeHooks.field(button,"field_1053","message","displayString").set(button,value);
         else RuntimeHooks.call(button,new String[]{"method_25355","setMessage"},text(value));
     }
     public static boolean legacyClick(Object screen,Object button){Map<Object,Runnable> actions=legacyActions.get(screen);if(actions==null)return false;Runnable action=actions.get(button);if(action==null)return false;action.run();return true;}
-    public static void back(Object screen){try{if(menu(screen).hud&&!RuntimeHudEditor.finish(screen))return;Object parent=screen.getClass().getField("centuriaParent").get(screen);legacyActions.remove(screen);controls.remove(screen);menus.remove(screen);open(parent);}catch(Exception failure){RuntimeHooks.warn("screen-back",failure);}}
+    public static void back(Object screen){try{if(menu(screen).hud&&!RuntimeHudEditor.finish(screen))return;if(!RuntimeWorkbench.finish(screen))return;Object parent=screen.getClass().getField("centuriaParent").get(screen);legacyActions.remove(screen);controls.remove(screen);menus.remove(screen);open(parent);}catch(Exception failure){RuntimeHooks.warn("screen-back",failure);}}
     private static void open(Object screen)throws Exception{
         try{RuntimeHooks.call(RuntimeHooks.client,new String[]{"method_1507","method_2928","setScreen","displayGuiScreen"},screen);}
         catch(NoSuchMethodException shifted){RuntimeHooks.call(RuntimeHooks.get(RuntimeHooks.client,"gui"),new String[]{"setScreen"},screen);}
@@ -185,6 +186,9 @@ public final class RuntimeUi implements Opcodes {
         if(keyHandler!=null){Class<?>[] a=keyHandler.getParameterTypes();String desc=Type.getMethodDescriptor(keyHandler);boolean bool=keyHandler.getReturnType()==boolean.class;mv=writer.visitMethod(ACC_PUBLIC,keyHandler.getName(),desc,null,null);mv.visitCode();mv.visitVarInsn(ALOAD,0);
             if(a.length==1){mv.visitVarInsn(ALOAD,1);mv.visitMethodInsn(INVOKESTATIC,"dev/freebuff/runtime/RuntimeUi","eventKey","(Ljava/lang/Object;)I",false);}else mv.visitVarInsn(ILOAD,RuntimeHooks.legacy?2:1);
             mv.visitMethodInsn(INVOKESTATIC,"dev/freebuff/runtime/RuntimeUi","capture","(Ljava/lang/Object;I)Z",false);org.objectweb.asm.Label normal=new org.objectweb.asm.Label();mv.visitJumpInsn(IFEQ,normal);if(bool){mv.visitInsn(ICONST_1);mv.visitInsn(IRETURN);}else mv.visitInsn(RETURN);mv.visitLabel(normal);mv.visitVarInsn(ALOAD,0);for(int i=0;i<a.length;i++)mv.visitVarInsn(a[i].isPrimitive()?ILOAD:ALOAD,i+1);mv.visitMethodInsn(INVOKESPECIAL,parent,keyHandler.getName(),desc,false);mv.visitInsn(bool?IRETURN:RETURN);mv.visitMaxs(0,0);mv.visitEnd();}
+        if(!RuntimeHooks.legacy)for(Method scroll:base.getMethods())if(Arrays.asList("mouseScrolled","method_25401").contains(scroll.getName())&&Arrays.equals(scroll.getParameterTypes(),new Class[]{double.class,double.class,double.class,double.class})&&scroll.getReturnType()==boolean.class){
+            String desc=Type.getMethodDescriptor(scroll);mv=writer.visitMethod(ACC_PUBLIC,scroll.getName(),desc,null,null);mv.visitCode();mv.visitVarInsn(ALOAD,0);mv.visitVarInsn(DLOAD,1);mv.visitVarInsn(DLOAD,3);mv.visitVarInsn(DLOAD,7);mv.visitMethodInsn(INVOKESTATIC,"dev/freebuff/runtime/RuntimeWorkbench","scroll","(Ljava/lang/Object;DDD)Z",false);org.objectweb.asm.Label fallback=new org.objectweb.asm.Label();mv.visitJumpInsn(IFEQ,fallback);mv.visitInsn(ICONST_1);mv.visitInsn(IRETURN);mv.visitLabel(fallback);mv.visitVarInsn(ALOAD,0);for(int n=1;n<=7;n+=2)mv.visitVarInsn(DLOAD,n);mv.visitMethodInsn(INVOKESPECIAL,parent,scroll.getName(),desc,false);mv.visitInsn(IRETURN);mv.visitMaxs(0,0);mv.visitEnd();break;
+        }
         writer.visitEnd();return new ScreenLoader(base.getClassLoader()).define(writer.toByteArray());
     }
 
@@ -288,12 +292,12 @@ public final class RuntimeUi implements Opcodes {
     public static boolean capture(Object screen,int raw){MenuState state=menu(screen);if(state.hud)return RuntimeHudEditor.key(screen,raw);if(!RuntimeHooks.legacy&&RuntimeWorkbench.key(screen,raw))return true;if(state.waiting==null)return false;String key=RuntimeBindings.fromRaw(raw);if("KEY_ESCAPE".equals(key)){state.waiting=null;state.message="";return true;}if("KEY_BACKSPACE".equals(key)||"KEY_DELETE".equals(key))key="UNBOUND";if("zoom".equals(state.waiting)&&"KEY_LALT".equals(key)){state.message=tr()?"Sol Alt pencere değiştirmek için ayrıldı.":"Left Alt is reserved for switching windows.";return true;}if(key==null){state.message=tr()?"Bir klavye tuşu seç.":"Choose a keyboard key.";return true;}try{if(RuntimeBindings.bind(state.waiting,key)){state.waiting=null;state.message=tr()?"Tuş kaydedildi.":"Key saved.";}else state.message=tr()?"Bu tuş başka bir özelliğe atanmış.":"That key is already assigned.";}catch(Exception failure){state.message=tr()?"Tuş kaydedilemedi.":"Could not save keys.";}return true;}
     static final ClassValue<Painter> PAINTERS=new ClassValue<Painter>(){protected Painter computeValue(Class<?> type){return new Painter(type);}};
     static final class Painter {
-        final Method fill,text;private Method width;private Class<?> fontType;
+        final Method fill,text;boolean shadows;private Method width;private Class<?> fontType;
         Painter(Class<?> type){fill=find(type,new String[]{"fill","method_25294"},new Class[]{int.class,int.class,int.class,int.class,int.class});Method found=null;
             for(Class<?> c=type;c!=null;c=c.getSuperclass())for(Method m:c.getDeclaredMethods()){Class<?>[] a=m.getParameterTypes();if(!Arrays.asList("text","drawString","drawText","method_51433").contains(m.getName())||a.length!=6||a[1]!=String.class||a[2]!=int.class||a[3]!=int.class||a[4]!=int.class||a[5]!=boolean.class)continue;m.setAccessible(true);found=m;}text=found;}
         boolean valid(){return fill!=null&&text!=null;}
         void fill(Object g,int x,int y,int right,int bottom,int color)throws Exception{fill.invoke(g,x,y,right,bottom,color);}
-        void text(Object g,Object font,String text,int x,int y,int color)throws Exception{this.text.invoke(g,font,text,x,y,color,false);}
+        void text(Object g,Object font,String text,int x,int y,int color)throws Exception{this.text.invoke(g,font,text,x,y,color,shadows);}
         int width(Object font,String value)throws Exception{if(fontType!=font.getClass()){fontType=font.getClass();width=find(fontType,new String[]{"width","getWidth","method_1727"},new Class[]{String.class});}return width==null?value.length()*6:((Number)width.invoke(font,value)).intValue();}
         String fit(Object font,String value,int available)throws Exception{if(available<=0)return "";if(width(font,value)<=available)return value;String cut=value;while(!cut.isEmpty()&&width(font,cut+"..")>available)cut=cut.substring(0,cut.length()-1);return cut.isEmpty()?"":cut+"..";}
         static Method find(Class<?> type,String[] names,Class<?>[] args){for(String name:names)for(Class<?> c=type;c!=null;c=c.getSuperclass())try{Method m=c.getDeclaredMethod(name,args);m.setAccessible(true);return m;}catch(NoSuchMethodException ignored){}return null;}

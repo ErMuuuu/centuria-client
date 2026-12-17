@@ -29,6 +29,7 @@ public final class RuntimeHudEditor {
         button(screen,s,12,s.height-29,100,21,s.collapsed?(RuntimeUi.tr()?"Kontrolleri göster":"Show controls"):(RuntimeUi.tr()?"Kontrolleri gizle":"Hide controls"),new Runnable(){public void run(){s.collapsed=!s.collapsed;refresh(owner);}});
         button(screen,s,s.width-106,s.height-29,94,21,!s.message.isEmpty()?(RuntimeUi.tr()?"Kaydetmeden dön":"Back (unsaved)"):(RuntimeUi.tr()?"Kaydet ve dön":"Save and back"),new Runnable(){public void run(){Object value=owner.get();if(value!=null){s.allowUnsaved=!s.message.isEmpty();RuntimeUi.back(value);if(!s.message.isEmpty()&&!s.allowUnsaved)refresh(owner);}}});
     }
+    static void selectInitial(Object screen,String id){if(Arrays.asList(HudLayout.IDS).contains(id))state(screen).selected=id;}
     private static int controlY(State s){return Math.min(100,Math.max(70,s.height-164));}
     private static void select(State s,int direction){int index=Arrays.asList(HudLayout.IDS).indexOf(s.selected);s.selected=HudLayout.IDS[(index+direction+HudLayout.IDS.length)%HudLayout.IDS.length];}
     private static void button(Object screen,State s,int x,int y,int w,int h,String label,Runnable action)throws Exception{
@@ -71,13 +72,13 @@ public final class RuntimeHudEditor {
         p.fill(graphics,s.width/2-72,0,s.width/2+72,27,0xB0000000);p.text(graphics,font,"HUD EDITOR",s.width/2-30,10,0xFFF5F6F8);
         if(s.width>=640)p.text(graphics,font,RuntimeUi.tr()?"Sürükle · Ok tuşları: hassas konum":"Drag widgets · Arrow keys: fine movement",120,30,0xFFA9B3C0);
         if(!s.collapsed){
-            int x=s.width-174,y=30;p.fill(graphics,x,y,s.width-12,Math.min(s.height-37,controlY(s)+132),0xD011151B);
+            int x=s.width-174,y=30;WorkshopPaint.panel(p,graphics,x,y,162,Math.min(s.height-37,controlY(s)+132)-y,0xD010181E,0x80667C80);
             HudLayout.Element e=RuntimeHud.layout().elements.get(s.selected);
             p.text(graphics,font,p.fit(font,title(s.selected),140),x+10,controlY(s)-8,0xFFFFFFFF);
             String scale=(RuntimeUi.tr()?"Boyut ":"Size ")+Math.round(e.scale*100)+"%",opacity=(RuntimeUi.tr()?"Opaklık ":"Opacity ")+Math.round(e.opacity*100)+"%";
             p.text(graphics,font,scale,x+47,controlY(s)+7,0xFFD3DBE5);p.text(graphics,font,opacity,x+47,controlY(s)+49,0xFFD3DBE5);
         }
-        for(Control c:s.controls){boolean over=mx>=c.x&&mx<c.x+c.w&&my>=c.y&&my<c.y+c.h,focus=Boolean.TRUE.equals(RuntimeHooks.callQuiet(c.widget.get(),new String[]{"isFocused","method_25370"}));p.fill(graphics,c.x,c.y,c.x+c.w,c.y+c.h,over||focus?0xB0434A54:0x90000000);if(focus)RuntimeHud.outline(p,graphics,c.x,c.y,c.w,c.h,0xFFFFFFFF);String label=p.fit(font,c.label,c.w-6);p.text(graphics,font,label,c.x+(c.w-p.width(font,label))/2,c.y+(c.h-8)/2,0xFFF1F4F7);}
+        for(Control c:s.controls){boolean over=mx>=c.x&&mx<c.x+c.w&&my>=c.y&&my<c.y+c.h,focus=Boolean.TRUE.equals(RuntimeHooks.callQuiet(c.widget.get(),new String[]{"isFocused","method_25370"}));WorkshopPaint.panel(p,graphics,c.x,c.y,c.w,c.h,over||focus?0xC843585D:0xA51A2931,focus?WorkshopPaint.GOLD:0x405F7279);if(focus)RuntimeHud.outline(p,graphics,c.x,c.y,c.w,c.h,0xFFFFFFFF);String label=p.fit(font,c.label,c.w-6);p.text(graphics,font,label,c.x+(c.w-p.width(font,label))/2,c.y+(c.h-8)/2,0xFFF1F4F7);}
         if(!s.message.isEmpty())p.text(graphics,font,p.fit(font,s.message,s.width-24),12,s.height-42,0xFFFFA3A3);
         return true;
     }

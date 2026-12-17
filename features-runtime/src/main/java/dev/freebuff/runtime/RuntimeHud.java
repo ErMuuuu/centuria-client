@@ -14,7 +14,7 @@ public final class RuntimeHud {
     private static Object lastPlayer;
     private static long nextSample;
     private static int fps,ping=-1;
-    public static boolean ownsLegacyHud(String name){return !RuntimeHooks.legacy&&(name.equals("FPS")||name.equals("CPS")||name.equals("Keystrokes")||name.equals("Ping"));}
+    public static boolean ownsLegacyHud(String name){return !RuntimeHooks.legacy&&(name.equals("FPS")||name.equals("CPS")||name.equals("Keystrokes")||name.equals("Ping")||name.equals("ArmorStatus"));}
     static HudLayout layout(){
         if(layout==null){file=FabricLoader.getInstance().getConfigDir().resolve("centuria-hud.json");try{layout=HudLayout.read(file);}catch(Exception failure){layout=new HudLayout();loadFailed=true;RuntimeHooks.warn("hud-load",failure);}}
         return layout;
@@ -39,7 +39,15 @@ public final class RuntimeHud {
         if(button==0)leftDown=action!=0;if(button==1)rightDown=action!=0;
         if(action==1&&gameplay()&&(button==0||button==1)){ArrayDeque<Long> samples=button==0?left:right;long now=System.nanoTime();prune(samples,now);if(samples.size()<512)samples.addLast(now);}
     }
-    public static void mouseInfo(Object info,int action){Object button=RuntimeHooks.callQuiet(info,new String[]{"button"});if(button instanceof Number)mouse(((Number)button).intValue(),action);}
+    public static void mouseInfo(Object info,int action){
+        Object button=RuntimeHooks.callQuiet(info,new String[]{"button"});if(!(button instanceof Number))return;int code=((Number)button).intValue();
+        Class<?> input=RuntimeHooks.type("com.mojang.blaze3d.platform.InputConstants");
+        if(input!=null&&RuntimeHooks.hasMethod(input,"isKeyDown",1)){
+            Object l=RuntimeHooks.get(input,"MOUSE_BUTTON_LEFT"),r=RuntimeHooks.get(input,"MOUSE_BUTTON_RIGHT");
+            code=l instanceof Number&&code==((Number)l).intValue()?0:r instanceof Number&&code==((Number)r).intValue()?1:-1;
+        }
+        mouse(code,action);
+    }
     private static void prune(ArrayDeque<Long> q,long now){while(!q.isEmpty()&&now-q.peekFirst()>=1_000_000_000L)q.removeFirst();}
     public static int cps(boolean secondary){ArrayDeque<Long> q=secondary?right:left;prune(q,System.nanoTime());return q.size();}
     public static void paint(Object graphics){
@@ -51,13 +59,18 @@ public final class RuntimeHud {
         RuntimeUi.Painter p=RuntimeUi.PAINTERS.get(graphics.getClass());Object font=RuntimeHooks.get(RuntimeHooks.client,"font","textRenderer","field_1772");if(!p.valid()||font==null)return;
         for(String id:HudLayout.IDS){HudLayout.Element e=layout().elements.get(id);if(!editor&&(!e.enabled||e.opacity==0))continue;
             int x=e.left(id,width),y=e.top(id,height);double opacity=editor?Math.max(.3,e.opacity):e.opacity;
-            Object matrices=RuntimeHooks.callQuiet(graphics,new String[]{"getMatrices","pose","method_51448"});boolean pushed=false;
+            element(graphics,p,font,id,e,x,y,opacity,editor);
+            if(editor){int color=id.equals(selected)?0xFFFFFFFF:e.enabled?0x707E8995:0x707C5252;outline(p,graphics,x-2,y-2,e.width(id)+4,e.height(id)+4,color);}
+        }
+    }
+    private static void element(Object graphics,RuntimeUi.Painter p,Object font,String id,HudLayout.Element e,int x,int y,double opacity,boolean editor)throws Exception{
+            boolean oldShadow=p.shadows;p.shadows=e.shadow;Object matrices=RuntimeHooks.callQuiet(graphics,new String[]{"getMatrices","pose","method_51448"});boolean pushed=false;
             try{
                 if(matrices!=null){RuntimeHooks.call(matrices,new String[]{"push","pushMatrix","method_22903"});pushed=true;
                     try{RuntimeHooks.call(matrices,new String[]{"translate","method_22904"},(double)x,(double)y,0D);RuntimeHooks.call(matrices,new String[]{"scale","method_22905"},(float)e.scale,(float)e.scale,1F);}
                     catch(NoSuchMethodException modern){RuntimeHooks.call(matrices,new String[]{"translate"},(float)x,(float)y);RuntimeHooks.call(matrices,new String[]{"scale"},(float)e.scale,(float)e.scale);}
                 }
-                int ox=pushed?0:x,oy=pushed?0:y,bg=alpha(0xA0000000,opacity),fg=alpha(0xFFF5F6F8,opacity);
+                int ox=pushed?0:x,oy=pushed?0:y,bg=e.background?alpha(0xA0000000,opacity):0,fg=alpha(0xFF000000|e.color,opacity);
                 if(id.equals("keys"))keys(p,graphics,font,ox,oy,bg,fg,opacity,editor);
                 else{
                     p.fill(graphics,ox,oy,ox+HudLayout.baseWidth(id),oy+HudLayout.baseHeight(id),bg);
@@ -75,9 +88,12 @@ public final class RuntimeHud {
                         }
                     }
                 }
-            }finally{if(pushed)RuntimeHooks.call(matrices,new String[]{"pop","popMatrix","method_22909"});}
-            if(editor){int color=id.equals(selected)?0xFFFFFFFF:e.enabled?0x707E8995:0x707C5252;outline(p,graphics,x-2,y-2,e.width(id)+4,e.height(id)+4,color);}
-        }
+            }finally{p.shadows=oldShadow;if(pushed)RuntimeHooks.call(matrices,new String[]{"pop","popMatrix","method_22909"});}
+    }
+    static void preview(Object graphics,String id,int x,int y,int width,int height)throws Exception{
+        RuntimeUi.Painter p=RuntimeUi.PAINTERS.get(graphics.getClass());Object font=RuntimeHooks.get(RuntimeHooks.client,"font","textRenderer","field_1772");
+        HudLayout.Element original=layout().elements.get(id),e=new HudLayout.Element(0,0);e.scale=Math.min(original.scale,Math.min((width-12D)/HudLayout.baseWidth(id),(height-12D)/HudLayout.baseHeight(id)));e.opacity=original.opacity;e.background=original.background;e.shadow=original.shadow;e.color=original.color;
+        element(graphics,p,font,id,e,x+(width-e.width(id))/2,y+(height-e.height(id))/2,e.opacity,true);
     }
     private static void item(Object graphics,Object stack,int x,int y){
         try{RuntimeHooks.call(graphics,new String[]{"drawItem","renderItem","item","method_51427"},stack,x,y);}catch(Exception unavailable){RuntimeHooks.warn("hud-item-icons",unavailable);}

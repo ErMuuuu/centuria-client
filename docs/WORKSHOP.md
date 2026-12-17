@@ -4,9 +4,11 @@ Open **Right Shift** in a world, or **Esc → Client Features**. The original Mi
 
 ## Features and favorites
 
-Search by English/Turkish feature name or internal ID. The sidebar filters All, Favorites, Gameplay, HUD and Visuals. The small **+ / \*** control adds/removes a favorite without changing the feature itself. Favorites persist per modpack. **Keys** switches the feature cards to key assignment; Esc cancels capture and Backspace/Delete clears it. Right Shift remains reserved for opening Workshop, and Left Alt cannot become Zoom.
+Search by English/Turkish feature name or internal ID. The toolbar filters All, Favorites, Gameplay, HUD and Visuals; native text entry searches the cards. Each card has an original line icon, a separate **Options** action, an enabled/disabled status strip and a star for favorites. The left profile column stays available while navigating settings. Favorites persist per modpack. **Keys** switches the feature cards to key assignment; Esc cancels capture and Backspace/Delete clears it. Right Shift remains reserved for opening Workshop, and Left Alt cannot become Zoom.
 
-The original seven native feature toggles remain available. HUD cards toggle individual widgets; the **HUD editor** positions them. **Crosshair** and **Profiles** open their dedicated studios. Pages adapt to the current GUI size; Previous/Next controls keep small screens usable.
+Wide screens use a three-column card grid; narrower screens adapt to two or one columns. Mouse-wheel scrolling or Previous/Next changes pages. Rounded glass panels, native switches, live previews and real Minecraft sliders share one visual language across the studios.
+
+The original seven native feature toggles remain available. HUD cards toggle individual widgets. Their **Options** pages provide size/opacity sliders, background visibility, text colors/shadow and a direct link to edit that widget's position; the **HUD editor** positions them. **Crosshair** and **Profiles** open their dedicated studios. Pages adapt to the current GUI size; Previous/Next controls keep small screens usable.
 
 ## Crosshair Studio
 
@@ -35,7 +37,7 @@ HUD state remains in `config/centuria-hud.json`. Extended metrics are sampled fo
 
 **Profiles → Save new** captures the current HUD, crosshair, native feature toggles and their key assignments. Profiles are local to each pack, with a maximum of 24 entries and names of 1–40 characters. Select a profile to update/export/delete it, or press its **Apply** button. Overwrite and Delete require a second confirming click.
 
-**Presets** adds Centuria PvP, Survival and Minimal examples without replacing existing profiles. They are editable starting points; no automatic server-based switching is performed.
+The first open creates Centuria PvP, Survival and Minimal examples if no profile store exists. **Presets** adds missing examples without replacing existing profiles. They are editable starting points; no automatic server-based switching is performed.
 
 Import/Export uses Minecraft's bundled TinyFD native file chooser and a small JSON document. Import adds a new independent profile and does not activate it automatically. Export preserves existing files; choose a new filename. Only allowed settings are imported/exported: accounts, secure sessions, proxy addresses, JVM arguments, installed mod JARs, worlds and external paths are excluded. Switching a Workshop profile does not change the selected modpack or install/remove mods.
 
@@ -64,3 +66,18 @@ Portable regression checks cover old HUD migration, all widget drag/scale bounds
 
 
 Development validation on 17 December 2026: native Minecraft 1.21.1 tests passed search, favorites, key capture, all HUD samples (including actual equipment/effects), profile save/apply, malformed-destination preservation, drag/editor navigation and all four screens at 320×240. An isolated 26.3 / Fabric 0.20.1 world with the performance pack and e4mc passed Workshop/search, Crosshair Studio, presets, HUD editor and all extended metric adapters. Modrinth returned Fabric-compatible releases for all eight optional projects on both 1.21.1 and 26.3. These API checks establish availability, not a gameplay test of every optional mod together. Native file-picker interaction and voice/replay sessions are not part of the automated game fixture.
+
+
+## Design reference and development captures
+
+The structure was studied from the user-supplied Lunar mod-grid reference, [Lunar's current mod/HUD navigation](https://www.lunarclient.com/news/getting-started-with-lunar-client), [its per-feature appearance controls](https://www.lunarclient.com/news/how-to-use-the-waila-mod-on-lunar-client) and [Laby's consistent menu/theme system](https://laby.net/client/mods/user-interface). Centuria's code, icon drawings, profile controls, gold/mint palette and runtime adapters are original. The original Minecraft title menu and the crisp pause background remain intact.
+
+These are real 1280×800 development captures from an isolated Minecraft world with a synthetic identity; they are not screenshots of a published release. Small GUI layouts are independently checked at 320×240. The final color control also shows a live swatch.
+
+![Centuria feature cards and profile sidebar](images/workshop-features.png)
+
+![FPS appearance settings with native sliders and live preview](images/workshop-fps-options.png)
+
+![Crosshair Studio in the shared settings design](images/workshop-crosshair.png)
+
+![Local profiles and import/export controls](images/workshop-profiles.png)

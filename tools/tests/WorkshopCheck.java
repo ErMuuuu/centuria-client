@@ -35,8 +35,8 @@ public final class WorkshopCheck {
    Files.writeString(file,"broken JSON");rejects(()->new ProfileStore(file),"Malformed store preserved");require(Files.readString(file).equals("broken JSON"),"No silent overwrite on parse error");
    for(int w:new int[]{320,427,640,854,1280})for(int h:new int[]{240,267,360,480,800}){
     var l=new WorkbenchLayout(w,h);require(l.left>=0&&l.top>=0&&l.left+l.width<=w&&l.top+l.height<=h,"Panel in viewport");
-    require(l.sideY(7)+l.sideHeight()<l.footer,"Sidebar does not overlap footer");
-    for(int n=0;n<l.pageSize();n++)require(l.x(n)>=l.x&&l.x(n)+l.cardWidth<=l.left+l.width&&l.y(n)+48<=l.gridBottom,"Cards fit current page");
+    require(l.categoryY+18<=l.gridTop&&l.searchY+18<=l.gridTop,"Filters and search stay above card grid");
+    for(int n=0;n<l.pageSize();n++)require(l.x(n)>=l.x&&l.x(n)+l.cardWidth<=l.left+l.width&&l.y(n)+l.cardHeight<=l.gridBottom,"Cards fit current page");
    }
    System.out.println("PASS: "+checks+" profile/whitelist/migration/crosshair/responsive-workshop checks");
   }finally{try(var paths=Files.walk(root)){for(Path p:paths.sorted(Comparator.reverseOrder()).toList())Files.deleteIfExists(p);}}
