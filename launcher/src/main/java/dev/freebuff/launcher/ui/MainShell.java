@@ -64,6 +64,13 @@ public final class MainShell {
                      AccountStore accounts, ModpackManager modpacks,
                      ModrinthService modrinth, MinecraftLaunchEngine engine) {
         this.app=app;this.paths=paths;this.settings=settings;this.accounts=accounts;this.modpacks=modpacks;this.modrinth=modrinth;
+        engine.skinStudio(uuid -> javafx.application.Platform.runLater(() -> {
+            var account=accounts.accounts().stream().filter(a -> a.uuid.equals(uuid)).findFirst().orElse(null);
+            if(account==null)return;
+            accounts.setActive(account);
+            showAccountTab();
+            app.showForSkinStudio();
+        }));
         LauncherApp.windowPreferences(settings);
         LaunchService launches = new LaunchService(app, engine, accounts, modpacks);this.launches=launches;
 

@@ -135,6 +135,7 @@ public final class RuntimeHooks {
                 if(sprint!=null&&sneak!=null)hook("movement");
             }
             if(player!=null)nightVision();
+            RuntimeHud.tick(gameplay);
         }catch(Throwable failure){warn("tick",failure);}
     }
     private static boolean keyDown(Object binding,int glfw,int lwjgl,String sdl){

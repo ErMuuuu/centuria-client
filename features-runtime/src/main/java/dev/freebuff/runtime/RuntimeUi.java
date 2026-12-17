@@ -13,7 +13,7 @@ public final class RuntimeUi implements Opcodes {
     private static final Map<Object,Map<Object,Runnable>> legacyActions=new WeakHashMap<Object,Map<Object,Runnable>>();
     private static Class<?> generated;
     private static boolean customPainting;
-    private static final class MenuState {boolean bindings,mods;int page;String waiting,message="";}
+    private static final class MenuState {boolean bindings,mods,updates,hud;int page;String waiting,message="";}
     private static final Map<Object,MenuState> menus=new WeakHashMap<Object,MenuState>();
     private static MenuState menu(Object screen){MenuState state=menus.get(screen);if(state==null){state=new MenuState();menus.put(screen,state);}return state;}
     private static final Map<Object,Object[]> controls=new WeakHashMap<Object,Object[]>();
@@ -35,8 +35,19 @@ public final class RuntimeUi implements Opcodes {
         int y=Math.min(height-24,height/2+78);final WeakReference<Object> owner=new WeakReference<Object>(parent);
         button(parent,32000,width/2-102,y,204,20,"Centuria Features",new Runnable(){public void run(){try{Object screen=owner.get();if(screen!=null)openFeatures(screen);}catch(Throwable failure){RuntimeHooks.warn("features-screen",failure);}}});
     }
+    public static boolean openQuick(){
+        if(RuntimeHooks.legacy||RuntimeHooks.player==null||RuntimeHud.screen()!=null)return false;
+        try{openFeatures(null);return true;}catch(Exception failure){RuntimeHooks.warn("quick-panel",failure);return false;}
+    }
+    static void openHudEditor(Object parent)throws Exception{
+        if(generated==null)generated=screenClass();Object screen=generated.getConstructor(Object.class).newInstance(parent);menu(screen).hud=true;open(screen);
+    }
     static void openFeatures(Object parent)throws Exception{
         if(generated==null)generated=screenClass();Object screen=generated.getConstructor(Object.class).newInstance(parent);open(screen);
+    }
+    static void openUpdates(Object parent){
+        try{if(generated==null)generated=screenClass();Object screen=generated.getConstructor(Object.class).newInstance(parent);menu(screen).updates=true;open(screen);}
+        catch(Exception unavailable){RuntimeHooks.warn("pause-update-log",unavailable);}
     }
     static void openMods(Object parent){
         try{
@@ -47,12 +58,14 @@ public final class RuntimeUi implements Opcodes {
     }
     public static void populate(final Object screen){
         try{
+            if(menu(screen).hud){RuntimeHudEditor.populate(screen);return;}
+            if(menu(screen).updates){populateUpdates(screen);return;}
             if(menu(screen).mods){populateMods(screen);return;}
             legacyActions.remove(screen);
             int width=((Number)RuntimeHooks.get(screen,"field_22789","field_1230","width")).intValue();
             int height=((Number)RuntimeHooks.get(screen,"field_22790","field_1231","height")).intValue();
             FeatureMenuLayout layout=new FeatureMenuLayout(width,height);
-            final MenuState state=menu(screen);Object[] widgets=new Object[10];controls.put(screen,widgets);
+            final MenuState state=menu(screen);Object[] widgets=new Object[11];controls.put(screen,widgets);
             for(int i=0;i<FLAGS.length;i++){
                 final String flag=FLAGS[i],caption=TITLES[i];final Object[] holder=new Object[1];
                 int x=layout.x(i),y=layout.y(i);
@@ -60,6 +73,7 @@ public final class RuntimeUi implements Opcodes {
                 widgets[i]=holder[0];
             }
             final WeakReference<Object> owner=new WeakReference<Object>(screen);
+            if(!RuntimeHooks.legacy)widgets[10]=button(screen,32203,layout.x(7),layout.y(7),layout.cardWidth,layout.cardHeight,tr()?"HUD düzenleyicisi":"HUD editor",new Runnable(){public void run(){try{Object value=owner.get();if(value!=null){state.waiting=null;state.message="";openHudEditor(value);}}catch(Exception failure){RuntimeHooks.warn("hud-editor-open",failure);}}});
             widgets[7]=button(screen,32200,layout.left+layout.width-104,layout.footerY,92,24,tr()?"Tamam":"Done",new Runnable(){public void run(){Object value=owner.get();if(value!=null)back(value);}});
             widgets[8]=button(screen,32201,layout.left+12,layout.footerY,100,24,state.bindings?(tr()?"Özellikler":"Features"):(tr()?"Tuşlar":"Keybinds"),new Runnable(){public void run(){state.bindings=!state.bindings;state.waiting=null;state.message="";rebuild(screen);}});
             if(state.bindings)widgets[9]=button(screen,32202,layout.left+118,layout.footerY,52,24,tr()?"Sıfırla":"Reset",new Runnable(){public void run(){try{RuntimeBindings.reset();state.waiting=null;state.message=tr()?"Varsayılan tuşlar geri yüklendi.":"Default keys restored.";}catch(Exception failure){state.message=tr()?"Tuşlar kaydedilemedi.":"Could not save keys.";}}});
@@ -79,7 +93,7 @@ public final class RuntimeUi implements Opcodes {
         if(result==null){Class<?> literal=RuntimeHooks.type("net.minecraft.class_2585","net.minecraft.text.LiteralText","net.minecraft.network.chat.TextComponent");if(literal!=null)result=literal.getConstructor(String.class).newInstance(value);}
         if(result==null)throw new ReflectiveOperationException("No literal text factory");return result;
     }
-    public static Object title(){try{return text("Centuria Features");}catch(Exception failure){throw new IllegalStateException(failure);}}
+    public static Object title(){try{return text("Client Features");}catch(Exception failure){throw new IllegalStateException(failure);}}
     static Object button(Object screen,int id,int x,int y,int width,int height,String label,final Runnable action)throws Exception{
         Class<?> type=RuntimeHooks.legacy?RuntimeHooks.type("net.minecraft.class_356","net.minecraft.client.gui.widget.ButtonWidget"):RuntimeHooks.type("net.minecraft.class_4185","net.minecraft.client.gui.widget.ButtonWidget","net.minecraft.client.gui.components.Button");
         if(type==null)throw new ClassNotFoundException("Minecraft button widget");
@@ -129,7 +143,7 @@ public final class RuntimeUi implements Opcodes {
         else RuntimeHooks.call(button,new String[]{"method_25355","setMessage"},text(value));
     }
     public static boolean legacyClick(Object screen,Object button){Map<Object,Runnable> actions=legacyActions.get(screen);if(actions==null)return false;Runnable action=actions.get(button);if(action==null)return false;action.run();return true;}
-    public static void back(Object screen){try{Object parent=screen.getClass().getField("centuriaParent").get(screen);legacyActions.remove(screen);controls.remove(screen);menus.remove(screen);open(parent);}catch(Exception failure){RuntimeHooks.warn("screen-back",failure);}}
+    public static void back(Object screen){try{if(menu(screen).hud&&!RuntimeHudEditor.finish(screen))return;Object parent=screen.getClass().getField("centuriaParent").get(screen);legacyActions.remove(screen);controls.remove(screen);menus.remove(screen);open(parent);}catch(Exception failure){RuntimeHooks.warn("screen-back",failure);}}
     private static void open(Object screen)throws Exception{
         try{RuntimeHooks.call(RuntimeHooks.client,new String[]{"method_1507","method_2928","setScreen","displayGuiScreen"},screen);}
         catch(NoSuchMethodException shifted){RuntimeHooks.call(RuntimeHooks.get(RuntimeHooks.client,"gui"),new String[]{"setScreen"},screen);}
@@ -176,6 +190,8 @@ public final class RuntimeUi implements Opcodes {
     public static boolean paint(Object screen,Object graphics,int mouseX,int mouseY,float delta){
         try{
             if(graphics==null)return false;
+            if(menu(screen).hud)return RuntimeHudEditor.paint(screen,graphics,mouseX,mouseY);
+            if(menu(screen).updates)return paintUpdates(screen,graphics,mouseX,mouseY);
             if(menu(screen).mods)return paintMods(screen,graphics,mouseX,mouseY);
             int w=((Number)RuntimeHooks.get(screen,"field_22789","field_1230","width")).intValue(),h=((Number)RuntimeHooks.get(screen,"field_22790","field_1231","height")).intValue();
             Object font=RuntimeHooks.get(screen,"font","textRenderer","field_22793","field_1229");
@@ -185,7 +201,7 @@ public final class RuntimeUi implements Opcodes {
             p.fill(graphics,0,0,w,h,0xA5101419);p.fill(graphics,l.left+2,l.top+3,l.left+l.width+2,l.top+l.height+3,0x60000000);
             p.fill(graphics,l.left,l.top,l.left+l.width,l.top+l.height,0xF0181D23);p.fill(graphics,l.left,l.top,l.left+3,l.top+l.height,0xFFC3A878);
             p.text(graphics,font,"CENTURIA",l.left+14,l.top+12,0xFFC3A878);
-            if(h>=260){p.text(graphics,font,state.bindings?(tur?"Tuş atamaları":"Keybinds"):(tur?"Oyun içi özellikler":"In-game features"),l.left+14,l.top+28,0xFFF3F4F6);p.text(graphics,font,!state.message.isEmpty()?state.message:state.bindings?(state.waiting==null?(tur?"Bir özellik seç, ardından yeni tuşuna bas.":"Choose a feature, then press its new key."):(tur?"Yeni tuşa bas · Esc: iptal · Backspace: kaldır":"Press a key · Esc: cancel · Backspace: clear")):(tur?"Oyununu kendine göre ayarla.":"Make the game feel like yours."),l.left+14,l.top+43,0xFF929EAC);}
+            if(h>=260){p.text(graphics,font,state.bindings?(tur?"Tuş atamaları":"Keybinds"):(tur?"Client özellikleri":"Client Features"),l.left+14,l.top+28,0xFFF3F4F6);p.text(graphics,font,!state.message.isEmpty()?state.message:state.bindings?(state.waiting==null?(tur?"Bir özellik seç, ardından yeni tuşuna bas.":"Choose a feature, then press its new key."):(tur?"Yeni tuşa bas · Esc: iptal · Backspace: kaldır":"Press a key · Esc: cancel · Backspace: clear")):(tur?"Oyununu kendine göre ayarla.":"Make the game feel like yours."),l.left+14,l.top+43,0xFF929EAC);}
             else p.text(graphics,font,tur?"Özellikler":"Features",l.left+14,l.top+26,0xFFF3F4F6);
             for(int i=0;i<FLAGS.length;i++){
                 int x=l.x(i),y=l.y(i);boolean on=enabled(FLAGS[i]),hover=mouseX>=x&&mouseX<x+l.cardWidth&&mouseY>=y&&mouseY<y+l.cardHeight;
@@ -198,6 +214,11 @@ public final class RuntimeUi implements Opcodes {
                 if(l.cardHeight>=40)p.text(graphics,font,p.fit(font,state.bindings?(FLAGS[i].equals(state.waiting)?(tur?"Bir tuşa bas...":"Press a key..."):RuntimeBindings.label(FLAGS[i])):hint(i),l.cardWidth-18),x+10,y+28,0xFFA8B5C4);
                 int tx=x+l.cardWidth-31,cy=ty+4;if(!state.bindings){p.fill(graphics,tx,cy-4,tx+21,cy+4,on?0xFFC3A878:0xFF4A5665);p.fill(graphics,on?tx+14:tx+2,cy-2,on?tx+19:tx+7,cy+2,on?0xFF1A2028:0xFFCDD6DF);}else p.text(graphics,font,FLAGS[i].equals(state.waiting)?"...":">",tx+10,ty,0xFFC3A878);
             }
+            int hx=l.x(7),hy=l.y(7);boolean hudHover=mouseX>=hx&&mouseX<hx+l.cardWidth&&mouseY>=hy&&mouseY<hy+l.cardHeight;
+            boolean hudFocus=widgets!=null&&Boolean.TRUE.equals(RuntimeHooks.callQuiet(widgets[10],new String[]{"isFocused","method_25370"}));
+            p.fill(graphics,hx,hy,hx+l.cardWidth,hy+l.cardHeight,hudHover||hudFocus?0xB0434A54:0x90000000);
+            if(hudFocus)RuntimeHud.outline(p,graphics,hx,hy,l.cardWidth,l.cardHeight,0xFFFFFFFF);
+            p.text(graphics,font,p.fit(font,tur?"HUD düzenleyicisi":"HUD editor",l.cardWidth-20),hx+10,hy+Math.max(3,(l.cardHeight-8)/2),0xFFF4F6F8);
             int dx=l.left+l.width-104,dy=l.footerY;boolean over=mouseX>=dx&&mouseX<dx+92&&mouseY>=dy&&mouseY<dy+24;
             boolean focus=widgets!=null&&Boolean.TRUE.equals(RuntimeHooks.callQuiet(widgets[7],new String[]{"isFocused","method_25370"}));
             p.fill(graphics,dx,dy,dx+92,dy+24,over||focus?0xFFE1C491:0xFFC3A878);String done=tur?"Tamam":"Done";p.text(graphics,font,done,dx+(92-p.width(font,done))/2,dy+8,0xFF171C23);
@@ -207,6 +228,29 @@ public final class RuntimeUi implements Opcodes {
         }catch(Throwable failure){RuntimeHooks.warn("features-paint",failure);return false;}
     }
     private static final class ModEntry {final String name,version;ModEntry(String name,String version){this.name=name;this.version=version;}}
+    private static int updateRows(int height){return Math.max(1,(height-116)/13);}
+    private static void populateUpdates(final Object screen)throws Exception{
+        int width=((Number)RuntimeHooks.get(screen,"width","field_22789")).intValue(),height=((Number)RuntimeHooks.get(screen,"height","field_22790")).intValue();
+        final MenuState state=menu(screen);int left=(width-Math.min(520,width-24))/2,y=height-42;
+        final WeakReference<Object> owner=new WeakReference<Object>(screen);
+        button(screen,32500,left+12,y,64,24,tr()?"Önceki":"Previous",new Runnable(){public void run(){state.page=Math.max(0,state.page-1);}});
+        button(screen,32501,left+82,y,64,24,tr()?"Sonraki":"Next",new Runnable(){public void run(){state.page++;}});
+        button(screen,32502,width-left-84,y,72,24,tr()?"Geri":"Back",new Runnable(){public void run(){Object s=owner.get();if(s!=null)back(s);}});
+    }
+    private static boolean paintUpdates(Object screen,Object graphics,int mx,int my)throws Exception{
+        int w=((Number)RuntimeHooks.get(screen,"width","field_22789")).intValue(),h=((Number)RuntimeHooks.get(screen,"height","field_22790")).intValue();
+        Object font=RuntimeHooks.get(screen,"font","textRenderer","field_22793");Painter p=PAINTERS.get(graphics.getClass());if(!p.valid()||font==null)return false;
+        int pw=Math.min(520,w-24),left=(w-pw)/2,rows=updateRows(h);MenuState state=menu(screen);
+        String[] source=tr()?new String[]{"Centuria · HUD ve hızlı panel","FPS, CPS, ping ve tuşlar için sürüklenebilir HUD.","Boyut, opaklık ve konum her paket için kaydedilir.","Sağ Shift: Client Features ve HUD düzenleyicisi.","","Centuria · Yeni duraklatma menüsü","Bulanıklık yerine yarı saydam siyah arka plan.","Üç ana işlem, beyaz Centuria logosu ve canlı karakter.","Skin Studio, etkin özellikler ve tuş bağlantıları.","","v1.0.3 · Arayüz ve performans","Play, Mods, Modpacks ve Features aynı grupta.","Account ve Settings alt bölüme taşındı.","GitHub ve güncelleme günlüğü kısayolları eklendi.","Tema geçişleri hafifletildi; azaltılmış hareket desteği.","","v1.0.2","Çevrimdışı güncelleme günlüğü ve saydam oyun menüsü.","","v1.0.1","İndirme doğrulama ve kaynak kullanımı iyileştirmeleri."}:new String[]{"Centuria · HUD and quick panel","Draggable FPS, CPS, ping and keystrokes widgets.","Per-pack position, size and opacity settings.","Right Shift: Client Features and HUD editor.","","Centuria · New pause menu","Crisp world with a translucent black background.","Three primary actions, white logo and live character.","Skin Studio, enabled features and keybinds.","","v1.0.3 · Interface and performance","Play, Mods, Modpacks and Features grouped together.","Account and Settings moved to the bottom.","GitHub and update-log shortcuts added.","Lighter theme transitions and reduced-motion support.","","v1.0.2","Offline update history and translucent game menus.","","v1.0.1","Download verification and resource-use improvements."};
+        List<String> lines=new ArrayList<String>();
+        for(String line:source){String remaining=line;while(p.width(font,remaining)>pw-36){int cut=remaining.lastIndexOf(' ');while(cut>0&&p.width(font,remaining.substring(0,cut))>pw-36)cut=remaining.lastIndexOf(' ',cut-1);if(cut<=0)break;lines.add(remaining.substring(0,cut));remaining=remaining.substring(cut+1);}lines.add(remaining);}
+        int pages=Math.max(1,(lines.size()+rows-1)/rows);state.page=Math.min(state.page,pages-1);
+        p.fill(graphics,0,0,w,h,0xA5000000);p.fill(graphics,left,14,left+pw,h-12,0xB5181B20);
+        p.text(graphics,font,tr()?"GÜNCELLEME GÜNLÜĞÜ":"UPDATE LOG",left+16,29,0xFFFFFFFF);
+        p.text(graphics,font,(state.page+1)+" / "+pages,left+pw-44,29,0xFF9CA4B0);
+        for(int row=0;row<rows;row++){int index=state.page*rows+row;if(index>=lines.size())break;p.text(graphics,font,lines.get(index),left+16,55+row*13,0xFFDCE1E8);}
+        footer(p,graphics,font,left+12,h-42,64,tr()?"Önceki":"Previous",mx,my);footer(p,graphics,font,left+82,h-42,64,tr()?"Sonraki":"Next",mx,my);footer(p,graphics,font,w-left-84,h-42,72,tr()?"Geri":"Back",mx,my);return true;
+    }
     private static List<ModEntry> modEntries;
     private static List<ModEntry> installedMods(){
         if(modEntries!=null)return modEntries;
@@ -236,9 +280,9 @@ public final class RuntimeUi implements Opcodes {
         footer(p,graphics,font,left+12,height-42,72,tr()?"Önceki":"Previous",mx,my);footer(p,graphics,font,left+90,height-42,72,tr()?"Sonraki":"Next",mx,my);footer(p,graphics,font,left+pw-104,height-42,92,tr()?"Geri":"Back",mx,my);return true;
     }
     private static void footer(Painter p,Object g,Object font,int x,int y,int width,String text,int mx,int my)throws Exception{p.fill(g,x,y,x+width,y+24,mx>=x&&mx<x+width&&my>=y&&my<y+24?0xFF3C4857:0xFF28323D);p.text(g,font,text,x+(width-p.width(font,text))/2,y+8,0xFFDBE2EB);}
-    private static void rebuild(Object screen){try{if(RuntimeHooks.legacy){Object list=RuntimeHooks.get(screen,"field_1232","buttons","buttonList");if(list instanceof List)((List<?>)list).clear();}else RuntimeHooks.call(screen,new String[]{"clearWidgets","clearChildren","method_37067"});populate(screen);}catch(Exception failure){RuntimeHooks.warn("features-rebuild",failure);}}
+    static void rebuild(Object screen){try{if(RuntimeHooks.legacy){Object list=RuntimeHooks.get(screen,"field_1232","buttons","buttonList");if(list instanceof List)((List<?>)list).clear();}else RuntimeHooks.call(screen,new String[]{"clearWidgets","clearChildren","method_37067"});populate(screen);}catch(Exception failure){RuntimeHooks.warn("features-rebuild",failure);}}
     public static int eventKey(Object event){Object value=RuntimeHooks.callQuiet(event,new String[]{"key","keyCode","getKey"});return value instanceof Number?((Number)value).intValue():-1;}
-    public static boolean capture(Object screen,int raw){MenuState state=menu(screen);if(state.waiting==null)return false;String key=RuntimeBindings.fromRaw(raw);if("KEY_ESCAPE".equals(key)){state.waiting=null;state.message="";return true;}if("KEY_BACKSPACE".equals(key)||"KEY_DELETE".equals(key))key="UNBOUND";if("zoom".equals(state.waiting)&&"KEY_LALT".equals(key)){state.message=tr()?"Sol Alt pencere değiştirmek için ayrıldı.":"Left Alt is reserved for switching windows.";return true;}if(key==null){state.message=tr()?"Bir klavye tuşu seç.":"Choose a keyboard key.";return true;}try{if(RuntimeBindings.bind(state.waiting,key)){state.waiting=null;state.message=tr()?"Tuş kaydedildi.":"Key saved.";}else state.message=tr()?"Bu tuş başka bir özelliğe atanmış.":"That key is already assigned.";}catch(Exception failure){state.message=tr()?"Tuş kaydedilemedi.":"Could not save keys.";}return true;}
+    public static boolean capture(Object screen,int raw){MenuState state=menu(screen);if(state.hud)return RuntimeHudEditor.key(screen,raw);if(state.waiting==null)return false;String key=RuntimeBindings.fromRaw(raw);if("KEY_ESCAPE".equals(key)){state.waiting=null;state.message="";return true;}if("KEY_BACKSPACE".equals(key)||"KEY_DELETE".equals(key))key="UNBOUND";if("zoom".equals(state.waiting)&&"KEY_LALT".equals(key)){state.message=tr()?"Sol Alt pencere değiştirmek için ayrıldı.":"Left Alt is reserved for switching windows.";return true;}if(key==null){state.message=tr()?"Bir klavye tuşu seç.":"Choose a keyboard key.";return true;}try{if(RuntimeBindings.bind(state.waiting,key)){state.waiting=null;state.message=tr()?"Tuş kaydedildi.":"Key saved.";}else state.message=tr()?"Bu tuş başka bir özelliğe atanmış.":"That key is already assigned.";}catch(Exception failure){state.message=tr()?"Tuş kaydedilemedi.":"Could not save keys.";}return true;}
     static final ClassValue<Painter> PAINTERS=new ClassValue<Painter>(){protected Painter computeValue(Class<?> type){return new Painter(type);}};
     static final class Painter {
         final Method fill,text;private Method width;private Class<?> fontType;

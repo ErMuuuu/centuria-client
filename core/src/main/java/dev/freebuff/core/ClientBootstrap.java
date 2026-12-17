@@ -157,6 +157,10 @@ public final class ClientBootstrap {
             return;
         }
         if (glfwKey == this.clickGuiModule.openBind()) {
+            try {
+                Class<?> runtime=Class.forName("dev.freebuff.runtime.RuntimeUi");
+                if(Boolean.TRUE.equals(runtime.getMethod("openQuick").invoke(null)))return;
+            } catch (ReflectiveOperationException unavailable) { /* Standalone legacy adapters keep their original GUI. */ }
             this.ui().openClickGui();
             return;
         }

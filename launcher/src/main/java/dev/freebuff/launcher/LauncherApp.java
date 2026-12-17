@@ -164,6 +164,14 @@ public final class LauncherApp extends Application {
         });
     }
 
+    /** Explicit in-game request, independent of the automatic restore-on-exit preference. */
+    public void showForSkinStudio() {
+        Stage stage=primaryStage;if(stage==null)return;
+        minimizedForGame=false;
+        if(stage.isIconified()&&System.getProperty("os.name","").startsWith("Linux"))stage.hide();
+        stage.setIconified(false);stage.show();stage.toFront();stage.requestFocus();
+    }
+
     @Override
     public void stop() {
         if(skinWarmup!=null)skinWarmup.close();

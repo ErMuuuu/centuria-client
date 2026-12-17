@@ -30,6 +30,13 @@ public abstract class HudModule extends Module {
     protected float width = 40.0f;
     protected float height = 12.0f;
 
+    private static java.lang.reflect.Method runtimeOwner;
+    private static boolean runtimeChecked;
+    private boolean runtimeOwnsThisHud() {
+        if(!runtimeChecked){runtimeChecked=true;try{runtimeOwner=Class.forName("dev.freebuff.runtime.RuntimeHud").getMethod("ownsLegacyHud",String.class);}catch(ReflectiveOperationException absent){/* The standalone adapters retain their own HUD. */}}
+        if(runtimeOwner!=null)try{return Boolean.TRUE.equals(runtimeOwner.invoke(null,getName()));}catch(ReflectiveOperationException unavailable){return false;}
+        return false;
+    }
     private boolean dragging;
     private float dragOffsetX;
     private float dragOffsetY;
@@ -165,7 +172,7 @@ public abstract class HudModule extends Module {
 
     @Subscribe
     public void onRender2D(EventRender2D event) {
-        if (!this.isEnabled() || !this.hasContent()) {
+        if (!this.isEnabled() || !this.hasContent() || runtimeOwnsThisHud()) {
             return;
         }
         MinecraftAdapter mc = VersionProvider.isReady() ? VersionProvider.get() : null;
