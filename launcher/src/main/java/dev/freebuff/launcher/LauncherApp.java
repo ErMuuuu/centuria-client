@@ -120,6 +120,7 @@ public final class LauncherApp extends Application {
             windowPlacement=new dev.freebuff.launcher.ui.WindowPlacement(stage,settings);
             primaryStage = stage;
             stage.show();
+            invokeAsync(dev.freebuff.launcher.ui.DesktopRegistration::registerPortable);
 
             // The native caption bar must follow the app theme too; otherwise
             // a white strip sits above the dark UI.

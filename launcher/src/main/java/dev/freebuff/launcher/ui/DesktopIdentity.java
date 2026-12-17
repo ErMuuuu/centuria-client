@@ -21,7 +21,13 @@ public final class DesktopIdentity {
     }
     /** Run before GTK starts; no external programs or desktop settings are changed. */
     public static synchronized void beforeToolkit(){
-        if(!LINUX||prepared)return;prepared=true;
+        if(prepared)return;prepared=true;
+        if(System.getProperty("os.name", "").startsWith("Windows")){
+            try{com.sun.jna.platform.win32.Shell32.INSTANCE.SetCurrentProcessExplicitAppUserModelID(new com.sun.jna.WString(ID));}
+            catch(RuntimeException|LinkageError unavailable){LoggerFactory.getLogger(DesktopIdentity.class).warn("Could not set Windows taskbar identity");}
+            return;
+        }
+        if(!LINUX)return;
         try{Glib glib=Native.load("glib-2.0",Glib.class);glib.g_set_prgname(ID);glib.g_set_application_name(NAME);}
         catch(RuntimeException|LinkageError unavailable){LoggerFactory.getLogger(DesktopIdentity.class).warn("Could not set Linux application name");}
     }

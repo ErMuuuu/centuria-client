@@ -103,6 +103,10 @@ def main():
     shutil.copytree(app, staging / 'app')
     shutil.copy2(ROOT / 'LICENSE', staging / 'LICENSE')
     shutil.copytree(ROOT / 'docs/legal', staging / 'legal')
+    shutil.copy2(ROOT / 'tools/install-packaged-windows-shortcuts.ps1', staging / 'Install-Shortcuts.ps1')
+    (staging / 'Install-Shortcuts.cmd').write_text(
+        '@echo off\nsetlocal\npowershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0Install-Shortcuts.ps1" %*\n'
+        'if errorlevel 1 pause\n', encoding='utf-8')
     (staging / 'Start-Centuria.cmd').write_text(
         '@echo off\nsetlocal\ncd /d "%~dp0"\nset "_JPACKAGE_LAUNCHER="\n'
         'start "" "%~dp0app\\Centuria Launcher.exe" %*\n', encoding='utf-8')
@@ -111,7 +115,8 @@ def main():
         'Extract the entire ZIP to a permanent folder. Double-click Start-Centuria.cmd\n'
         'or app/Centuria Launcher.exe. Keep the complete app directory together.\n'
         'Windows 10/11 x64 required. Java is bundled; administrator rights are not required.\n'
-        'You can create a shortcut to app/Centuria Launcher.exe using Windows Explorer.\n'
+        'The first launch adds Centuria to your Start menu. Run Install-Shortcuts.cmd for a desktop shortcut too.\n'
+        'Pin Centuria Client from the Start menu to your taskbar. Rerun the helper after moving the folder.\n'
         'This build is unsigned. Publisher: Er_Mu1; support: erimu5460@gmail.com.\n'
         'No Minecraft files, accounts, tokens, worlds or developer caches are included.\n'
         'Sign in with your own licensed Java Edition account; initial downloads require internet.\n'

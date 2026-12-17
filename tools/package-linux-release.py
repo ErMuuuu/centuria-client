@@ -94,7 +94,7 @@ def main():
     (staging / 'README.txt').write_text(
         'CENTURIA CLIENT - Linux x86_64\n\n'
         'Extract the entire archive and run: bash ./Centuria-Client.sh\n'
-        'Optional application-menu/desktop shortcuts: bash ./Install-Shortcuts.sh\n'
+        'First launch registers the application menu entry; for desktop shortcuts: bash ./Install-Shortcuts.sh\n'
         'Keep the entire folder together; rerun shortcut installation after moving it.\n'
         'Java is bundled. No sudo is needed. The shortcut helper requires python3.\n'
         'System dependencies: GTK 3, X11/XWayland, OpenGL drivers, libsecret and a running\n'

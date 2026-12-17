@@ -14,11 +14,11 @@ apps.mkdir(parents=True,exist_ok=True)
 icon.parent.mkdir(parents=True,exist_ok=True)
 shutil.copyfile(root/'launcher/src/main/resources/images/centuria-logo.png',icon)
 def quote(value):
-    return '"'+str(value).replace('\\','\\\\').replace('"','\\"').replace('`','\\`').replace('$','\\$')+'"'
+    return '"'+str(value).replace('\\','\\\\').replace('"','\\"').replace('`','\\`').replace('$','\\$').replace('%','%%')+'"'
 entry='\n'.join([
     '[Desktop Entry]','Version=1.0','Type=Application','Name=Centuria Client',
     'Comment=Centuria Minecraft launcher',
-    'Exec='+quote(root/'start-linux.sh'),
+    'Exec=/usr/bin/bash '+quote(root/'start-linux.sh').replace('\\','\\\\'),
     'Path='+str(root),'Icon=CenturiaClient','Terminal=false',
     'Categories=Game;','StartupNotify=false','StartupWMClass=CenturiaClient','',
 ])

@@ -6,6 +6,10 @@ Windows portable releases are published in the same repository's [Releases](http
 
 The light/dark logos, Windows title bar and application icon use the same Centuria artwork as the Linux build. Installed launcher imports follow Windows application-data paths. Game runtimes are downloaded for the current operating system as needed. Minecraft requires the user's own licensed Microsoft account and internet access for initial downloads.
 
+## Start menu and taskbar
+
+In builds with desktop integration, the first portable launch registers **Centuria Client** in the current user's Start menu. Run `Install-Shortcuts.cmd` to add both Start menu and desktop shortcuts; pin the Start menu shortcut to the taskbar. No administrator privileges are required. The shortcut and native process share `CenturiaClient` as their AppUserModelID, so Windows can group the running window with its pinned shortcut. Keep the extracted folder in a permanent location; run the helper again after moving it. The existing 1.2.1 public ZIP predates this change.
+
 ## Build from source
 
 Install a 64-bit **JDK 21**, set `JAVA_HOME`, then run from the repository root:
