@@ -53,6 +53,12 @@ public final class UpdaterCheck {
         Path next=root.resolve("next"),previous=root.resolve("rollback");Files.createDirectory(next);Files.writeString(next.resolve("version"),"broken");boolean[] restored={false};
         reject(()->UpdateInstaller.apply(app,next,previous,()->false,()->restored[0]=Files.readString(app.resolve("version")).equals("new")),"Failed readiness triggers rollback");require(restored[0],"Previous image restarted after rollback");
         for(var e:snapshot.entrySet())require(e.getValue().equals(UpdateArchive.sha256(e.getKey())),"Account, pack and world bytes unchanged");
+        Path nested=app.resolve("user-data"),alias=root.resolve("data-alias");Files.createDirectories(nested);
+        try{
+            Files.createSymbolicLink(alias,nested);
+            UpdateService.Release release=new UpdateService.Release("1.2.0","linux-x86_64","fixture.tar.gz","a".repeat(64),"unused","b".repeat(40),1);
+            reject(()->service("","").prepare(release,new UpdateService.Installation(app,app.resolve("bin/Centuria Launcher"),false,false),alias,n->{}),"Linked data inside the app is refused before any download");
+        }catch(UnsupportedOperationException|java.nio.file.FileSystemException unavailable){System.out.println("SKIP: symbolic-link fixture is unavailable on this filesystem");}
         UpdateGate.beginLaunch();require(!UpdateGate.beginUpdate(),"Preparing game blocks updates");UpdateGate.endLaunch();require(UpdateGate.beginUpdate(),"Idle update reservation");reject(UpdateGate::beginLaunch,"Installing update blocks game launch");UpdateGate.cancelUpdate();
     }
     static void proxy(Path root)throws Exception{
