@@ -19,7 +19,7 @@ def quoted(value):
  # Escape the Exec argument first, then Desktop Entry string escapes.
  text=str(value).replace('\\','\\\\').replace('"','\\"').replace('`','\\`').replace('$','\\$').replace('%','%%')
  return escape('"'+text+'"')
-entry='\n'.join(['[Desktop Entry]','Version=1.0','Type=Application','Name=Centuria Client','Comment=Centuria Minecraft launcher','Exec=/usr/bin/bash '+quoted(root/'Centuria-Client.sh'),'Path='+escape(root),'Icon=CenturiaClient','Terminal=false','Categories=Game;','StartupNotify=false','StartupWMClass=CenturiaClient',''])
+entry='\n'.join(['[Desktop Entry]','Version=1.0','Type=Application','Name=Centuria Client','Comment=Centuria Minecraft launcher','Exec=/usr/bin/bash '+quoted(root/'Centuria-Client.sh'),'Path='+escape(root),'Icon='+str(icon).replace('\\','\\\\'),'Terminal=false','Categories=Game;','StartupNotify=false','StartupWMClass=CenturiaClient',''])
 registered=apps/'CenturiaClient.desktop';registered.write_text(entry,encoding='utf-8');registered.chmod(0o755)
 if shutil.which('desktop-file-validate'):subprocess.run(['desktop-file-validate',str(registered)],check=True)
 desktop=None
