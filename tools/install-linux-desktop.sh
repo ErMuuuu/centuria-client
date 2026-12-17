@@ -19,7 +19,7 @@ entry='\n'.join([
     '[Desktop Entry]','Version=1.0','Type=Application','Name=Centuria Client',
     'Comment=Centuria Minecraft launcher',
     'Exec=/usr/bin/bash '+quote(root/'start-linux.sh').replace('\\','\\\\'),
-    'Path='+str(root),'Icon=CenturiaClient','Terminal=false',
+    'Path='+str(root),'Icon='+str(icon).replace('\\','\\\\'),'Terminal=false',
     'Categories=Game;','StartupNotify=false','StartupWMClass=CenturiaClient','',
 ])
 registered=apps/'CenturiaClient.desktop'

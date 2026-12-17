@@ -24,6 +24,10 @@ with tempfile.TemporaryDirectory(prefix='centuria-desktop-') as temporary:
     assert entry.is_file()
     assert not (home / 'Desktop/Centuria Client.desktop').exists(), 'Menu-only launch wrote a desktop shortcut'
     assert 'StartupWMClass=CenturiaClient\n' in entry.read_text()
+    # A direct icon path bypasses stale Qt/theme-name caches in running docks.
+    icon = next(line[5:] for line in entry.read_text().splitlines() if line.startswith('Icon='))
+    assert Path(icon).is_absolute() and Path(icon).is_file()
+    assert Path(icon).read_bytes() == (package / 'centuria.png').read_bytes()
     subprocess.run(['desktop-file-validate', str(entry)], check=True)
     subprocess.run(['gio', 'launch', str(entry), 'desktop-argument'], env=env, check=True, stdout=subprocess.DEVNULL)
     import time
