@@ -58,6 +58,8 @@ public final class UpdaterCheck {
     static void proxy(Path root)throws Exception{
         LauncherPaths paths=new LauncherPaths(root.resolve("settings"));new GameProxy(GameProxy.Type.SOCKS5,"example.com",1080).save(paths);require(GameProxy.load(paths).equals(new GameProxy(GameProxy.Type.SOCKS5,"example.com",1080)),"Proxy persistence round trip");
         reject(()->new GameProxy(GameProxy.Type.HTTP,"http://example.com",80),"Proxy expects host only");reject(()->new GameProxy(GameProxy.Type.SOCKS5,"example.com",65536),"Invalid proxy port");
+        require(dev.freebuff.launcher.ui.LaunchService.failureKey(new IOException("proxy.fabricRequired")).equals("proxy.fabricRequired"),"Unsupported pack shows the actionable proxy error");
+        require(dev.freebuff.launcher.ui.LaunchService.failureKey(new IOException("proxy.invalid")).equals("proxy.invalid"),"Corrupt settings show the actionable proxy error");
         Files.writeString(paths.root().resolve("game-proxy.json"),"broken");reject(()->GameProxy.load(paths),"Corrupt proxy setting must not silently connect directly");
     }
     interface Task {void run()throws Exception;}

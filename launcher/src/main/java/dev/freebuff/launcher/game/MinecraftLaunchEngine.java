@@ -129,7 +129,7 @@ public final class MinecraftLaunchEngine {
         boolean fabricPack=usesFabric(modpack);
         dev.freebuff.launcher.config.GameProxy proxy=dev.freebuff.launcher.config.GameProxy.load(paths);
         if(proxy.type()!=dev.freebuff.launcher.config.GameProxy.Type.OFF&&!fabricPack)
-            throw new IOException(dev.freebuff.launcher.ui.Lang.tr("proxy.fabricRequired"));
+            throw new IOException("proxy.fabricRequired");
         stages.accept(LaunchProgress.stage(LaunchProgress.Stage.MINECRAFT));
         progress.accept("Resolving Minecraft " + modpack.mcVersion);
         JsonObject versionJson = this.manifest.versionJson(modpack.mcVersion);
