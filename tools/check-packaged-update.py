@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import stat
 import subprocess
 import tarfile
 import tempfile
@@ -73,8 +74,20 @@ def main():
                 print(path, path.read_text(errors='replace')[-10000:], flush=True)
         raise
     else:
-        time.sleep(1)  # allow native Windows handles to close before removing the owned fixture
-        shutil.rmtree(work)
+        def remove_readonly(function, path, error):
+            # jpackage marks some native launchers read-only. Only this owned fixture is changed.
+            if not isinstance(error[1], PermissionError):
+                raise error[1]
+            os.chmod(path, stat.S_IREAD | stat.S_IWRITE)
+            function(path)
+        for attempt in range(20):
+            try:
+                shutil.rmtree(work, onerror=remove_readonly)
+                break
+            except PermissionError:
+                if attempt == 19:
+                    raise
+                time.sleep(0.5)
 
 if __name__ == '__main__':
     main()
