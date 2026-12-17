@@ -1,4 +1,4 @@
-# Launcher updates and game proxy (1.2.0 development)
+# Launcher updates and game proxy (1.2.0)
 
 ## Updates
 
