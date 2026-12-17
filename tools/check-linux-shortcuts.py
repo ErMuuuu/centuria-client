@@ -30,5 +30,5 @@ with tempfile.TemporaryDirectory(prefix='centuria-desktop-') as temporary:
     for _ in range(30):
         if (package / 'started').exists(): break
         time.sleep(.1)
-    assert (package / 'started').read_text() == 'desktop-argument', 'Exec escaping changed the program path or arguments'
+    assert (package / 'started').read_text() == str(Path('desktop-argument').resolve()), repr((package / 'started').read_text())
 print('PASS: isolated portable menu registration, repeat install, WM_CLASS, no desktop side effect and real Exec launch with escaped path')

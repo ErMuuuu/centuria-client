@@ -23,7 +23,7 @@ public final class DesktopIdentity {
     public static synchronized void beforeToolkit(){
         if(prepared)return;prepared=true;
         if(System.getProperty("os.name", "").startsWith("Windows")){
-            try{com.sun.jna.platform.win32.Shell32.INSTANCE.SetCurrentProcessExplicitAppUserModelID(new com.sun.jna.WString(ID));}
+            try{com.sun.jna.platform.win32.COM.COMUtils.checkRC(com.sun.jna.platform.win32.Shell32.INSTANCE.SetCurrentProcessExplicitAppUserModelID(new com.sun.jna.WString(ID)));}
             catch(RuntimeException|LinkageError unavailable){LoggerFactory.getLogger(DesktopIdentity.class).warn("Could not set Windows taskbar identity");}
             return;
         }
