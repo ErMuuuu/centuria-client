@@ -299,7 +299,7 @@ tasks.named('processResources') {
 sourceSets {
     regression {
         java.srcDir rootProject.file('tools/tests')
-        java.include 'GameUiBridgeCheck.java', 'DpapiTokenStoreCheck.java', 'UpdaterCheck.java', 'PackagedUpdateCheck.java'
+        java.include 'GameUiBridgeCheck.java', 'DpapiTokenStoreCheck.java', 'UpdaterCheck.java', 'PackagedUpdateCheck.java', 'DesktopIdentityCheck.java'
         compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
         runtimeClasspath += output + sourceSets.main.runtimeClasspath
     }
@@ -339,3 +339,11 @@ tasks.register('checkPackagedUpdater', Exec) {
             '--version', rootProject.version.toString(), '--classpath-file', classpathFile.absolutePath)
     }
 }
+
+// Verify the native process identity, not just the Java constant.
+tasks.register('checkDesktopIdentity', JavaExec) {
+    dependsOn tasks.named('regressionClasses')
+    classpath = sourceSets.regression.runtimeClasspath
+    mainClass = 'DesktopIdentityCheck'
+}
+tasks.named('check') { dependsOn 'checkDesktopIdentity' }

@@ -46,13 +46,15 @@ jobs:
       - name: Install desktop test dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y libgtk-3-0 libsecret-1-0 xvfb xdotool
+          sudo apt-get install -y libgtk-3-0 libsecret-1-0 xvfb xdotool desktop-file-utils libglib2.0-bin
       - name: Build Linux application and bundled runtime
         run: |
           [[ "$APP_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           bash tools/build-linux.sh "-PappVersion=$APP_VERSION"
       - name: Validate settings geometry, HUD persistence and local bridge
         run: ./gradlew :features-runtime:check :launcher:check --configure-on-demand --console=plain
+      - name: Verify application-menu registration and escaped paths
+        run: python3 tools/check-linux-shortcuts.py
       - name: Verify native self-update and data preservation
         run: xvfb-run -a ./gradlew :launcher:checkPackagedUpdater --configure-on-demand --console=plain
       - name: Validate and package only application files

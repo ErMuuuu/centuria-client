@@ -4,11 +4,15 @@ Windows and Linux are first-class Centuria platforms. Conventional Linux desktop
 
 ```sh
 bash ./Centuria-Client.sh
-# Optional application-menu/desktop shortcuts:
+# Install application-menu/desktop shortcuts:
 bash ./Install-Shortcuts.sh
 ```
 
 The portable package includes Java. GTK 3, X11/XWayland, a working OpenGL driver, libsecret and a running Secret Service provider are system dependencies. Local validation uses CachyOS/Hyprland; release startup is also checked with Xvfb on an Ubuntu runner. Other distribution environments remain to be validated; this is not a claim that every distribution has already passed testing. Use the separate NixOS runtime on NixOS. ARM and 32-bit packages are not supplied.
+
+## Application menu and dock
+
+In builds with desktop integration, launching the full portable package registers the current user's application-menu entry automatically. `Install-Shortcuts.sh` also adds a desktop shortcut. The desktop-file ID, icon name and native GTK window class are all `CenturiaClient`; search for **Centuria Client** in your application launcher and pin it using your desktop's menu. Source builds use `bash tools/install-linux-desktop.sh`. After moving the folder, start it once or rerun the helper. Existing 1.2.1 public archives require running their shortcut helper manually. Registration does not change accounts or game data. Development and isolated data-root launches skip automatic registration; `-Dcenturia.desktopIntegration=false` also disables it.
 
 ## Distribution compatibility
 

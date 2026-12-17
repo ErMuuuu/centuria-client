@@ -82,6 +82,9 @@ jobs:
       - name: Validate and package only application files
         shell: pwsh
         run: python tools/package-windows-release.py --version $env:APP_VERSION
+      - name: Verify Start menu shortcut and taskbar identity
+        shell: pwsh
+        run: ./tools/check-windows-shortcuts.ps1 -Package (Join-Path $PWD "launcher/build/Centuria-Client-$env:APP_VERSION-windows-x86_64")
       - name: Verify packaged application opens in both themes
         shell: pwsh
         run: |
