@@ -3,17 +3,17 @@
 # Centuria Client
 
 <p>
-  <a href="https://github.com/ErMuuuu/centuria-client/releases/download/v1.2.2/Centuria-Client-1.2.2-windows-x86_64.zip"><img src="docs/images/download-windows.svg" alt="Download for Windows x86_64" width="280"></a>
-  <a href="https://github.com/ErMuuuu/centuria-client/releases/download/v1.2.2/Centuria-Client-1.2.2-linux-x86_64.tar.gz"><img src="docs/images/download-linux.svg" alt="Download for Linux x86_64" width="280"></a>
+  <a href="https://github.com/ErMuuuu/centuria-client/releases/download/v1.3.0/Centuria-Client-1.3.0-windows-x86_64.zip"><img src="docs/images/download-windows.svg" alt="Download for Windows x86_64" width="280"></a>
+  <a href="https://github.com/ErMuuuu/centuria-client/releases/download/v1.3.0/Centuria-Client-1.3.0-linux-x86_64.tar.gz"><img src="docs/images/download-linux.svg" alt="Download for Linux x86_64" width="280"></a>
 </p>
 
-**1.2.2 · Java included · Windows, Linux and NixOS**
+**1.3.0 · Java included · Windows, Linux and NixOS**
 
-[Release notes and checksums](https://github.com/ErMuuuu/centuria-client/releases/tag/v1.2.2) · [Windows setup](docs/WINDOWS.md) · [Linux setup](docs/LINUX.md) · [NixOS setup](docs/NIXOS.md) · [Report a bug](https://github.com/ErMuuuu/centuria-client/issues/new?template=bug-report.yml)
+[Release notes and checksums](https://github.com/ErMuuuu/centuria-client/releases/tag/v1.3.0) · [Windows setup](docs/WINDOWS.md) · [Linux setup](docs/LINUX.md) · [NixOS setup](docs/NIXOS.md) · [Report a bug](https://github.com/ErMuuuu/centuria-client/issues/new?template=bug-report.yml)
 
 **NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.**
 
-**A cross-platform Minecraft: Java Edition launcher/client for Windows and Linux. A dedicated NixOS compatibility archive is available in the shared 1.2.2 release.**
+**A cross-platform Minecraft: Java Edition launcher/client for Windows and Linux. A dedicated NixOS compatibility archive is available in the shared 1.3.0 release.**
 
 Windows and Linux are first-class platforms, with their downloads and the separate NixOS archive published together in the same release. The project remains in development.
 Publisher and maintainer: **Er_Mu1**. Support/contact: **https://discord.com/users/896627881655042069**.
@@ -30,12 +30,12 @@ Originally created by **Er_Mu1**. Centuria's original code and assets are open s
 
 | Platform | Availability | Verification |
 | --- | --- | --- |
-| Windows 10/11 **x64** | [Portable Windows ZIP](https://github.com/ErMuuuu/centuria-client/releases/tag/v1.2.2), Java included; [instructions](docs/WINDOWS.md). **Windows 11 recommended.** | Windows CI build, proxy/update regressions, native self-update with data preservation and packaged light/dark startup passed. Windows 10/11 consumer installations and real-account gameplay still need testing. |
-| Linux **x86_64** — conventional glibc distributions | [Portable Linux archive](https://github.com/ErMuuuu/centuria-client/releases/tag/v1.2.2), Java included; [instructions](docs/LINUX.md). | Locally checked on **CachyOS/Hyprland**; native self-update/data preservation and light/dark startup are also checked on an Ubuntu CI runner with Xvfb. Distribution coverage beyond these environments remains to be verified. NixOS uses the separate runtime below. |
-| NixOS **x86_64** | [Portable NixOS archive](https://github.com/ErMuuuu/centuria-client/releases/download/v1.2.2/Centuria-Client-1.2.2-nixos-x86_64.tar.gz), Java included; [instructions](docs/NIXOS.md). | Pinned Nix FHS build and packaged light/dark startup passed in release CI; native-library/child-Java checks also passed locally on CachyOS. A booted NixOS desktop/GPU/keyring/gameplay session remains unverified. |
+| Windows 10/11 **x64** | [Portable Windows ZIP](https://github.com/ErMuuuu/centuria-client/releases/tag/v1.3.0), Java included; [instructions](docs/WINDOWS.md). **Windows 11 recommended.** | Windows CI build, proxy/update regressions, native self-update with data preservation and packaged light/dark startup passed. Windows 10/11 consumer installations and real-account gameplay still need testing. |
+| Linux **x86_64** — conventional glibc distributions | [Portable Linux archive](https://github.com/ErMuuuu/centuria-client/releases/tag/v1.3.0), Java included; [instructions](docs/LINUX.md). | Locally checked on **CachyOS/Hyprland**; native self-update/data preservation and light/dark startup are also checked on an Ubuntu CI runner with Xvfb. Distribution coverage beyond these environments remains to be verified. NixOS uses the separate runtime below. |
+| NixOS **x86_64** | [Portable NixOS archive](https://github.com/ErMuuuu/centuria-client/releases/download/v1.3.0/Centuria-Client-1.3.0-nixos-x86_64.tar.gz), Java included; [instructions](docs/NIXOS.md). | Pinned Nix FHS build and packaged light/dark startup passed in release CI; native-library/child-Java checks also passed locally on CachyOS. A booted NixOS desktop/GPU/keyring/gameplay session remains unverified. |
 | macOS, ARM64, 32-bit systems | No supported public build at present. | Not verified; platform-related code alone does not establish support. |
 
-**Windows:** Extract the entire ZIP and open `Start-Centuria.cmd` or `app/Centuria Launcher.exe`. **Linux:** Extract the entire archive and run `bash ./Centuria-Client.sh`; optional shortcuts are installed with `bash ./Install-Shortcuts.sh`. **NixOS:** Extract the separate archive and run `bash ./Centuria-Client.sh`; optional shortcuts use `bash ./Centuria-Client.sh --install-shortcuts`. All three packages include Java. The Windows build is unsigned. The shared [1.2.2 release](https://github.com/ErMuuuu/centuria-client/releases/tag/v1.2.2) includes Windows, Linux and NixOS, matching dependency sources and checksums.
+**Windows:** Extract the entire ZIP and open `Start-Centuria.cmd` or `app/Centuria Launcher.exe`. **Linux:** Extract the entire archive and run `bash ./Centuria-Client.sh`; optional shortcuts are installed with `bash ./Install-Shortcuts.sh`. **NixOS:** Extract the separate archive and run `bash ./Centuria-Client.sh`; optional shortcuts use `bash ./Centuria-Client.sh --install-shortcuts`. All three packages include Java. The Windows build is unsigned. The shared [1.3.0 release](https://github.com/ErMuuuu/centuria-client/releases/tag/v1.3.0) includes Windows, Linux and NixOS, matching dependency sources and checksums.
 
 **Recommended setup:**
 
@@ -43,7 +43,7 @@ Originally created by **Er_Mu1**. Centuria's original code and assets are open s
 - Use current graphics drivers and an SSD where possible. Minecraft version, mods, shaders and resource packs determine the actual CPU/GPU, memory and disk requirements; Centuria has no separately benchmarked hardware minimum. Check the [official Java Edition requirements](https://www.minecraft.net/en-us/article/minecraft-java-edition-system-requirements) for your game version.
 - Start with Centuria's **automatic RAM allocation** and leave memory for the operating system. Do not allocate all system RAM to Minecraft; see [Minecraft's memory-allocation guidance](https://help.minecraft.net/hc/en-us/articles/39083573916941).
 - Linux targets conventional glibc desktops plus NixOS through its [separate pinned runtime](docs/NIXOS.md), subject to the native runtime requirements. The current archive is for **x86_64 glibc-based desktops**; musl-only systems need a compatible runtime environment and have not been validated.
-- On Linux, install **GTK 3**, graphics/OpenGL drivers, **X11/XWayland**, **libsecret** and a running **Secret Service keyring** for remembered Microsoft sessions. Current development builds can instead keep a verified session only in memory; sign in again after closing the launcher. Older published packages still require the keyring. Building from source requires **JDK 21** on either platform. The launcher selects/downloads game Java runtimes separately when needed.
+- On Linux, install **GTK 3**, graphics/OpenGL drivers, **X11/XWayland**, **libsecret** and a running **Secret Service keyring** for remembered Microsoft sessions. Centuria 1.3.0 can instead keep a verified session only in memory; sign in again after closing the launcher. Older published packages still require the keyring. Building from source requires **JDK 21** on either platform. The launcher selects/downloads game Java runtimes separately when needed.
 - Internet is required for Microsoft sign-in and initial game/mod downloads; playing requires your own valid **Minecraft: Java Edition** entitlement. No game files or account credentials are supplied.
 
 These are development builds. A successful launcher startup is not a guarantee for every loader, Minecraft version, modpack or graphics driver; real-account sign-in and gameplay are not part of the Windows CI checks.
@@ -80,12 +80,24 @@ Actual **1.2.0** JavaFX launcher captures at 1280×800, taken on CachyOS/Hyprlan
 | **Migration from other launchers** | Discover packs from Modrinth, Prism/MultiMC/PolyMC, CurseForge, ATLauncher, Lunar, Badlion and compatible Minecraft profiles. Choose what to copy once; imported packs remain independent. Proprietary cosmetics and closed client features are not converted. [Details](docs/LAUNCHER-MIGRATION.md). |
 | **Loader identities and version choices** | Colored loader badges and version-aware choices for Fabric, Forge, NeoForge, Quilt and historical loaders. Some legacy paths require complete local profiles, agents or patches. The catalogue includes 1.8.9–26.3 and historical versions; each loader has its own compatible range. [Catalogue and limits](docs/LOADER-CATALOG.md). |
 | **Built-in in-game controls** | Per-pack zoom, freelook, toggle sprint/sneak, fullbright, night vision and no hurt camera on supported Fabric paths. Default zoom is **hold C**; Left Alt is excluded. Extra features such as dynamic lighting and 3D skin layers resolve compatible third-party mods. Follow the rules of the server you join. |
-| **Workshop, crosshair and profiles (development)** | Right Shift or pause → Client Features opens search, favorites and categories. Customize the crosshair, arrange 15 HUD widgets with group selection/alignment/undo and save/share local profiles. Opt in to exact server-specific profile switching with automatic return on disconnect. Added optional launcher cards cover maps, replay, voice and inventory/chat tools. [Controls and compatibility](docs/WORKSHOP.md). Public 1.2.2 packages predate this development change. |
+| **Workshop, crosshair and profiles** | Right Shift or pause → Client Features opens search, favorites and categories. Customize the crosshair, arrange 15 HUD widgets with group selection/alignment/undo and save/share local profiles. Opt in to exact server-specific profile switching with automatic return on disconnect. Added optional launcher cards cover maps, replay, voice and inventory/chat tools. [Controls and compatibility](docs/WORKSHOP.md). |
 | **Pause menu and themed settings** | A crisp, translucent Esc menu with three centered actions, white logo, enabled-feature/keybind list, live player preview and launcher Skin Studio shortcut. Related settings, mod and feature screens retain Centuria styling on supported modern Fabric versions, with native save/quit and settings actions. [Screen coverage](docs/ESC-UI.md). |
 | **Desktop comfort** | Light/dark themes with a dust dissolve, offline update history, publisher GitHub link, subtle click and toggle transitions, reduced-motion controls, automatic RAM allocation, window preferences and optional Discord Rich Presence, disabled by default for new installations. |
-| **Privacy controls** | OS-protected account sessions, expanded log redaction, skin-history opt-out and confirmation before account/local-skin removal. No account credentials or Minecraft files are included in this repository. [Security review and limits](docs/TOKEN-SECURITY.md). |
+| **Privacy controls** | OS-protected or clearly marked memory-only Microsoft sessions, expanded log redaction, skin-history opt-out and confirmation before account/local-skin removal. No account credentials or Minecraft files are included in this repository. [Security review and limits](docs/TOKEN-SECURITY.md). |
 
 Centuria's custom in-game runtime remains **Fabric-specific**. Loader launch paths do not mean that Centuria's zoom, HUD or menu styling runs on every loader. Local demo captures and synthetic checks do not establish real-account gameplay compatibility for every version or device.
+
+## 1.3.0: Centuria Workshop
+
+Features now use an icon-card grid with smooth scrolling, search, categories and favorites. Customize a four-shape crosshair, arrange 15 symbolic HUD widgets, Shift-select and align groups, and undo/redo the last 50 edits. Save/import/export profiles or link them to exact multiplayer servers, with automatic return to the previous setup on disconnect or after an interrupted session.
+
+Microsoft sign-in and game ownership remain required. A missing/locked credential store can now use a clearly marked memory-only session; sign in again after fully closing the launcher. Secure persistence remains preferred when available. Optional launcher integrations add maps, replay, proximity voice and inventory/chat tools for compatible packs. The pause menu includes the white Centuria logo and wordmark.
+
+![Symbolic HUD widgets](docs/images/hud-symbols.png)
+
+[Feature menu and settings captures](docs/WORKSHOP.md) · [White pause branding](docs/images/pause-white-logo.png) · [1.3.0 release notes](docs/RELEASE-1.3.0.md)
+
+**Updating from 1.2.x:** close Minecraft and choose **Download and restart** in a writable portable Windows/Linux installation. Existing accounts, settings, profiles, modpacks and worlds remain at the current data root. NixOS and system-managed installations use manual/package-manager updates.
 
 ## 1.2.2: application menu and taskbar
 
@@ -121,7 +133,7 @@ The **1.0.3 release** simplifies the sidebar: Play, Mods, Modpacks and Features 
 
 Version **1.0.2** introduced the offline update log, publisher GitHub link and translucent in-game pause menu. [1.0.2 release notes](docs/RELEASE-1.0.2.md).
 
-Version **1.0.1** introduced bounded HTTP transfers, safer staged replacements, client/asset cache verification, guarded feature toggles and smaller preview/metadata caches. [Security and resource review — 14 December 2026](docs/SECURITY-OPTIMIZATION-2026-12-14.md). The download buttons point to the published 1.2.2 packages after Windows, Linux and separate Nix FHS validation, packaged light/dark startup checks and uploaded asset-digest verification passed.
+Version **1.0.1** introduced bounded HTTP transfers, safer staged replacements, client/asset cache verification, guarded feature toggles and smaller preview/metadata caches. [Security and resource review — 14 December 2026](docs/SECURITY-OPTIMIZATION-2026-12-14.md). The download buttons point to the published 1.3.0 packages after Windows, Linux and separate Nix FHS validation, packaged light/dark startup checks and uploaded asset-digest verification passed.
 
 - **Zoom:** corrected the Minecraft 26.3 FOV/input path, prevented double zoom with Zoomify and removed Left Alt so Alt+Tab does not trigger zoom.
 - **Inventory and chest input:** stopped physical Shift/Ctrl state from injecting sneak/sprint while screens are open; native Shift-click item transfer remains available.

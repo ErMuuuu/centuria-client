@@ -82,11 +82,11 @@ Portable regression checks cover old HUD migration, all widget drag/scale bounds
 Development validation on 17 December 2026: native Minecraft 1.21.1 tests passed search, favorites, key capture, all HUD samples (including actual equipment/effects), profile save/apply, malformed-destination preservation, drag/editor navigation and all four screens at 320×240. An isolated 26.3 / Fabric 0.20.1 world with the performance pack and e4mc passed Workshop/search, Crosshair Studio, presets, HUD editor and all extended metric adapters. Modrinth returned Fabric-compatible releases for all eight optional projects on both 1.21.1 and 26.3. These API checks establish availability, not a gameplay test of every optional mod together. Native file-picker interaction and voice/replay sessions are not part of the automated game fixture.
 
 
-## Design reference and development captures
+## Design reference and native captures
 
 The structure was studied from the user-supplied Lunar mod-grid reference, [Lunar's current mod/HUD navigation](https://www.lunarclient.com/news/getting-started-with-lunar-client), [its per-feature appearance controls](https://www.lunarclient.com/news/how-to-use-the-waila-mod-on-lunar-client) and [Laby's consistent menu/theme system](https://laby.net/client/mods/user-interface). Centuria's code, icon drawings, profile controls, gold/mint palette and runtime adapters are original. The original Minecraft title menu and the crisp pause background remain intact.
 
-These are real 1280×800 development captures from an isolated Minecraft world with a synthetic identity; they are not screenshots of a published release. Small GUI layouts are independently checked at 320×240. The final color control also shows a live swatch.
+These are real 1280×800 native captures from an isolated Minecraft world with a synthetic identity; they demonstrate the interface included in 1.3.0. Small GUI layouts are independently checked at 320×240. The final color control also shows a live swatch.
 
 ![Centuria feature cards and profile sidebar](images/workshop-features.png)
 

@@ -1,6 +1,6 @@
 # Centuria Client — Privacy Statement
 
-Updated: 13 December 2026
+Updated: 19 December 2026
 Publisher: Er_Mu1
 Contact: erimu5460@gmail.com
 

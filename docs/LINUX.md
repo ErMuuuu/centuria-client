@@ -1,6 +1,6 @@
 # Centuria on Linux
 
-Windows and Linux are first-class Centuria platforms. Conventional Linux desktops use the portable archive below; NixOS uses the [separate pinned compatibility package](NIXOS.md) included in the 1.2.2 release. Package architecture and native runtime requirements still apply. Public x86_64 packages are published alongside Windows in the [1.2.2 release](https://github.com/ErMuuuu/centuria-client/releases/tag/v1.2.2). Extract the entire archive, then run:
+Windows and Linux are first-class Centuria platforms. Conventional Linux desktops use the portable archive below; NixOS uses the [separate pinned compatibility package](NIXOS.md) included in the 1.3.0 release. Package architecture and native runtime requirements still apply. Public x86_64 packages are published alongside Windows in the [1.3.0 release](https://github.com/ErMuuuu/centuria-client/releases/tag/v1.3.0). Extract the entire archive, then run:
 
 ```sh
 bash ./Centuria-Client.sh
@@ -8,7 +8,7 @@ bash ./Centuria-Client.sh
 bash ./Install-Shortcuts.sh
 ```
 
-The portable package includes Java. GTK 3, X11/XWayland, a working OpenGL driver, libsecret and a running Secret Service provider are system dependencies. Local validation uses CachyOS/Hyprland; release startup is also checked with Xvfb on an Ubuntu runner. Other distribution environments remain to be validated; this is not a claim that every distribution has already passed testing. Use the separate NixOS runtime on NixOS. ARM and 32-bit packages are not supplied.
+The portable package includes Java. GTK 3, X11/XWayland, a working OpenGL driver, libsecret and an unlocked Secret Service provider enable remembered account sessions. Without them, a verified Microsoft session can stay in memory until the launcher closes; GTK 3, X11/XWayland and graphics drivers are still needed. Local validation uses CachyOS/Hyprland; release startup is also checked with Xvfb on an Ubuntu runner. Other distribution environments remain to be validated; this is not a claim that every distribution has already passed testing. Use the separate NixOS runtime on NixOS. ARM and 32-bit packages are not supplied.
 
 ## Application menu and dock
 
@@ -52,4 +52,4 @@ References: [libsecret store](https://gnome.pages.gitlab.gnome.org/libsecret/fun
 
 ## Updating from 1.1.0 or earlier
 
-Install 1.2.2 manually once; earlier binaries do not contain the updater. Writable portable Windows/Linux app images can then use **Download and restart**. System-managed and separate NixOS FHS installations use manual/package-manager updates. Account sessions, settings, modpacks and worlds remain at the existing data root. See [updates and proxy](UPDATES-AND-PROXY.md).
+Users of 1.1.0 or earlier should install 1.3.0 manually once. Versions 1.2.x already include the updater. Writable portable Windows/Linux app images can then use **Download and restart**. System-managed and separate NixOS FHS installations use manual/package-manager updates. Account sessions, settings, modpacks and worlds remain at the existing data root. See [updates and proxy](UPDATES-AND-PROXY.md).
