@@ -41,8 +41,8 @@ public final class ServerProfileStore {
             try{host=InetAddress.getByName(host).getHostAddress().toLowerCase(Locale.ROOT);if(host.indexOf(':')<0)ipv6=false;}catch(UnknownHostException invalid){throw new IllegalArgumentException("Invalid IPv6 server",invalid);}
         }else{
             int colon=raw.indexOf(':');if(colon>=0){if(colon!=raw.lastIndexOf(':'))throw new IllegalArgumentException("Wrap IPv6 addresses in brackets");host=raw.substring(0,colon);port=raw.substring(colon+1);}else host=raw;
-            if(host.endsWith("."))host=host.substring(0,host.length()-1);host=IDN.toASCII(host,IDN.USE_STD3_ASCII_RULES).toLowerCase(Locale.ROOT);
-            if(host.isEmpty()||host.length()>253)throw new IllegalArgumentException("Invalid server hostname");
+            host=IDN.toASCII(host,IDN.USE_STD3_ASCII_RULES).toLowerCase(Locale.ROOT);if(host.endsWith("."))host=host.substring(0,host.length()-1);
+            if(host.isEmpty()||host.endsWith(".")||host.contains("..")||host.length()>253)throw new IllegalArgumentException("Invalid server hostname");
         }
         if(!port.matches("[0-9]{1,5}"))throw new IllegalArgumentException("Invalid server port");int number=Integer.parseInt(port);if(number<1||number>65535)throw new IllegalArgumentException("Invalid server port");
         return (ipv6?"["+host+"]":host)+":"+number;
