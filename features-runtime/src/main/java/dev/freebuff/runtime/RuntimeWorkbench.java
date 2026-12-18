@@ -19,11 +19,12 @@ public final class RuntimeWorkbench {
         Control(Object widget,String label,int x,int y,int w,int h,boolean selected){this.widget=new WeakReference<Object>(widget);this.label=label;this.x=x;this.y=y;this.w=w;this.h=h;this.selected=selected;}
     }
     private static final class State {
-        WeakReference<Object> owner;String option="fps";String mode="features",category="all",query="",name="",waiting,selected,confirmDelete,message="";
+        WeakReference<Object> owner;String option="fps";String mode="features",category="all",query="",name="",waiting,selected,confirmDelete,message="",serverLabel="";
         int page,totalPages=1;boolean bindings,busy,focusInput,sliderDirty;Object input;WorkbenchLayout layout;
         final List<Control> controls=new ArrayList<Control>();final List<String> visible=new ArrayList<String>();final List<JsonObject> profiles=new ArrayList<JsonObject>();
     }
     private static State state(Object screen){State s=states.get(screen);if(s==null){s=new State();s.owner=new WeakReference<Object>(screen);states.put(screen,s);}return s;}
+    static boolean open(Object screen){return states.containsKey(screen);}
     static void configure(Object screen,String mode){state(screen).mode=mode;}
     private static String t(String en,String tr){return RuntimeUi.tr()?tr:en;}
     private static void refresh(State s){Object screen=s.owner.get();if(screen!=null)RuntimeUi.rebuild(screen);}
@@ -33,7 +34,7 @@ public final class RuntimeWorkbench {
         try{
             if(!Files.exists(RuntimeProfiles.directory().resolve("centuria-profiles.json")))try{presets(s);s.message="";}catch(Exception unavailable){error(s,unavailable);}
             populateChrome(s);
-            if(s.mode.equals("features"))populateFeatures(s);else if(s.mode.equals("crosshair"))populateCrosshair(s);else if(s.mode.equals("options"))populateOptions(s);else populateProfiles(s);
+            if(s.mode.equals("features"))populateFeatures(s);else if(s.mode.equals("crosshair"))populateCrosshair(s);else if(s.mode.equals("options"))populateOptions(s);else if(s.mode.equals("servers"))populateServers(s);else populateProfiles(s);
         }catch(Exception unavailable){error(s,unavailable);}
         button(s,l.left+l.width-27,l.top+10,18,18,"X",false,new Runnable(){public void run(){RuntimeUi.back(s.owner.get());}}).role="close";
         button(s,l.x+l.content-60,l.footer,60,18,t("Done","Tamam"),true,new Runnable(){public void run(){flushSliders(s);RuntimeUi.back(s.owner.get());}}).role="primary";
@@ -41,14 +42,15 @@ public final class RuntimeWorkbench {
     private static void populateChrome(final State s)throws Exception{
         final WorkbenchLayout l=s.layout;int tabW=l.width<410?43:62,tabX=l.left+Math.max(l.side+12, l.width/2-tabW*3/2);
         for(int i=0;i<3;i++){final int tab=i;String label=i==0?t("Features","Özellikler"):i==1?t("Keys","Tuşlar"):t("Profiles","Profiller");
-            button(s,tabX+i*(tabW+4),l.top+10,tabW,18,label,i==2?s.mode.equals("profiles"):i==1?s.bindings:!s.mode.equals("profiles")&&!s.bindings,new Runnable(){public void run(){if(!flushSliders(s))return;s.page=0;s.waiting=null;s.message="";s.mode=tab==2?"profiles":"features";s.bindings=tab==1;s.category="all";refresh(s);}}).role="tab";
+            button(s,tabX+i*(tabW+4),l.top+10,tabW,18,label,i==2?(s.mode.equals("profiles")||s.mode.equals("servers")):i==1?(!s.mode.equals("profiles")&&!s.mode.equals("servers")&&s.bindings):!s.mode.equals("profiles")&&!s.mode.equals("servers")&&!s.bindings,new Runnable(){public void run(){if(!flushSliders(s))return;s.page=0;s.waiting=null;s.message="";s.mode=tab==2?"profiles":"features";s.bindings=tab==1;s.category="all";refresh(s);}}).role="tab";
         }
-        int y=l.top+61,count=Math.max(1,(l.footer-y-45)/25);List<JsonObject> saved=new ArrayList<JsonObject>();try{saved=RuntimeProfiles.store().list();}catch(Exception invalid){error(s,invalid);}
+        int y=l.top+61,count=Math.max(1,(l.footer-y-68)/25);List<JsonObject> saved=new ArrayList<JsonObject>();try{saved=RuntimeProfiles.store().list();}catch(Exception invalid){error(s,invalid);}
         for(int i=0;i<Math.min(count,saved.size());i++){
             final JsonObject profile=saved.get(i);final String id=profile.get("id").getAsString();
-            Control c=button(s,l.left+8,y+i*25,l.side-5,22,profile.get("name").getAsString(),id.equals(s.selected),new Runnable(){public void run(){try{RuntimeProfiles.apply(profile);s.selected=id;s.name=profile.get("name").getAsString();s.message=t("Profile applied","Profil uygulandı");refresh(s);}catch(Exception e){error(s,e);}}});c.role="profile";
+            Control c=button(s,l.left+8,y+i*25,l.side-5,22,profile.get("name").getAsString(),id.equals(s.selected),new Runnable(){public void run(){try{if(!flushSliders(s))return;RuntimeProfiles.apply(profile);s.selected=id;s.name=profile.get("name").getAsString();s.message=t("Profile applied","Profil uygulandı");refresh(s);}catch(Exception e){error(s,e);}}});c.role="profile";
         }
-        button(s,l.left+8,l.footer-23,l.side-5,19,t("Save profile","Profil kaydet"),false,new Runnable(){public void run(){s.mode="profiles";s.page=0;s.name="";s.focusInput=true;refresh(s);}}).role="subtle";
+        button(s,l.left+8,l.footer-46,l.side-5,19,t("Server profiles","Sunucu profilleri"),s.mode.equals("servers"),new Runnable(){public void run(){if(!flushSliders(s))return;s.mode="servers";s.page=0;refresh(s);}}).role="subtle";
+        button(s,l.left+8,l.footer-23,l.side-5,19,t("Save profile","Profil kaydet"),false,new Runnable(){public void run(){if(!flushSliders(s))return;s.mode="profiles";s.page=0;s.name="";s.focusInput=true;refresh(s);}}).role="subtle";
         button(s,l.left+8,l.footer,l.side-5,18,t("HUD editor","HUD düzenle"),false,new Runnable(){public void run(){try{if(!flushSliders(s))return;RuntimeUi.openHudEditor(s.owner.get());}catch(Exception e){error(s,e);}}}).role="primary";
     }
     private static Control button(final State s,int x,int y,int w,int h,String label,boolean selected,final Runnable action)throws Exception{
@@ -118,7 +120,7 @@ public final class RuntimeWorkbench {
             if(setting==0){button(s,l.x,y,fw,29,t("Enabled: ","Etkin: ")+(enabled(id)?t("On","Açık"):t("Off","Kapalı")),enabled(id),new Runnable(){public void run(){toggle(s,id);}}).role="switch";}
             else if(flag(id)){button(s,l.x,y,fw,29,t("Keybind: ","Tuş: ")+RuntimeBindings.label(id),false,new Runnable(){public void run(){s.waiting=id;s.message=t("Press a key · Backspace clears","Bir tuşa bas · Backspace kaldırır");}}).role="choice";}
             else if(setting==1||setting==2)slider(s,setting==1?"hud.scale":"hud.opacity",l.x,y,fw);
-            else if(setting==6)button(s,l.x,y,fw,29,t("Edit position","Konumu düzenle"),false,new Runnable(){public void run(){try{RuntimeUi.openHudEditorFor(s.owner.get(),id);}catch(Exception e){error(s,e);}}}).role="primary";
+            else if(setting==6)button(s,l.x,y,fw,29,t("Edit position","Konumu düzenle"),false,new Runnable(){public void run(){try{if(!flushSliders(s))return;RuntimeUi.openHudEditorFor(s.owner.get(),id);}catch(Exception e){error(s,e);}}}).role="primary";
             else{final HudLayout.Element e=RuntimeHud.layout().elements.get(id);String label=setting==3?t("Background: ","Arka plan: ")+(e.background?t("On","Açık"):t("Off","Kapalı")):setting==4?t("Text color","Yazı rengi"):t("Text shadow: ","Yazı gölgesi: ")+(e.shadow?t("On","Açık"):t("Off","Kapalı"));
                 Control control=button(s,l.x,y,fw,29,label,setting==3?e.background:setting==5&&e.shadow,new Runnable(){public void run(){if(setting==3)e.background=!e.background;else if(setting==5)e.shadow=!e.shadow;else{int index=0;for(int n=0;n<CrosshairSettings.COLORS.length;n++)if(CrosshairSettings.COLORS[n]==e.color)index=n;e.color=CrosshairSettings.COLORS[(index+1)%CrosshairSettings.COLORS.length];}if(!RuntimeHud.save())s.message=t("Could not save HUD","HUD kaydedilemedi");refresh(s);}});control.role=setting==4?"color":"switch";
             }
@@ -155,16 +157,26 @@ public final class RuntimeWorkbench {
         for(int i=0;i<rows&&s.page*rows+i<s.profiles.size();i++){
             final JsonObject profile=s.profiles.get(s.page*rows+i);final String id=profile.get("id").getAsString();int y=l.gridTop+52+i*34;
             button(s,l.x,y,l.content-59,29,profile.get("name").getAsString(),id.equals(s.selected),new Runnable(){public void run(){s.selected=id;s.name=profile.get("name").getAsString();s.confirmDelete=null;refresh(s);}});
-            button(s,l.x+l.content-55,y,55,29,t("Apply","Uygula"),false,new Runnable(){public void run(){try{RuntimeProfiles.apply(profile);s.selected=id;s.message=t("Profile applied","Profil uygulandı");refresh(s);}catch(Exception e){error(s,e);}}});
+            button(s,l.x+l.content-55,y,55,29,t("Apply","Uygula"),false,new Runnable(){public void run(){try{if(!flushSliders(s))return;RuntimeProfiles.apply(profile);s.selected=id;s.message=t("Profile applied","Profil uygulandı");refresh(s);}catch(Exception e){error(s,e);}}});
         }
         pager(s,pages);
+    }
+    private static void populateServers(final State s)throws Exception{
+        final WorkbenchLayout l=s.layout;s.serverLabel=RuntimeServerProfiles.linkedName();int half=(l.content-4)/2;
+        button(s,l.x,l.gridTop,half,20,t("Link selected here","Seçileni buraya bağla"),false,new Runnable(){public void run(){try{selected(s);RuntimeServerProfiles.bind(s.selected);s.message=RuntimeServerProfiles.status();refresh(s);}catch(Exception e){error(s,e);}}});
+        button(s,l.x+half+4,l.gridTop,l.content-half-4,20,t("Unlink server","Sunucu bağını kaldır"),false,new Runnable(){public void run(){try{RuntimeServerProfiles.unbind();s.message=RuntimeServerProfiles.status();refresh(s);}catch(Exception e){error(s,e);}}});
+        s.profiles.clear();s.profiles.addAll(RuntimeProfiles.store().list());int rows=Math.max(1,(l.gridBottom-l.gridTop-48)/34),pages=Math.max(1,(s.profiles.size()+rows-1)/rows);s.page=Math.min(s.page,pages-1);
+        for(int i=0;i<rows&&s.page*rows+i<s.profiles.size();i++){
+            final JsonObject profile=s.profiles.get(s.page*rows+i);final String id=profile.get("id").getAsString();
+            button(s,l.x,l.gridTop+48+i*34,l.content,29,profile.get("name").getAsString(),id.equals(s.selected),new Runnable(){public void run(){s.selected=id;refresh(s);}});
+        }pager(s,pages);
     }
     private static JsonObject selected(State s)throws Exception{for(JsonObject p:RuntimeProfiles.store().list())if(p.get("id").getAsString().equals(s.selected))return p;throw new IllegalArgumentException(t("Select a profile first","Önce bir profil seç"));}
     private static void profileAction(final State s,int action){try{
         switch(action){
             case 0:s.selected=RuntimeProfiles.store().add(RuntimeProfiles.snapshot(s.name));s.message=t("Profile saved","Profil kaydedildi");break;
             case 1:JsonObject current=selected(s);if(!("replace:"+s.selected).equals(s.confirmDelete)){s.confirmDelete="replace:"+s.selected;s.message=t("Click Overwrite again to confirm","Onay için Üzerine yaz'a tekrar bas");refresh(s);return;}RuntimeProfiles.store().replace(s.selected,RuntimeProfiles.snapshot(s.name));s.confirmDelete=null;s.message=t("Profile updated","Profil güncellendi");break;
-            case 2:selected(s);if(!s.selected.equals(s.confirmDelete)){s.confirmDelete=s.selected;s.message=t("Click Delete again to confirm","Onay için Sil'e tekrar bas");refresh(s);return;}RuntimeProfiles.store().remove(s.selected);s.selected=null;s.confirmDelete=null;s.message=t("Profile deleted","Profil silindi");break;
+            case 2:selected(s);if(!s.selected.equals(s.confirmDelete)){s.confirmDelete=s.selected;s.message=t("Click Delete again to confirm","Onay için Sil'e tekrar bas");refresh(s);return;}RuntimeProfiles.store().remove(s.selected);RuntimeServerProfiles.links().removeProfile(s.selected);s.selected=null;s.confirmDelete=null;s.message=t("Profile deleted","Profil silindi");break;
             case 3:pick(s,false);return;
             case 4:selected(s);pick(s,true);return;
             case 5:presets(s);break;
@@ -230,6 +242,10 @@ public final class RuntimeWorkbench {
         }else if(s.mode.equals("profiles")){
             WorkshopPaint.panel(p,graphics,l.x,l.categoryY,l.content,20,0x70080F15,0x455B6C76);if(s.name.isEmpty())p.text(graphics,font,t("Name your profile...","Profiline isim ver..."),l.x+7,l.categoryY+6,0xFF82939E);
             if(s.input!=null)RuntimeHooks.callQuiet(s.input,new String[]{"render","method_25394","extractRenderState"},graphics,mx,my,delta);
+
+        }else if(s.mode.equals("servers")){
+            p.text(graphics,font,p.fit(font,t("Server profiles","Sunucu profilleri"),l.content),l.x,l.categoryY+5,WorkshopPaint.TEXT);
+            p.text(graphics,font,p.fit(font,s.serverLabel,l.content),l.x,l.gridTop+28,0xFF93A0AE);
         }else{
             p.text(graphics,font,p.fit(font,(s.mode.equals("crosshair")?t("Crosshair Studio","Nişangâh Stüdyosu"):title(s.option)),l.content-6),l.x,l.categoryY+5,WorkshopPaint.TEXT);
             preview(s,p,graphics,font);

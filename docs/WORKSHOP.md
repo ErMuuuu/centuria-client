@@ -29,7 +29,9 @@ The original four widgets keep their existing positions, scales, opacity and vis
 
 Armor uses native item icons and remaining/maximum durability; items below 10% durability use a warning color. Item textures remain provided by the user's game/resource packs.
 
-In the HUD editor, Previous/Next selects among all widgets. Drag to position; arrow keys move one GUI pixel. Size ranges from 50–250%; opacity from 0–100%. Grid mode snaps dragging to 8 GUI pixels. Hide controls frees the inspector area. Reset changes only the selected widget. Disabled/transparent elements stay available as editable previews. A failed save is displayed and requires an explicit unsaved exit.
+In the HUD editor, Previous/Next selects among all widgets. Drag to position; arrow keys move one GUI pixel. Size ranges from 50–250%; opacity from 0–100%. Grid mode snaps dragging to 8 GUI pixels. **Align** adds magnetic alignment to screen edges/center and enabled widgets within five GUI pixels; mint guide lines show the target during movement. Disable Align to position freely. **Shift-click** adds/removes widgets from the selection; dragging a selected widget moves the group while retaining spacing and clamping the group to the viewport. **Select all / Ctrl+A** selects enabled widgets. Arrow keys move the selection by one GUI pixel, or ten with Shift.
+
+**Undo / Ctrl+Z** and **Redo / Ctrl+Y / Ctrl+Shift+Z** restore the last 50 editor changes, including complete drags and group size/opacity/visibility/reset changes. Selection changes are not edits; a click without movement creates no history. New edits clear redo. History lasts for the current editor session. Hide controls frees the inspector area. Reset changes only the selected widgets. Disabled/transparent elements stay available as editable previews. A failed save is displayed and requires an explicit unsaved exit.
 
 HUD state remains in `config/centuria-hud.json`. Extended metrics are sampled four times per second when needed; disabled extended widgets do not cause inventory/effect sampling unless the editor is open.
 
@@ -37,11 +39,21 @@ HUD state remains in `config/centuria-hud.json`. Extended metrics are sampled fo
 
 **Profiles → Save new** captures the current HUD, crosshair, native feature toggles and their key assignments. Profiles are local to each pack, with a maximum of 24 entries and names of 1–40 characters. Select a profile to update/export/delete it, or press its **Apply** button. Overwrite and Delete require a second confirming click.
 
-The first open creates Centuria PvP, Survival and Minimal examples if no profile store exists. **Presets** adds missing examples without replacing existing profiles. They are editable starting points; no automatic server-based switching is performed.
+The first open creates Centuria PvP, Survival and Minimal examples if no profile store exists. **Presets** adds missing examples without replacing existing profiles. They are editable starting points; automatic server switching is opt-in through the Server profiles page.
 
 Import/Export uses Minecraft's bundled TinyFD native file chooser and a small JSON document. Import adds a new independent profile and does not activate it automatically. Export preserves existing files; choose a new filename. Only allowed settings are imported/exported: accounts, secure sessions, proxy addresses, JVM arguments, installed mod JARs, worlds and external paths are excluded. Switching a Workshop profile does not change the selected modpack or install/remove mods.
 
 Applying a profile validates all three destination files before writing. Replacement uses staged atomic writes and rolls back already-written files if a later write fails. Corrupt files are preserved for repair. Profile storage is `config/centuria-profiles.json`; favorites use `config/centuria-workbench.json`.
+
+## Server profiles
+
+While connected to a multiplayer server, open **Workshop → Server profiles**, select a saved profile in the main list and choose **Link selected here**. The association takes effect on the next connection. **Unlink server** removes the association and keeps the current settings. The page shows the current association; singleplayer worlds cannot be linked.
+
+Matching uses the exact normalized hostname and port, including the default 25565. Hostname case, a trailing dot and IPv6 spelling are normalized locally; there are no wildcard matches, SRV lookups or extra network requests. Different ports and subdomains remain separate. Links are local per pack, limited to 128, stored in `config/centuria-server-profiles.json` and excluded from shared profile exports.
+
+A linked profile applies once per connection, after entering the world. It does not repeatedly override edits or reapply on respawn. An open Workshop/HUD editor defers automatic switching. Disconnecting restores the complete configuration from before joining; unlinked servers and singleplayer retain that configuration. To keep changed settings in the named server profile, explicitly overwrite that profile before leaving.
+
+Before applying, a validated return snapshot is atomically saved to `config/centuria-server-return.json`. If the game closes/crashes while connected, the next startup restores that snapshot before further automatic switching. Successful return or explicit unlink removes the checkpoint. Broken link/return/settings files are preserved and reported rather than silently replaced. Profile deletion removes its server links. No accounts, worlds, installed mods or proxy settings are part of these operations.
 
 ## Optional launcher integrations
 

@@ -137,6 +137,7 @@ public final class RuntimeHooks {
                 if(sprint!=null&&sneak!=null)hook("movement");
             }
             if(player!=null)nightVision();
+            RuntimeServerProfiles.tick();
             RuntimeHud.tick(gameplay);
         }catch(Throwable failure){warn("tick",failure);}
     }
