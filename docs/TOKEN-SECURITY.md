@@ -28,3 +28,11 @@ JVM strings cannot reliably be zeroed; clearing byte buffers does not prove ever
 ## Follow-up — 14 December 2026
 
 The [security and resource review](SECURITY-OPTIMIZATION-2026-12-14.md) reran the synthetic authentication/redaction and isolated native Linux storage checks. The shared non-auth HTTP helper now bounds complete response bodies, refuses credential-bearing cross-origin redirects and emits sanitized transfer errors. Custom-skin fallback logging no longer includes its source URL/path. These changes do not remove the same-user/mod trust boundary described above.
+
+## Development update — 18 December 2026
+
+Secure storage is now optional for a verified Microsoft session. `SessionTokenStore` uses the existing libsecret/DPAPI store when available, and otherwise retains the authenticated refresh state only in the launcher process. The account screen marks this as session-only and explains that closing the launcher requires signing in again. No plaintext credential file is introduced. Cached state is reverified through the existing official backend before each launch; ownership/profile checks, expiry, client-ID checks and revocation gates are unchanged. A new process cannot use a session-only account's public metadata to launch.
+
+Temporary sessions do not repeatedly retry a failing vault on refresh. Sign-out clears their memory even if the unavailable vault cannot be reached; the separate Forget operation remains strict and reports inaccessible persistent credentials instead of claiming they were erased. Previously stored secrets may require unlocking the OS store to erase. Byte buffers are copied and cleared on replacement/removal; the JVM memory limits in the trust-boundary section still apply.
+
+Validation: 53 synthetic authentication/localization checks passed, covering unavailable stores, mandatory ownership, per-launch refresh, sign-out, strict erasure, changed identity/client ID, new-process login requirements and an in-flight refresh/sign-out race. Real JavaFX checks passed for the EN/TR Account Manager recovery button and the temporary-session badge/explanation. Existing bridge and updater/data-preservation checks passed. No real Microsoft credentials were used in these tests.

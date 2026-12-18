@@ -34,6 +34,7 @@ public final class AccountView extends VBox {
         if(login.getParent() instanceof Pane old)old.getChildren().remove(login);
         body.getChildren().clear();cards.getChildren().clear();headerActions.getChildren().clear();
         boolean empty=store.accounts().isEmpty();count.setText(Integer.toString(store.accounts().size()));count.setVisible(!empty);count.setManaged(!empty);
+        status.setText(store.accounts().stream().anyMatch(a->store.auth().temporarySession(a.uuid))?Lang.tr("auth.sessionOnly.help"):"");
         if(empty){
             body.setAlignment(Pos.CENTER);Lang.bind(login,"auth.signIn");login.getStyleClass().setAll("button","install-button","account-connect-button");login.setGraphic(microsoftMark(18));
             if(studio!=null)studio.setAccount(null);

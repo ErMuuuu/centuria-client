@@ -299,7 +299,7 @@ tasks.named('processResources') {
 sourceSets {
     regression {
         java.srcDir rootProject.file('tools/tests')
-        java.include 'GameUiBridgeCheck.java', 'DpapiTokenStoreCheck.java', 'UpdaterCheck.java', 'PackagedUpdateCheck.java', 'DesktopIdentityCheck.java'
+        java.include 'GameUiBridgeCheck.java', 'DpapiTokenStoreCheck.java', 'UpdaterCheck.java', 'PackagedUpdateCheck.java', 'DesktopIdentityCheck.java', 'SessionOnlyAuthCheck.java'
         compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
         runtimeClasspath += output + sourceSets.main.runtimeClasspath
     }
@@ -347,3 +347,11 @@ tasks.register('checkDesktopIdentity', JavaExec) {
     mainClass = 'DesktopIdentityCheck'
 }
 tasks.named('check') { dependsOn 'checkDesktopIdentity' }
+
+// Official authentication remains mandatory even when the OS credential vault is unavailable.
+tasks.register('checkSessionOnlyAuth', JavaExec) {
+    dependsOn tasks.named('regressionClasses')
+    classpath = sourceSets.regression.runtimeClasspath
+    mainClass = 'dev.freebuff.launcher.auth.SessionOnlyAuthCheck'
+}
+tasks.named('check') { dependsOn 'checkSessionOnlyAuth' }

@@ -47,7 +47,7 @@ public final class AccountStore {
     public void signOut(MicrosoftAccount account)throws AuthException{auth.signOut(account.uuid);accounts.remove(account);if(account.equals(active.get()))active.set(accounts.isEmpty()?null:accounts.get(0));save();}
     /** Worker-side revocation/erasure followed by an FX-thread metadata commit. */
     public Runnable prepareForget(MicrosoftAccount account)throws java.io.IOException{
-        auth.signOut(account.uuid);history.clearAccount(account.uuid);
+        auth.forget(account.uuid);history.clearAccount(account.uuid);
         return ()->{accounts.remove(account);if(account.equals(active.get()))active.set(accounts.isEmpty()?null:accounts.getFirst());save();skinChanged();};
     }
     public void save(){

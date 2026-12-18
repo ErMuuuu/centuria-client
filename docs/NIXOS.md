@@ -75,3 +75,5 @@ The FHS environment provides compatibility; it is **not a security boundary for 
 ## Updating from 1.1.0 or earlier
 
 Install 1.2.2 manually once; earlier binaries do not contain the updater. Writable portable Windows/Linux app images can then use **Download and restart**. System-managed and separate NixOS FHS installations use manual/package-manager updates. Account sessions, settings, modpacks and worlds remain at the existing data root. See [updates and proxy](UPDATES-AND-PROXY.md).
+
+Development builds after 18 December 2026 can also use a verified Microsoft session without a working Secret Service provider: credentials then stay only in launcher memory, and the user signs in again after closing it. A keyring remains necessary to remember sessions across restarts. Published older packages retain their documented requirements.

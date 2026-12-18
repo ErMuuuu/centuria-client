@@ -242,7 +242,7 @@ public final class MainShell {
         showView(updateLogView, "nav.updates");
     }
 
-    /** Opens the Offline Account Manager. */
+    /** Opens the Account Manager. */
     private void showAccountTab() {
         if(accountView==null)accountView=new AccountView(accounts);
         showView(this.accountView,"nav.account");accountView.onShown();

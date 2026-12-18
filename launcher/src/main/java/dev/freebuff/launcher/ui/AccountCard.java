@@ -17,7 +17,7 @@ public final class AccountCard extends VBox {
         StackPane avatar=new StackPane(initial);avatar.getStyleClass().add("account-monogram");avatar.setMinSize(56,56);avatar.setPrefSize(56,56);avatar.setMaxSize(56,56);
         var face=new javafx.scene.image.ImageView();face.setFitWidth(48);face.setFitHeight(48);face.setSmooth(false);avatarListener=obs->{var skin=store.auth().skins().cached(account);if(skin==null){avatar.getChildren().setAll(initial);}else{var prepared=PreparedSkinAssets.cached(skin);face.setImage(prepared==null?Skins.profileHead(skin.preview(),48):prepared.head48());avatar.getChildren().setAll(face);}};store.skinRevisionProperty().addListener(new javafx.beans.WeakInvalidationListener(avatarListener));avatarListener.invalidated(null);
         Label name=new Label(account.username);name.getStyleClass().add("account-name");name.setWrapText(true);name.setTextOverrun(OverrunStyle.CLIP);name.setMaxWidth(Double.MAX_VALUE);
-        Label provider=new Label("Microsoft");provider.getStyleClass().add("account-provider-small");
+        Label provider=new Label(store.auth().temporarySession(account.uuid)?Lang.tr("auth.sessionOnly.badge"):"Microsoft");provider.getStyleClass().add("account-provider-small");
         Label badge=Lang.label("auth.page.active");badge.getStyleClass().add("account-active-badge");badge.visibleProperty().bind(selected);badge.managedProperty().bind(selected);
         HBox meta=new HBox(8,provider,badge);meta.setAlignment(Pos.CENTER_LEFT);
         VBox identity=new VBox(5,name,meta);identity.setMinWidth(0);HBox.setHgrow(identity,Priority.ALWAYS);

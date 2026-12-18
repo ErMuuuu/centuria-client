@@ -14,7 +14,7 @@ public final class MicrosoftAuthService {
     private static final Map<Path,MicrosoftAuthService> INSTANCES=new ConcurrentHashMap<>();
     private final MinecraftSkinService skins;
     public MinecraftSkinService skins(){return skins;}
-    private final Supplier<String> clientId;private final SecureTokenStore vault;private final AuthBackend backend;
+    private final Supplier<String> clientId;private final SessionTokenStore vault;private final AuthBackend backend;
     private final Map<String,Long> generations=new HashMap<>();private long epoch;
     private final Set<String> revoked=new HashSet<>();
     public static MicrosoftAuthService forPaths(LauncherPaths paths){return INSTANCES.computeIfAbsent(paths.root(),key->{
@@ -30,7 +30,7 @@ public final class MicrosoftAuthService {
             return new MicrosoftAuthService(()->LauncherSettings.load(paths.settingsFile()).microsoftClientId(),store,new MinecraftAuthBackend());
         }catch(Exception ex){throw new IllegalStateException("Unable to initialize authentication storage");}
     });}
-    MicrosoftAuthService(Supplier<String> clientId,SecureTokenStore vault,AuthBackend backend){this.clientId=clientId;this.vault=vault;this.backend=backend;this.skins=new MinecraftSkinService(this,backend.skinTransport(this));}
+    MicrosoftAuthService(Supplier<String> clientId,SecureTokenStore vault,AuthBackend backend){this.clientId=clientId;this.vault=new SessionTokenStore(vault);this.backend=backend;this.skins=new MinecraftSkinService(this,backend.skinTransport(this));}
     public static final class LoginAttempt {
         private volatile boolean cancelled,completed;private volatile Thread worker;
         public synchronized boolean cancel(){if(completed)return false;cancelled=true;if(worker!=null)worker.interrupt();return true;}
@@ -69,9 +69,10 @@ public final class MicrosoftAuthService {
     }
     synchronized long previewGeneration(String uuid)throws AuthException{if(revoked.contains(uuid))throw new AuthException(AuthException.Code.SIGN_IN_REQUIRED);return generations.getOrDefault(uuid,0L);}
     synchronized <T>T withPreviewPermission(String uuid,long generation,java.util.concurrent.Callable<T> work)throws Exception{if(revoked.contains(uuid)||generation!=generations.getOrDefault(uuid,0L))throw new AuthException(AuthException.Code.SIGN_IN_REQUIRED);return work.call();}
-    public synchronized void signOut(String uuid)throws AuthException{
-        epoch++;generations.merge(uuid,1L,Long::sum);revoked.add(uuid);skins.forget(uuid);vault.delete(uuid);
-    }
+    public boolean temporarySession(String uuid){return vault.temporary(uuid);}
+    public synchronized void signOut(String uuid)throws AuthException{revoke(uuid);vault.endSession(uuid);}
+    public synchronized void forget(String uuid)throws AuthException{revoke(uuid);vault.delete(uuid);}
+    private void revoke(String uuid){epoch++;generations.merge(uuid,1L,Long::sum);revoked.add(uuid);skins.forget(uuid);}
     public synchronized <T> T withLaunchPermission(ValidatedSession session,java.util.concurrent.Callable<T> action)throws Exception{
         if(session.owner!=this||session.closed||!session.clientId.equals(configuredId())||session.generation!=generations.getOrDefault(session.uuid(),0L)||session.expiresAt<=System.currentTimeMillis()+5_000)throw new AuthException(AuthException.Code.SIGN_IN_REQUIRED);
         return action.call();
