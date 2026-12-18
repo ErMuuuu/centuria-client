@@ -133,6 +133,7 @@ public final class RuntimePauseMenu {
             p.fill(graphics,0,0,width,height,0x80040609);
             for(int i=0;i<12;i++){int a=12-i;p.fill(graphics,0,i*height/36,width,(i+1)*height/36,a<<24);p.fill(graphics,0,height-(i+1)*height/36,width,height-i*height/36,a<<24);}
             PauseArtwork.logo(p,graphics,l.logoX,l.logoY,l.logoSize);
+            String brand="CENTURIA";p.text(graphics,font,brand,(width-p.width(font,brand))/2,l.logoY+l.logoSize+4,0xFFFFFFFF);
             String[] labels=tr?new String[]{"Devam et","Ayarlar","Kaydet ve çık"}:new String[]{"Resume","Settings","Save and quit"};
             if(contains(key(state.actions.get(2).widget()),"disconnect"))labels[2]=tr?"Bağlantıyı kes":"Disconnect";
             for(int i=0;i<3;i++){

@@ -18,6 +18,18 @@ final class WorkshopIcons {
         BufferedImage image=new BufferedImage(size,size,BufferedImage.TYPE_INT_ARGB);Graphics2D g=image.createGraphics();g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);g.scale(size/32D,size/32D);g.setColor(Color.WHITE);g.setStroke(new BasicStroke(2.1F,BasicStroke.CAP_ROUND,BasicStroke.JOIN_ROUND));
         if(id.equals("fps")){g.draw(new Arc2D.Double(3,5,26,26,15,150,Arc2D.OPEN));path(g,16,20,24,11);circle(g,14,18,4);for(int n=0;n<5;n++){double a=Math.PI*(.15+n*.175);path(g,16+Math.cos(a)*10,20-Math.sin(a)*10,16+Math.cos(a)*13,20-Math.sin(a)*13);}}
         else if(id.equals("cps")){g.draw(new RoundRectangle2D.Double(8,3,16,26,12,12));path(g,16,4,16,14);path(g,9,14,23,14);}
+        else if(id.equals("ping")){for(int n=0;n<4;n++)g.draw(new RoundRectangle2D.Double(3+n*7,23-n*6,4,6+n*6,1,1));}
+        else if(id.equals("item")){path(g,5,27,23,6);path(g,9,6,17,3,25,7,29,14);path(g,17,3,22,9,25,7);}
+        else if(id.equals("itemcount")){g.draw(new RoundRectangle2D.Double(5,9,22,19,3,3));path(g,11,9,11,4,21,4,21,9);path(g,5,16,27,16);path(g,14,15,18,15,18,20,14,20,14,15);}
+        else if(id.equals("strength")){path(g,6,27,12,21);path(g,6,18,15,27);path(g,10,20,23,4,28,4,28,9,14,23);}
+        else if(id.equals("heart")){Path2D heart=new Path2D.Double();heart.moveTo(16,28);heart.curveTo(-6,14,6,-1,16,10);heart.curveTo(26,-1,38,14,16,28);g.draw(heart);}
+        else if(id.equals("fire")){Path2D flame=new Path2D.Double();flame.moveTo(15,2);flame.curveTo(19,12,30,13,27,23);flame.curveTo(22,36,0,28,6,16);flame.lineTo(11,20);flame.curveTo(7,12,15,9,15,2);g.draw(flame);path(g,16,17,12,25,18,28,21,24,16,17);}
+        else if(id.equals("water")){circle(g,5,12,13);circle(g,18,3,8);circle(g,20,22,7);}
+        else if(id.equals("jump")){path(g,16,28,16,5);path(g,6,15,16,5,26,15);path(g,6,29,26,29);}
+        else if(id.equals("centuria")){
+            g.draw(new Arc2D.Double(4,5,24,24,45,285,Arc2D.OPEN));path(g,16,2,11,19,16,16,21,19,16,2);path(g,16,16,16,30);
+            for(int n=0;n<3;n++){path(g,5+n*3,25+n,3+n*3,20+n);path(g,27-n*3,25+n,29-n*3,20+n);}
+        }
         else if(id.equals("crosshair")){circle(g,7,7,18);path(g,16,2,16,10);path(g,16,22,16,30);path(g,2,16,10,16);path(g,22,16,30,16);g.fill(new Ellipse2D.Double(14,14,4,4));}
         else if(id.equals("zoom")){circle(g,4,3,18);path(g,19,19,28,28);path(g,9,12,17,12);path(g,13,8,13,16);}
         else if(id.equals("armor")){path(g,16,3,27,7,26,17,23,23,16,29,9,23,6,17,5,7,16,3);path(g,12,15,15,19,21,11);}

@@ -27,6 +27,8 @@ Changes save per pack in `config/centuria-crosshair.json`. Invalid files are pre
 
 The original four widgets keep their existing positions, scales, opacity and visibility. Added widgets start disabled. Data comes from the local game: no extra ping requests or fake counters. Item count totals the main 36 inventory slots; speed is horizontal velocity in blocks/metres per second. Session time starts when the player joins the world and includes time spent in menus. JVM memory describes the game process, not system-wide memory. Missing version-specific values are shown as unavailable.
 
+HUD widgets use compact charcoal cards, fine borders and colored semantic line icons. Type accents identify FPS, ping, location, equipment, time, memory and inventory at a glance. Keystrokes use rounded keycaps. Active potion effects are individual compact rows: a type-specific symbol (for example running, sword or heart), a clipped name and a separate right-aligned countdown. Unknown/modded effects retain a potion symbol. Icon/surface opacity follows each widget, background-off leaves glyphs and text, and the existing positions/scales/text colors remain in place.
+
 Armor uses native item icons and remaining/maximum durability; items below 10% durability use a warning color. Item textures remain provided by the user's game/resource packs.
 
 In the HUD editor, Previous/Next selects among all widgets. Drag to position; arrow keys move one GUI pixel. Size ranges from 50–250%; opacity from 0–100%. Grid mode snaps dragging to 8 GUI pixels. **Align** adds magnetic alignment to screen edges/center and enabled widgets within five GUI pixels; mint guide lines show the target during movement. Disable Align to position freely. **Shift-click** adds/removes widgets from the selection; dragging a selected widget moves the group while retaining spacing and clamping the group to the viewport. **Select all / Ctrl+A** selects enabled widgets. Arrow keys move the selection by one GUI pixel, or ten with Shift.
@@ -93,3 +95,11 @@ These are real 1280×800 development captures from an isolated Minecraft world w
 ![Crosshair Studio in the shared settings design](images/workshop-crosshair.png)
 
 ![Local profiles and import/export controls](images/workshop-profiles.png)
+
+## HUD artwork and pause branding captures
+
+The following isolated native-game captures demonstrate real sampled equipment and active effects. The pause logo is an opaque white version of Centuria's own artwork, with a white wordmark. Its rasterizer accepts different source image sizes and keeps a drawn Centuria fallback if the image cannot be loaded.
+
+![Symbolic HUD widgets](images/hud-symbols.png)
+
+![White Centuria pause branding](images/pause-white-logo.png)

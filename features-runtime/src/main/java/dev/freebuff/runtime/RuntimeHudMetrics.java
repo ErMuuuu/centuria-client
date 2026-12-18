@@ -8,8 +8,10 @@ final class RuntimeHudMetrics {
     private static final Map<String,List<String>> lines=new HashMap<String,List<String>>();
     static final List<Object> armor=new ArrayList<Object>();
     static Object held;
+    static final class EffectRow {final String name,time,icon;EffectRow(String name,String time,String icon){this.name=name;this.time=time;this.icon=icon;}}
+    static final List<EffectRow> effectRows=new ArrayList<EffectRow>();
     private static long sessionStart=System.nanoTime();
-    static void reset(){sessionStart=System.nanoTime();lines.clear();armor.clear();held=null;}
+    static void reset(){sessionStart=System.nanoTime();lines.clear();armor.clear();effectRows.clear();held=null;}
     static List<String> lines(String id){List<String> v=lines.get(id);return v==null?Collections.singletonList("--"):v;}
     static void sample(){
         Object player=RuntimeHooks.player;if(player==null)return;boolean tr=RuntimeUi.tr();
@@ -35,11 +37,13 @@ final class RuntimeHudMetrics {
         }
         Collections.reverse(armor);List<String> armorLines=new ArrayList<String>();for(Object stack:armor)armorLines.add(empty(stack)?"--":stackName(stack)+" · "+durability(stack));
         if(armorLines.isEmpty())armorLines.add(tr?"Zırh yok":"No armor");lines.put("armor",armorLines);
-        List<String> effects=new ArrayList<String>();Object active=call(player,"getStatusEffects","getActiveEffects","method_6026");
+        List<String> effects=new ArrayList<String>();effectRows.clear();Object active=call(player,"getStatusEffects","getActiveEffects","method_6026");
         if(active instanceof Iterable)for(Object effect:(Iterable<?>)active){
             if(effects.size()>=5)break;Object type=call(effect,"getEffectType","getEffect","method_5579");Object val=call(type,"value","comp_349");if(val!=null)type=val;
             String label=text(call(type,"getName","getDisplayName","method_5560"));int ticks=number(call(effect,"getDuration","method_5584")),level=number(call(effect,"getAmplifier","method_5578"))+1;
-            effects.add((label.isEmpty()?"Effect":label)+(level>1?" "+level:"")+" "+(ticks<0?"∞":String.format(Locale.ROOT,"%d:%02d",ticks/1200,(ticks/20)%60)));
+            String name=(label.isEmpty()?"Effect":label)+(level>1?" "+level:""),time=ticks<0?"∞":String.format(Locale.ROOT,"%d:%02d",ticks/1200,(ticks/20)%60);
+            effects.add(name+" "+time);Object rawKey=call(type,"getTranslationKey","getDescriptionId","method_5567");String key=rawKey instanceof String?(String)rawKey:text(rawKey);
+            effectRows.add(new EffectRow(name,time,effectIcon(key)));
         }
         if(effects.isEmpty())effects.add(tr?"Etki yok":"No effects");lines.put("effects",effects);
         Object inventory=call(player,"getInventory","method_31548");int count=0;
@@ -48,6 +52,18 @@ final class RuntimeHudMetrics {
         Object world=RuntimeHooks.get(RuntimeHooks.client,"world","level","field_1687");Object pos=call(player,"getBlockPos","blockPosition","method_24515");Object biome=pos==null?null:RuntimeHooks.callQuiet(world,new String[]{"getBiome","method_23753"},pos);
         Object key=call(biome,"getKey","unwrapKey","method_40230");if(key instanceof Optional)key=((Optional<?>)key).orElse(null);
         Object value=call(key,"getValue","identifier","location","method_29177");String name=value==null?"--":value.toString();int colon=name.indexOf(':');if(colon>=0)name=name.substring(colon+1);put("biome",name.replace('_',' '));
+    }
+    static String effectIcon(String key){
+        if(key.contains("strength"))return "strength";
+        if(key.contains("regeneration")||key.contains("absorption")||key.contains("health_boost"))return "heart";
+        if(key.contains("fire_resistance"))return "fire";
+        if(key.contains("resistance"))return "armor";
+        if(key.contains("night_vision")||key.contains("invisibility"))return "nightvision";
+        if(key.contains("water_breathing"))return "water";
+        if(key.contains("jump_boost")||key.contains("levitation")||key.contains("slow_falling"))return "jump";
+        if(key.contains("haste")||key.contains("mining_fatigue"))return "item";
+        if(key.contains("speed")||key.contains("slowness"))return "speed";
+        return "effects";
     }
     private static Object call(Object o,String... names){return RuntimeHooks.callQuiet(o,names);}
     private static void put(String id,String... value){lines.put(id,Arrays.asList(value));}

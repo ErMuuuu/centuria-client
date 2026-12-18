@@ -70,23 +70,23 @@ public final class RuntimeHud {
                     try{RuntimeHooks.call(matrices,new String[]{"translate","method_22904"},(double)x,(double)y,0D);RuntimeHooks.call(matrices,new String[]{"scale","method_22905"},(float)e.scale,(float)e.scale,1F);}
                     catch(NoSuchMethodException modern){RuntimeHooks.call(matrices,new String[]{"translate"},(float)x,(float)y);RuntimeHooks.call(matrices,new String[]{"scale"},(float)e.scale,(float)e.scale);}
                 }
-                int ox=pushed?0:x,oy=pushed?0:y,bg=e.background?alpha(0xA0000000,opacity):0,fg=alpha(0xFF000000|e.color,opacity);
+                int ox=pushed?0:x,oy=pushed?0:y,bg=e.background?alpha(0xC00B141B,opacity):0,fg=alpha(0xFF000000|e.color,opacity);
                 if(id.equals("keys"))keys(p,graphics,font,ox,oy,bg,fg,opacity,editor);
-                else{
-                    p.fill(graphics,ox,oy,ox+HudLayout.baseWidth(id),oy+HudLayout.baseHeight(id),bg);
-                    if(id.equals("fps")||id.equals("cps")||id.equals("ping")){
-                        String text=id.equals("fps")?fps+" FPS":id.equals("cps")?cps(false)+" | "+cps(true)+" CPS":(ping<0?"--":Integer.toString(ping))+" ms";p.text(graphics,font,text,ox+7,oy+6,fg);
-                    }else if(id.equals("armor")){
-                        int row=0;for(Object stack:RuntimeHudMetrics.armor){int yy=oy+3+row*18;if(!RuntimeHudMetrics.empty(stack)){
-                            if(!editor||!RuntimeHudEditor.covered(x+(int)(3*e.scale),y+(int)((3+row*18)*e.scale),(int)(16*e.scale),(int)(16*e.scale)))item(graphics,stack,ox+3,yy);p.text(graphics,font,p.fit(font,RuntimeHudMetrics.durability(stack),101),ox+23,yy+4,RuntimeHudMetrics.worn(stack)?alpha(0xFFFF9977,opacity):fg);
-                        }else p.text(graphics,font,"--",ox+24,yy+4,alpha(0xFF8894A2,opacity));if(++row>=4)break;}
-                        if(row==0)p.text(graphics,font,RuntimeUi.tr()?"Zırh yok":"No armor",ox+6,oy+6,fg);
-                    }else{
-                        java.util.List<String> values=RuntimeHudMetrics.lines(id);int row=0;
-                        for(String value:values){if(row*13+14>HudLayout.baseHeight(id))break;
-                            p.text(graphics,font,p.fit(font,value,HudLayout.baseWidth(id)-12),ox+6,oy+6+row*13,fg);row++;
-                        }
+                else if(id.equals("effects"))HudVisuals.effects(p,graphics,font,e,ox,oy,opacity);
+                else if(id.equals("armor")){
+                    int row=0;for(Object stack:RuntimeHudMetrics.armor){int yy=oy+3+row*18;
+                        HudVisuals.surface(p,graphics,ox,yy,HudLayout.baseWidth(id),17,e.background,opacity,id);
+                        if(!RuntimeHudMetrics.empty(stack)){
+                            if(!editor||!RuntimeHudEditor.covered(x+(int)(3*e.scale),y+(int)((3+row*18)*e.scale),(int)(16*e.scale),(int)(16*e.scale)))item(graphics,stack,ox+3,yy);
+                            p.text(graphics,font,p.fit(font,RuntimeHudMetrics.durability(stack),101),ox+23,yy+3,RuntimeHudMetrics.worn(stack)?alpha(0xFFFF9977,opacity):fg);
+                        }else{HudVisuals.icon(p,graphics,"armor",ox+5,yy+2,12,opacity);p.text(graphics,font,"--",ox+24,yy+3,alpha(fg,.65));}if(++row>=4)break;
                     }
+                    if(row==0)HudVisuals.metric(p,graphics,font,id,e,ox,oy,opacity,RuntimeUi.tr()?"Zırh yok":"No armor");
+                }else{
+                    if(id.equals("fps")||id.equals("cps")||id.equals("ping")){
+                        String text=id.equals("fps")?fps+" FPS":id.equals("cps")?cps(false)+" | "+cps(true)+" CPS":(ping<0?"--":Integer.toString(ping))+" ms";
+                        HudVisuals.metric(p,graphics,font,id,e,ox,oy,opacity,text);
+                    }else HudVisuals.metric(p,graphics,font,id,e,ox,oy,opacity,RuntimeHudMetrics.lines(id).toArray(new String[0]));
                 }
             }finally{p.shadows=oldShadow;if(pushed)RuntimeHooks.call(matrices,new String[]{"pop","popMatrix","method_22909"});}
     }
@@ -103,8 +103,8 @@ public final class RuntimeHud {
     private static void keys(RuntimeUi.Painter p,Object g,Object font,int x,int y,int bg,int fg,double opacity,boolean editor)throws Exception{
         String[] fields={"forwardKey","leftKey","backKey","rightKey","jumpKey"};String[] official={"keyUp","keyLeft","keyDown","keyRight","keyJump"};String[] mapped={"field_1894","field_1913","field_1881","field_1849","field_1903"};String[] fallback={"W","A","S","D","SPACE"};
         int[] xx={25,2,25,48,2},yy={2,25,25,25,48};
-        for(int i=0;i<5;i++){Object binding=RuntimeHooks.get(RuntimeHooks.options,fields[i],official[i],mapped[i]);Object label=RuntimeHooks.callQuiet(binding,new String[]{"getBoundKeyLocalizedText","getTranslatedKeyMessage","method_16007"});Object text=RuntimeHooks.callQuiet(label,new String[]{"getString","method_10851"});boolean down=!editor&&Boolean.TRUE.equals(RuntimeHooks.callQuiet(binding,new String[]{"isPressed","isDown","method_1434"}));key(p,g,font,x+xx[i],y+yy[i],i==4?66:20,i==4?12:20,text instanceof String?(String)text:fallback[i],down?alpha(0xCC66717E,opacity):bg,fg);}
-        key(p,g,font,x+2,y+63,31,17,"LMB",!editor&&leftDown?alpha(0xCC66717E,opacity):bg,fg);key(p,g,font,x+37,y+63,31,17,"RMB",!editor&&rightDown?alpha(0xCC66717E,opacity):bg,fg);
+        for(int i=0;i<5;i++){Object binding=RuntimeHooks.get(RuntimeHooks.options,fields[i],official[i],mapped[i]);Object label=RuntimeHooks.callQuiet(binding,new String[]{"getBoundKeyLocalizedText","getTranslatedKeyMessage","method_16007"});Object text=RuntimeHooks.callQuiet(label,new String[]{"getString","method_10851"});boolean down=!editor&&Boolean.TRUE.equals(RuntimeHooks.callQuiet(binding,new String[]{"isPressed","isDown","method_1434"}));key(p,g,font,x+xx[i],y+yy[i],i==4?66:20,i==4?12:20,text instanceof String?(String)text:fallback[i],down?alpha(0xCC328471,opacity):bg,fg);}
+        key(p,g,font,x+2,y+63,31,17,"LMB",!editor&&leftDown?alpha(0xCC328471,opacity):bg,fg);key(p,g,font,x+37,y+63,31,17,"RMB",!editor&&rightDown?alpha(0xCC328471,opacity):bg,fg);
     }
-    private static void key(RuntimeUi.Painter p,Object g,Object font,int x,int y,int w,int h,String text,int bg,int fg)throws Exception{p.fill(g,x,y,x+w,y+h,bg);text=p.fit(font,text,w-2);p.text(g,font,text,x+(w-p.width(font,text))/2,y+(h-8)/2,fg);}
+    private static void key(RuntimeUi.Painter p,Object g,Object font,int x,int y,int w,int h,String text,int bg,int fg)throws Exception{if((bg>>>24)>0)WorkshopPaint.panel(p,g,x,y,w,h,bg,alpha(fg,.2));text=p.fit(font,text,w-2);p.text(g,font,text,x+(w-p.width(font,text))/2,y+(h-8)/2,fg);}
 }

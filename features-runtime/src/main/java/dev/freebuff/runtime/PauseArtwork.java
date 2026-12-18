@@ -13,20 +13,24 @@ final class PauseArtwork {
         List<int[]> spans=new ArrayList<int[]>();
         try(InputStream input=PauseArtwork.class.getResourceAsStream("/assets/centuria/pause-logo.png")){
             BufferedImage image=ImageIO.read(input);
-            // Crop the transparent border and discard the sparse decorative dust.
-            for(int y=0;y<SIZE;y++){
-                int start=-1;
-                for(int x=0;x<=SIZE;x++){
-                    boolean solid=false;
-                    if(x<SIZE){int pixel=image.getRGB(108+x*810/SIZE,108+y*810/SIZE);solid=(pixel>>>24)>96&&((pixel>>16)&255)>70;}
-                    if(solid&&start<0)start=x;
-                    if(!solid&&start>=0){spans.add(new int[]{start,y,x});start=-1;}
-                }
-            }
+            if(image==null)throw new java.io.IOException("Pause artwork could not be decoded");
+            spans.addAll(Arrays.asList(rasterize(image)));
         }catch(Exception unavailable){RuntimeHooks.warn("pause-logo",unavailable);}
         return spans.toArray(new int[spans.size()][]);
     }
+    static int[][] rasterize(BufferedImage image){
+        List<int[]> spans=new ArrayList<int[]>();int w=image.getWidth(),h=image.getHeight();
+        // Sample the central artwork proportionally; asset dimensions are not fixed.
+        for(int y=0;y<SIZE;y++){int start=-1;
+            for(int x=0;x<=SIZE;x++){
+                boolean solid=false;
+                if(x<SIZE){int sx=Math.min(w-1,(int)(w*(.10+.8*x/SIZE))),sy=Math.min(h-1,(int)(h*(.10+.8*y/SIZE)));int pixel=image.getRGB(sx,sy);solid=(pixel>>>24)>96&&((pixel>>16)&255)>55;}
+                if(solid&&start<0)start=x;if(!solid&&start>=0){spans.add(new int[]{start,y,x});start=-1;}
+            }
+        }return spans.toArray(new int[spans.size()][]);
+    }
     static void logo(RuntimeUi.Painter p,Object graphics,int x,int y,int size)throws Exception{
+        if(LOGO.length==0){WorkshopIcons.draw(p,graphics,"centuria",x,y,size,0xFFFFFFFF);return;}
         for(int[] span:LOGO){int top=y+span[1]*size/SIZE,bottom=y+(span[1]+1)*size/SIZE;
             if(bottom>top)p.fill(graphics,x+span[0]*size/SIZE,top,x+span[2]*size/SIZE,bottom,0xFFFFFFFF);}
     }
