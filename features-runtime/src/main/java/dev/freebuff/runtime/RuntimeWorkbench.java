@@ -15,11 +15,12 @@ public final class RuntimeWorkbench {
     private static final String[] CATEGORY_TR={"Tüm özellikler","Favoriler","Oynanış","HUD öğeleri","Görsel","Nişangâh","HUD düzenle","Profiller"};
     private static final String[] FLAG_NAMES={"Freelook","Zoom","Toggle Sprint","Toggle Sneak","Fullbright","Night Vision","No Hurt Cam"};
     private static final class Control {
-        final WeakReference<Object> widget;final String label;final int x,y,w,h;final boolean selected;String role="button",id="";double hover;
-        Control(Object widget,String label,int x,int y,int w,int h,boolean selected){this.widget=new WeakReference<Object>(widget);this.label=label;this.x=x;this.y=y;this.w=w;this.h=h;this.selected=selected;}
+        final WeakReference<Object> widget;final String label;final int x,baseY,w,h;int y;final boolean selected;String role="button",id="";double hover;
+        Control(Object widget,String label,int x,int y,int w,int h,boolean selected){this.widget=new WeakReference<Object>(widget);this.label=label;this.x=x;this.y=y;this.baseY=y;this.w=w;this.h=h;this.selected=selected;}
     }
     private static final class State {
         WeakReference<Object> owner;String option="fps";String mode="features",category="all",query="",name="",waiting,selected,confirmDelete,message="",serverLabel="";
+        final WorkshopScroll scroll=new WorkshopScroll();String scrollFilter="";long scrollFrame;
         int page,totalPages=1;boolean bindings,busy,focusInput,sliderDirty;Object input;WorkbenchLayout layout;
         final List<Control> controls=new ArrayList<Control>();final List<String> visible=new ArrayList<String>();final List<JsonObject> profiles=new ArrayList<JsonObject>();
     }
@@ -77,15 +78,32 @@ public final class RuntimeWorkbench {
         for(int i=0;i<5;i++){final int category=i;Control c=button(s,l.x+i*(bw+gap),l.categoryY,bw,18,(RuntimeUi.tr()?CATEGORY_TR:CATEGORY_EN)[i],s.category.equals(CATEGORIES[i]),new Runnable(){public void run(){s.category=CATEGORIES[category];s.page=0;s.waiting=null;refresh(s);}});c.role="category";c.id=Integer.toString(i);}
         int sx=l.compact?l.x:l.x+filterW+6,sw=l.compact?l.content:l.content-filterW-6;
         input(s,sx,l.searchY,sw,18,s.query,t("Search...","Ara..."),new Consumer<String>(){public void accept(String value){s.query=value;s.page=0;s.focusInput=true;refresh(s);}});
-        List<String> ids=entries(s);int pages=Math.max(1,(ids.size()+l.pageSize()-1)/l.pageSize());s.page=Math.min(s.page,pages-1);
-        for(int i=0;i<l.pageSize()&&s.page*l.pageSize()+i<ids.size();i++){
-            final String id=ids.get(s.page*l.pageSize()+i);s.visible.add(id);int x=l.x(i),y=l.y(i),ch=l.cardHeight;
+        List<String> ids=entries(s);String filter=s.bindings+"|"+s.category+"|"+s.query;
+        if(!filter.equals(s.scrollFilter)){s.scroll.reset();s.scrollFilter=filter;}
+        int contentHeight=((ids.size()+l.columns-1)/l.columns)*(l.cardHeight+8)-8;
+        s.scroll.bounds(contentHeight-(l.gridBottom-l.gridTop));s.totalPages=1;
+        for(int i=0;i<ids.size();i++){
+            final String id=ids.get(i);s.visible.add(id);int x=l.x(i),y=l.y(i),ch=l.cardHeight;
             Control body=button(s,x+2,y+2,l.cardWidth-27,ch-43,title(id),false,new Runnable(){public void run(){options(s,id);}});body.role="card-body";body.id=id;
             Control favorite=button(s,x+l.cardWidth-23,y+4,19,18,RuntimeProfiles.favorite(id)?"*":"+",RuntimeProfiles.favorite(id),new Runnable(){public void run(){try{RuntimeProfiles.favoriteToggle(id);refresh(s);}catch(Exception e){error(s,e);}}});favorite.role="favorite";favorite.id=id;
             Control options=button(s,x+2,y+ch-39,l.cardWidth-4,18,title(id)+" options",false,new Runnable(){public void run(){options(s,id);}});options.role="card-options";options.id=id;
             Control toggle=button(s,x+2,y+ch-20,l.cardWidth-4,18,title(id)+": "+(enabled(id)?"On":"Off"),enabled(id),new Runnable(){public void run(){if(s.bindings){s.waiting=id;s.message=t("Press a key · Esc cancels","Tuşa bas · Esc iptal");return;}toggle(s,id);}});toggle.role="card-toggle";toggle.id=id;
         }
-        pager(s,pages);
+        button(s,l.x,l.footer,28,20,"<",false,new Runnable(){public void run(){s.scroll.by(-(l.gridBottom-l.gridTop)*.9);}});
+        button(s,l.x+33,l.footer,28,20,">",false,new Runnable(){public void run(){s.scroll.by((l.gridBottom-l.gridTop)*.9);}});
+        positionCards(s);
+    }
+    private static boolean card(Control c){return c.role.startsWith("card-")||c.role.equals("favorite");}
+    private static void positionCards(State s)throws Exception{
+        int offset=(int)Math.round(s.scroll.offset());
+        for(Control c:s.controls)if(card(c)){
+            c.y=c.baseY-offset;Object widget=c.widget.get();if(widget==null)continue;
+            int h=WorkshopScroll.height(c.y,c.h,s.layout.gridTop,s.layout.gridBottom),y=WorkshopScroll.top(c.y,s.layout.gridTop);
+            RuntimeHooks.call(widget,new String[]{"setY","method_46419"},y);
+            RuntimeHooks.call(widget,new String[]{"setHeight","method_53533"},h);
+            RuntimeHooks.field(widget,"visible","field_22764").setBoolean(widget,h>0);
+            RuntimeHooks.field(widget,"active","field_22763").setBoolean(widget,h>0);
+        }
     }
     private static void options(State s,String id){if(!flushSliders(s))return;s.mode=id.equals("crosshair")?"crosshair":"options";s.option=id;s.page=0;s.waiting=null;refresh(s);}
     private static void toggle(State s,String id){try{
@@ -238,7 +256,10 @@ public final class RuntimeWorkbench {
             int fw=l.compact?l.content:l.content*58/100,sx=l.compact?l.x:l.x+fw+6,sw=l.compact?l.content:l.content-fw-6;
             WorkshopPaint.panel(p,graphics,sx,l.searchY,sw,18,0x6B080F15,0x455B6C76);if(s.query.isEmpty())p.text(graphics,font,t("Search...","Ara..."),sx+7,l.searchY+5,0xFF82939E);
             if(s.input!=null)RuntimeHooks.callQuiet(s.input,new String[]{"render","method_25394","extractRenderState"},graphics,mx,my,delta);
-            paintCards(s,p,graphics,font,mx,my);
+            long now=System.nanoTime();s.scroll.advance(s.scrollFrame==0?0:(now-s.scrollFrame)/1_000_000_000D);s.scrollFrame=now;positionCards(s);
+            RuntimeHooks.call(graphics,new String[]{"enableScissor","method_44379"},l.x,l.gridTop,l.x+l.content,l.gridBottom);
+            try{paintCards(s,p,graphics,font,mx,my);for(Control c:s.controls)if(card(c)&&c.y+c.h>l.gridTop&&c.y<l.gridBottom)paintControl(s,c,p,graphics,font,mx,my);}
+            finally{RuntimeHooks.call(graphics,new String[]{"disableScissor","method_44380"});}
         }else if(s.mode.equals("profiles")){
             WorkshopPaint.panel(p,graphics,l.x,l.categoryY,l.content,20,0x70080F15,0x455B6C76);if(s.name.isEmpty())p.text(graphics,font,t("Name your profile...","Profiline isim ver..."),l.x+7,l.categoryY+6,0xFF82939E);
             if(s.input!=null)RuntimeHooks.callQuiet(s.input,new String[]{"render","method_25394","extractRenderState"},graphics,mx,my,delta);
@@ -250,8 +271,9 @@ public final class RuntimeWorkbench {
             p.text(graphics,font,p.fit(font,(s.mode.equals("crosshair")?t("Crosshair Studio","Nişangâh Stüdyosu"):title(s.option)),l.content-6),l.x,l.categoryY+5,WorkshopPaint.TEXT);
             preview(s,p,graphics,font);
         }
-        for(Control c:s.controls)paintControl(s,c,p,graphics,font,mx,my);
-        p.text(graphics,font,(s.page+1)+" / "+s.totalPages,l.x+68,l.footer+5,0xFF93A0AE);
+        for(Control c:s.controls)if(!s.mode.equals("features")||!card(c))paintControl(s,c,p,graphics,font,mx,my);
+        p.text(graphics,font,s.mode.equals("features")?(l.content<240?Integer.toString(s.visible.size()):s.visible.size()+t(" features"," özellik")):(s.page+1)+" / "+s.totalPages,l.x+68,l.footer+5,0xFF93A0AE);
+        if(s.mode.equals("features")&&s.scroll.maximum()>0){int track=l.gridBottom-l.gridTop,thumb=Math.max(10,(int)Math.round(track*track/(track+s.scroll.maximum()))),ty=l.gridTop+(int)Math.round((track-thumb)*s.scroll.offset()/s.scroll.maximum());WorkshopPaint.round(p,graphics,l.x+l.content+4,l.gridTop,2,track,1,0x304D5D68);WorkshopPaint.round(p,graphics,l.x+l.content+4,ty,2,thumb,1,0xA9B5C6C8);}
         if(s.totalPages>1){int track=l.gridBottom-l.gridTop,thumb=Math.max(10,track/s.totalPages),ty=l.gridTop+(track-thumb)*s.page/Math.max(1,s.totalPages-1);WorkshopPaint.round(p,graphics,l.x+l.content+4,l.gridTop,2,track,1,0x304D5D68);WorkshopPaint.round(p,graphics,l.x+l.content+4,ty,2,thumb,1,0xA9B5C6C8);}
         if(!s.message.isEmpty()){
             WorkshopPaint.round(p,graphics,l.left+7,l.top+l.height+3,l.width-14,13,4,0xE0101519);
@@ -262,7 +284,7 @@ public final class RuntimeWorkbench {
     private static void paintCards(State s,RuntimeUi.Painter p,Object g,Object font,int mx,int my)throws Exception{
         WorkbenchLayout l=s.layout;if(s.visible.isEmpty()){WorkshopIcons.draw(p,g,"zoom",l.x+l.content/2-15,l.gridTop+14,30,0xFF8E9CA5);WorkshopPaint.center(p,g,font,t("No matching features","Eşleşen özellik yok"),l.x,l.gridTop+53,l.content,WorkshopPaint.MUTED);return;}
         for(int i=0;i<s.visible.size();i++){
-            String id=s.visible.get(i);int x=l.x(i),y=l.y(i),cw=l.cardWidth,ch=l.cardHeight;boolean hover=mx>=x&&mx<x+cw&&my>=y&&my<y+ch;
+            String id=s.visible.get(i);int x=l.x(i),y=l.y(i)-(int)Math.round(s.scroll.offset()),cw=l.cardWidth,ch=l.cardHeight;if(y+ch<=l.gridTop||y>=l.gridBottom)continue;boolean hover=mx>=x&&mx<x+cw&&my>=y&&my<y+ch&&my>=l.gridTop&&my<l.gridBottom;
             for(Control control:s.controls)if(control.id.equals(id)&&Boolean.TRUE.equals(RuntimeHooks.callQuiet(control.widget.get(),new String[]{"isFocused","method_25370"})))hover=true;
             WorkshopPaint.panel(p,g,x,y,cw,ch,hover?0xA5232D32:0x381A2329,hover?0xBAA8AEAA:0x6854646B);
             int icon=Math.min(34,Math.max(19,ch-68));WorkshopIcons.draw(p,g,id,x+(cw-icon)/2,y+Math.max(8,(ch-43-icon-12)/2-6),icon,0xFFE9ECE9);
@@ -271,7 +293,7 @@ public final class RuntimeWorkbench {
     }
     private static void paintControl(State s,Control c,RuntimeUi.Painter p,Object g,Object font,int mx,int my)throws Exception{
         if(c.role.equals("card-body"))return;
-        boolean hover=mx>=c.x&&mx<c.x+c.w&&my>=c.y&&my<c.y+c.h,focus=Boolean.TRUE.equals(RuntimeHooks.callQuiet(c.widget.get(),new String[]{"isFocused","method_25370"}));c.hover+=((hover?1D:0D)-c.hover)*.22;
+        boolean hover=mx>=c.x&&mx<c.x+c.w&&my>=c.y&&my<c.y+c.h&&(!card(c)||my>=s.layout.gridTop&&my<s.layout.gridBottom),focus=Boolean.TRUE.equals(RuntimeHooks.callQuiet(c.widget.get(),new String[]{"isFocused","method_25370"}));c.hover+=((hover?1D:0D)-c.hover)*.22;
         if(c.role.equals("favorite")){if(hover||focus)WorkshopPaint.round(p,g,c.x,c.y,c.w,c.h,4,0x663F4F58);WorkshopIcons.draw(p,g,"star",c.x+3,c.y+2,13,c.selected?WorkshopPaint.GOLD:0x818F9FA6);return;}
         if(c.role.equals("card-toggle")){
             WorkshopPaint.round(p,g,c.x,c.y,c.w,c.h,4,c.selected?(hover?0xFF369C79:0xE52B8163):(hover?0xFFA24B5D:0xDC753E4D));
@@ -319,5 +341,9 @@ public final class RuntimeWorkbench {
             int icon=Math.min(38,Math.max(15,ph-32));WorkshopIcons.draw(p,g,s.option,px+(pw-icon)/2,py+Math.max(22,(ph-icon)/2-15),icon,0xFFE4EAE4);if(wide){WorkshopPaint.center(p,g,font,title(s.option),px,py+ph/2+30,pw,WorkshopPaint.TEXT);String hint=RuntimeBindings.label(s.option);WorkshopPaint.center(p,g,font,hint,px,py+ph/2+45,pw,WorkshopPaint.GOLD);}
         }else RuntimeHud.preview(g,s.option,px+7,py+22,pw-14,Math.max(12,ph-32));
     }
-    public static boolean scroll(Object screen,double x,double y,double amount){State s=states.get(screen);if(s==null||s.layout==null||s.totalPages<=1||x<s.layout.x||y<s.layout.gridTop||y>s.layout.gridBottom)return false;flushSliders(s);int before=s.page;s.page=Math.max(0,Math.min(s.totalPages-1,s.page+(amount>0?-1:1)));if(s.page!=before)refresh(s);return true;}
+    public static boolean scroll(Object screen,double x,double y,double amount){
+        State s=states.get(screen);if(s==null||s.layout==null||Double.isNaN(amount)||Double.isInfinite(amount)||amount==0||x<s.layout.x||x>s.layout.x+s.layout.content+8||y<s.layout.gridTop||y>s.layout.gridBottom)return false;
+        if(s.mode.equals("features")){s.scroll.wheel(amount);return true;}
+        if(s.totalPages<=1)return false;if(!flushSliders(s))return true;int before=s.page;s.page=Math.max(0,Math.min(s.totalPages-1,s.page+(amount>0?-1:1)));if(s.page!=before)refresh(s);return true;
+    }
 }
