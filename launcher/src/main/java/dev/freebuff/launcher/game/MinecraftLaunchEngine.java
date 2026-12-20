@@ -321,8 +321,9 @@ public final class MinecraftLaunchEngine {
         command.add(javaBinary);
         command.addAll(LocalLoaderSupport.agents(paths,modpack));
         // Heap comes from global launcher settings (Settings tab), not per pack.
-        command.add("-Xms" + this.settings.minMemoryMb() + "M");
-        command.add("-Xmx" + this.settings.maxMemoryMb() + "M");
+        SettingsStore.HeapMemory heap=this.settings.memoryForLaunch();
+        command.add("-Xms" + heap.minimumMb() + "M");
+        command.add("-Xmx" + heap.maximumMb() + "M");
         Path secureLog=gameLogConfiguration(this.paths.modpackDir(modpack.name));
         command.add("-Dlog4j.configurationFile="+secureLog.toUri());
         command.add("-Dlog4j2.configurationFile="+secureLog.toUri());

@@ -25,7 +25,7 @@ def digest(path):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--version', default='1.3.0')
+    parser.add_argument('--version', default='1.3.1')
     args = parser.parse_args()
     if not re.fullmatch(r'\d+\.\d+\.\d+', args.version):
         raise ValueError('Invalid application version')

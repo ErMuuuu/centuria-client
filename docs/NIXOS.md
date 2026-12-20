@@ -1,10 +1,10 @@
 # Centuria on NixOS
 
-Centuria provides a separate **x86_64 NixOS compatibility package** in the [1.3.0 release](https://github.com/ErMuuuu/centuria-client/releases/tag/v1.3.0). It reuses the Linux application/runtime image and adds a pinned Nix FHS environment for the launcher and its downloaded Java/game children. Use the separate NixOS archive on NixOS.
+Centuria provides a separate **x86_64 NixOS compatibility package** in the [1.3.1 release](https://github.com/ErMuuuu/centuria-client/releases/tag/v1.3.1). It reuses the Linux application/runtime image and adds a pinned Nix FHS environment for the launcher and its downloaded Java/game children. Use the separate NixOS archive on NixOS.
 
 ## Start the NixOS archive
 
-Extract `Centuria-Client-1.3.0-nixos-x86_64.tar.gz` completely to a permanent folder, then run:
+Extract `Centuria-Client-1.3.1-nixos-x86_64.tar.gz` completely to a permanent folder, then run:
 
 ```sh
 bash ./Centuria-Client.sh
@@ -42,8 +42,8 @@ GTK, X11, font, audio, OpenAL, SDL2/SDL3, USB and common compression/TLS librari
 From a source checkout, the same runtime can wrap a fully extracted Linux archive or raw jpackage image:
 
 ```sh
-bash ./start-nixos.sh /absolute/path/to/Centuria-Client-1.3.0-linux-x86_64
-bash ./start-nixos.sh --check /absolute/path/to/Centuria-Client-1.3.0-linux-x86_64
+bash ./start-nixos.sh /absolute/path/to/Centuria-Client-1.3.1-linux-x86_64
+bash ./start-nixos.sh --check /absolute/path/to/Centuria-Client-1.3.1-linux-x86_64
 ```
 
 This is an application-image wrapper, not a reproducible Gradle source build. Do not run the raw bundled ELF executable directly on NixOS. The ordinary Linux archive remains intended for conventional glibc desktops; use the NixOS archive/helper on NixOS.
@@ -57,7 +57,7 @@ You may import `nixos/module.nix` from a trusted local copy and reference the ex
   imports = [ /absolute/path/to/centuria/nixos/module.nix ];
   programs.centuria-client = {
     enable = true;
-    packageDirectory = "/home/alex/Applications/Centuria-Client-1.3.0-nixos-x86_64";
+    packageDirectory = "/home/alex/Applications/Centuria-Client-1.3.1-nixos-x86_64";
   };
 }
 ```
@@ -74,6 +74,6 @@ The FHS environment provides compatibility; it is **not a security boundary for 
 
 ## Updating from 1.1.0 or earlier
 
-Users of 1.1.0 or earlier should install 1.3.0 manually once. Versions 1.2.x already include the updater. Writable portable Windows/Linux app images can then use **Download and restart**. System-managed and separate NixOS FHS installations use manual/package-manager updates. Account sessions, settings, modpacks and worlds remain at the existing data root. See [updates and proxy](UPDATES-AND-PROXY.md).
+Users of 1.1.0 or earlier should install 1.3.1 manually once. Versions 1.2.x already include the updater. Writable portable Windows/Linux app images can then use **Download and restart**. System-managed and separate NixOS FHS installations use manual/package-manager updates. Account sessions, settings, modpacks and worlds remain at the existing data root. See [updates and proxy](UPDATES-AND-PROXY.md).
 
 Centuria 1.3.0 can also use a verified Microsoft session without a working Secret Service provider: credentials then stay only in launcher memory, and the user signs in again after closing it. A keyring remains necessary to remember sessions across restarts. Published older packages retain their documented requirements.

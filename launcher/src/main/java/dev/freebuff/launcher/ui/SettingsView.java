@@ -30,7 +30,7 @@ import java.util.List;
  */
 public final class SettingsView extends VBox {
 
-    private static final double RAM_STEP_MB = 512;
+    private static final double RAM_STEP_MB = dev.freebuff.launcher.config.MemoryPolicy.STEP_MB;
     /** Content column width: sliders never exceed this, whatever the window. */
     private static final double COLUMN_MAX_WIDTH = 760;
 
@@ -196,15 +196,16 @@ public final class SettingsView extends VBox {
         Label warning=Lang.label("ux.ramWarning");warning.setWrapText(true);warning.getStyleClass().add("form-error");
         warning.visibleProperty().bind(settings.maxMemoryMbProperty().greaterThan(Math.max(1024,max-2048)));
         warning.managedProperty().bind(warning.visibleProperty());
-        Button recommended=Lang.button("ux.recommendedRam");recommended.getStyleClass().add("action-button");
+        Button recommended=Lang.button("ux.recommendedRam");recommended.setId("recommended-memory");recommended.getStyleClass().add("action-button");
         recommended.setOnAction(e->settings.useAutomaticMemory());
         javafx.scene.control.CheckBox automatic=new javafx.scene.control.CheckBox();Lang.bind(automatic,"prefs.autoMemory");automatic.setId("automatic-memory");automatic.setWrapText(true);automatic.setSelected(settings.automaticMemoryProperty().get());
         automatic.selectedProperty().addListener((o,old,value)->{if(value)settings.useAutomaticMemory();else settings.automaticMemoryProperty().set(false);});
         settings.automaticMemoryProperty().addListener((o,old,value)->automatic.setSelected(value));
         VBox manual=new VBox(8,minRow,minArea,maxRow,maxArea,warning);manual.disableProperty().bind(settings.automaticMemoryProperty());
-        Label total=Lang.label("prefs.totalMemory",String.format(java.util.Locale.ROOT,"%.1f",((com.sun.management.OperatingSystemMXBean)java.lang.management.ManagementFactory.getOperatingSystemMXBean()).getTotalMemorySize()/1073741824.0));total.getStyleClass().add("support-note");
-        Label allocated=new Label();allocated.textProperty().bind(Bindings.createStringBinding(()->Lang.tr("prefs.allocated",String.format(java.util.Locale.ROOT,"%.1f",settings.maxMemoryMb()/1024.0)),settings.maxMemoryMbProperty(),Lang.strings()));allocated.getStyleClass().add("section-title");
-        return new VBox(12,heading,total,automatic,allocated,help,manual,recommended);
+        Label total=Lang.label("prefs.totalMemory",settings.detectedSystemMemoryBytes()>0?String.format(java.util.Locale.ROOT,"%.1f",settings.detectedSystemMemoryBytes()/1073741824.0):"—");total.setId("detected-memory");total.getStyleClass().add("support-note");
+        Label policy=Lang.label("prefs.memoryRatio",dev.freebuff.launcher.config.MemoryPolicy.RECOMMENDED_PERCENT);policy.setWrapText(true);policy.getStyleClass().add("support-note");
+        Label allocated=new Label();allocated.setId("allocated-memory");allocated.textProperty().bind(Bindings.createStringBinding(()->Lang.tr("prefs.allocated",String.format(java.util.Locale.ROOT,"%.1f",settings.maxMemoryMb()/1024.0)),settings.maxMemoryMbProperty(),Lang.strings()));allocated.getStyleClass().add("section-title");
+        return new VBox(12,heading,total,automatic,allocated,policy,help,manual,recommended);
     }
 
     private static Region spring(){Region spring=new Region();HBox.setHgrow(spring,Priority.ALWAYS);return spring;}

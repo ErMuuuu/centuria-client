@@ -5,7 +5,7 @@ import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleObjectProperty;
 
-import java.lang.management.ManagementFactory;
+import java.util.function.LongSupplier;
 import java.nio.file.Path;
 
 /**
@@ -19,15 +19,20 @@ import java.nio.file.Path;
 public final class SettingsStore {
 
     /** Smallest heap the sliders allow (spec: 1024 MB floor). */
-    public static final int MIN_RAM_MB = 1024;
+    public static final int MIN_RAM_MB = MemoryPolicy.MINIMUM_MB;
 
     private final Path file;
     private final LauncherSettings backing;
+    private final LongSupplier systemMemoryBytes;
     private final javafx.beans.property.BooleanProperty automaticMemory=new javafx.beans.property.SimpleBooleanProperty();
     private final javafx.beans.property.BooleanProperty minimizeOnLaunch=new javafx.beans.property.SimpleBooleanProperty(true);
     public javafx.beans.property.BooleanProperty automaticMemoryProperty(){return automaticMemory;}
     public javafx.beans.property.BooleanProperty minimizeOnLaunchProperty(){return minimizeOnLaunch;}
-    public int recommendedMemoryMb(){return Math.min(4096,Math.max(MIN_RAM_MB,systemMaxMemoryMb()-2048));}
+    public int recommendedMemoryMb(){return MemoryPolicy.recommendedMemoryMb(systemMemoryBytes.getAsLong());}
+    public long detectedSystemMemoryBytes(){return Math.max(0,systemMemoryBytes.getAsLong());}
+    public record HeapMemory(int minimumMb,int maximumMb){}
+    /** Read fresh hardware capacity for each game launch without mutating FX properties from a worker. */
+    public HeapMemory memoryForLaunch(){return automaticMemory.get()?new HeapMemory(MIN_RAM_MB,recommendedMemoryMb()):new HeapMemory(minMemoryMb(),maxMemoryMb());}
     public void useAutomaticMemory(){batch(()->{setMemory(MIN_RAM_MB,recommendedMemoryMb());automaticMemory.set(true);});}
     private final javafx.beans.property.BooleanProperty discordPresence=new javafx.beans.property.SimpleBooleanProperty(true);
     private final javafx.beans.property.BooleanProperty discordShowPackName=new javafx.beans.property.SimpleBooleanProperty(false);
@@ -59,9 +64,10 @@ public final class SettingsStore {
     public ObjectProperty<String> microsoftClientIdProperty(){return microsoftClientId;}
     public String microsoftClientId(){return microsoftClientId.get();}
 
-    private SettingsStore(Path file, LauncherSettings backing) {
+    private SettingsStore(Path file, LauncherSettings backing,LongSupplier systemMemoryBytes) {
         this.file = file;
         this.backing = backing;
+        this.systemMemoryBytes=systemMemoryBytes;
         this.discordPresence.set(backing.discordPresence());
         this.discordShowPackName.set(backing.discordShowPackName());
         this.rememberWindow.set(backing.rememberWindow());
@@ -108,7 +114,14 @@ public final class SettingsStore {
 
     /** Loads settings from {@code file} (or defaults) and wraps them. */
     public static SettingsStore load(Path file) {
-        return new SettingsStore(file, LauncherSettings.load(file));
+        return load(file,MemoryPolicy::systemMemoryBytes);
+    }
+
+    static SettingsStore load(Path file,LongSupplier systemMemoryBytes){
+        LauncherSettings settings=LauncherSettings.load(file);
+        // Existing files retain their explicit/manual choice; new installs start proportional.
+        if(!java.nio.file.Files.exists(file))settings.setAutomaticMemory(true);
+        return new SettingsStore(file,settings,systemMemoryBytes);
     }
 
     /** Swaps a legacy factory default for its replacement; others pass through. */
@@ -242,11 +255,6 @@ public final class SettingsStore {
 
     /** @return the largest -Xmx the sliders should offer (system RAM, GB-rounded). */
     public static int systemMaxMemoryMb() {
-        long bytes = ((com.sun.management.OperatingSystemMXBean)
-                ManagementFactory.getOperatingSystemMXBean()).getTotalMemorySize();
-        long mb = bytes / (1024L * 1024L);
-        // Round down to the nearest 512 MB, keep a headroom floor.
-        long rounded = (mb / 512L) * 512L;
-        return (int) Math.max(MIN_RAM_MB, rounded);
+        return MemoryPolicy.maximumMemoryMb(MemoryPolicy.systemMemoryBytes());
     }
 }
