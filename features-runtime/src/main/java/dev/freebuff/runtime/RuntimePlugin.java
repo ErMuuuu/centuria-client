@@ -68,8 +68,8 @@ public final class RuntimePlugin implements IMixinConfigPlugin, Opcodes {
             if(simple.equals("AdvancementsScreen")||simple.equals("PaginatedAdvancementScreen"))for(AbstractInsnNode ins:method.instructions.toArray())if(ins instanceof LdcInsnNode&&Integer.valueOf(-12566464).equals(((LdcInsnNode)ins).cst))((LdcInsnNode)ins).cst=Integer.valueOf(0xFFE5EBF2);
             if((method.access&(ACC_STATIC|ACC_ABSTRACT))!=0)continue;
             Type result=Type.getReturnType(method.desc);Type[] args=Type.getArgumentTypes(method.desc);
-            if(hud&&result.getSort()==Type.VOID&&named(method.name,"renderCrosshair","extractCrosshair","method_1736")){
-                InsnList custom=new InsnList();custom.add(new MethodInsnNode(INVOKESTATIC,"dev/freebuff/runtime/RuntimeCrosshair","active","()Z",false));conditional(method,custom);RuntimeHooks.hook("custom-crosshair");
+            if(hud&&result.getSort()==Type.VOID&&args.length>0&&args[0].getSort()==Type.OBJECT&&named(method.name,"renderCrosshair","extractCrosshair","method_1736")){
+                InsnList custom=new InsnList();custom.add(new VarInsnNode(ALOAD,1));custom.add(new MethodInsnNode(INVOKESTATIC,"dev/freebuff/runtime/RuntimeCrosshair","render","(Ljava/lang/Object;)Z",false));conditional(method,custom);RuntimeHooks.hook("custom-crosshair");
             }
             if(hud&&result.getSort()==Type.VOID&&args.length==2&&args[0].getSort()==Type.OBJECT&&named(method.name,"render","method_1753","extractRenderState")){
                 for(AbstractInsnNode instruction:method.instructions.toArray())if(instruction.getOpcode()==RETURN){InsnList draw=new InsnList();draw.add(new VarInsnNode(ALOAD,1));draw.add(new MethodInsnNode(INVOKESTATIC,"dev/freebuff/runtime/RuntimeHud","paint","(Ljava/lang/Object;)V",false));method.instructions.insertBefore(instruction,draw);}RuntimeHooks.hook("hud-render");

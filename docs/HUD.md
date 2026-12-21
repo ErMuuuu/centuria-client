@@ -1,4 +1,4 @@
-# HUD editor and Centuria Workshop — runtime 1.10.0
+# HUD editor and Centuria Workshop — runtime 1.10.1
 
 The original FPS/CPS/ping/keystrokes editor now includes 15 widgets, a snap grid and a searchable Workshop with favorites, Crosshair Studio and portable profiles. Existing HUD files migrate without changing the original four elements. New widgets start disabled.
 

@@ -1,5 +1,5 @@
 plugins { id 'java' }
-version = '1.10.0'
+version = '1.10.1'
 base { archivesName = 'centuria-features' }
 java { sourceCompatibility = JavaVersion.VERSION_1_8; targetCompatibility = JavaVersion.VERSION_1_8 }
 tasks.withType(JavaCompile).configureEach { options.release = 8; options.compilerArgs += ['-proc:none'] }
@@ -31,13 +31,13 @@ sourceSets.main.java.srcDir(rootProject.file('shared/src/main/java'))
 sourceSets {
     regression {
         java.srcDir rootProject.file('tools/tests')
-        java.include 'HudLayoutCheck.java', 'SettingsBackgroundCheck.java', 'ProxyTunnelCheck.java', 'ProxyTransformCheck.java', 'WorkshopCheck.java', 'WorkshopRenderCheck.java', 'HudWorkflowCheck.java', 'WorkshopScrollCheck.java', 'HudArtworkCheck.java'
+        java.include 'HudLayoutCheck.java', 'SettingsBackgroundCheck.java', 'ProxyTunnelCheck.java', 'ProxyTransformCheck.java', 'WorkshopCheck.java', 'WorkshopRenderCheck.java', 'HudWorkflowCheck.java', 'WorkshopScrollCheck.java', 'HudArtworkCheck.java', 'CrosshairRenderCheck.java'
         compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
         runtimeClasspath += output + compileClasspath
     }
 }
 tasks.named('compileRegressionJava') { options.release = 21 }
-['HudLayoutCheck', 'SettingsBackgroundCheck', 'ProxyTunnelCheck', 'ProxyTransformCheck', 'WorkshopCheck', 'dev.freebuff.runtime.WorkshopRenderCheck', 'HudWorkflowCheck', 'WorkshopScrollCheck', 'dev.freebuff.runtime.HudArtworkCheck'].each { checkClass ->
+['HudLayoutCheck', 'SettingsBackgroundCheck', 'ProxyTunnelCheck', 'ProxyTransformCheck', 'WorkshopCheck', 'dev.freebuff.runtime.WorkshopRenderCheck', 'HudWorkflowCheck', 'WorkshopScrollCheck', 'dev.freebuff.runtime.HudArtworkCheck', 'dev.freebuff.runtime.CrosshairRenderCheck'].each { checkClass ->
     def checkTask = tasks.register('run' + checkClass, JavaExec) {
         dependsOn tasks.named('regressionClasses')
         classpath = sourceSets.regression.runtimeClasspath

@@ -1,6 +1,6 @@
 # Build on Windows x64 with JDK 21. No admin rights or installer toolset required.
 [CmdletBinding()]
-param([string]$Version = '1.3.1')
+param([string]$Version = '1.3.2')
 $ErrorActionPreference = 'Stop'
 if ($env:OS -ne 'Windows_NT') { throw 'Build this package on Windows.' }
 if ($Version -notmatch '^\d+\.\d+\.\d+$') { throw 'Version must be major.minor.patch.' }

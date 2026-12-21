@@ -5,15 +5,27 @@ import java.util.*;
 public final class RuntimeCrosshair {
     private RuntimeCrosshair(){}
     public static boolean active(){
-        if(RuntimeHooks.legacy||!RuntimeHud.gameplay()||!RuntimeProfiles.crosshair().enabled||Boolean.TRUE.equals(RuntimeHooks.get(RuntimeHooks.options,"hudHidden","hideGui","field_1842")))return false;
+        if(RuntimeHooks.legacy||!RuntimeHud.gameplay()||!RuntimeProfiles.crosshair().enabled||RuntimeHud.hidden())return false;
         if(Boolean.TRUE.equals(RuntimeHooks.callQuiet(RuntimeHooks.player,new String[]{"isSpectator","method_7325"})))return false;
         Object view=RuntimeHooks.callQuiet(RuntimeHooks.options,new String[]{"getPerspective","getCameraType","method_31044"});
         return Boolean.TRUE.equals(RuntimeHooks.callQuiet(view,new String[]{"isFirstPerson","method_31034"}));
     }
-    static void paint(Object graphics,int width,int height)throws Exception{
-        if(!active())return;boolean moving=Boolean.TRUE.equals(RuntimeHooks.callQuiet(RuntimeHooks.player,new String[]{"isSprinting","method_5624"}));
-        draw(RuntimeUi.PAINTERS.get(graphics.getClass()),graphics,RuntimeProfiles.crosshair(),width/2,height/2,moving);
+    /** Replace vanilla only after drawing successfully in its own crosshair layer. */
+    public static boolean render(Object graphics){
+        if(!active()||graphics==null)return false;
+        try{
+            RuntimeUi.Painter p=RuntimeUi.PAINTERS.get(graphics.getClass());if(p.fill==null)return false;
+            int width=dimension(graphics,"guiWidth","getScaledWindowWidth","method_51421"),height=dimension(graphics,"guiHeight","getScaledWindowHeight","method_51443");
+            if(width<=0||height<=0){
+                Object window=RuntimeHooks.callQuiet(RuntimeHooks.client,new String[]{"getWindow","method_22683"});
+                width=dimension(window,"getScaledWidth","getGuiScaledWidth","method_4486");height=dimension(window,"getScaledHeight","getGuiScaledHeight","method_4502");
+            }
+            if(width<=0||height<=0)return false;
+            boolean moving=Boolean.TRUE.equals(RuntimeHooks.callQuiet(RuntimeHooks.player,new String[]{"isSprinting","method_5624"}));
+            draw(p,graphics,RuntimeProfiles.crosshair(),width/2,height/2,moving);return true;
+        }catch(Throwable failure){RuntimeHooks.warn("crosshair-render",failure);return false;}
     }
+    private static int dimension(Object target,String... names){Object value=RuntimeHooks.callQuiet(target,names);return value instanceof Number?((Number)value).intValue():0;}
     static void draw(RuntimeUi.Painter p,Object graphics,CrosshairSettings s,int cx,int cy,boolean moving)throws Exception{
         draw(p,graphics,s,cx,cy,moving,1);
     }
