@@ -17,6 +17,7 @@ public final class WorkshopFiles {
     public static void write(Path file,JsonObject json)throws IOException {
         Path parent=file.toAbsolutePath().getParent();Files.createDirectories(parent);
         if(Files.isSymbolicLink(file))throw new IOException("Configuration is a symbolic link");
+        if(dev.freebuff.centuria.config.SettingsBackups.eligible(file))dev.freebuff.centuria.config.SettingsBackups.snapshot(file);
         Path temp=Files.createTempFile(parent,"centuria-",".tmp");
         try{Files.write(temp,new GsonBuilder().setPrettyPrinting().create().toJson(json).getBytes(StandardCharsets.UTF_8));
             try{Files.move(temp,file,StandardCopyOption.ATOMIC_MOVE,StandardCopyOption.REPLACE_EXISTING);}

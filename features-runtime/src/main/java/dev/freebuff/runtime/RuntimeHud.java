@@ -57,7 +57,7 @@ public final class RuntimeHud {
     public static int cps(boolean secondary){ArrayDeque<Long> q=secondary?right:left;prune(q,System.nanoTime());return q.size();}
     public static void paint(Object graphics){
         if(!gameplay()||hidden())return;
-        try{Object window=RuntimeHooks.callQuiet(RuntimeHooks.client,new String[]{"getWindow","method_22683"});int w=number(RuntimeHooks.callQuiet(window,new String[]{"getScaledWidth","getGuiScaledWidth","method_4486"})),h=number(RuntimeHooks.callQuiet(window,new String[]{"getScaledHeight","getGuiScaledHeight","method_4502"}));if(w>0&&h>0)draw(graphics,w,h,false,null);}catch(Throwable failure){RuntimeHooks.warn("hud-render",failure);}
+        try{Object window=RuntimeHooks.callQuiet(RuntimeHooks.client,new String[]{"getWindow","method_22683"});int w=number(RuntimeHooks.callQuiet(window,new String[]{"getScaledWidth","getGuiScaledWidth","method_4486"})),h=number(RuntimeHooks.callQuiet(window,new String[]{"getScaledHeight","getGuiScaledHeight","method_4502"}));if(w>0&&h>0){try{draw(graphics,w,h,false,null);}catch(Throwable failure){RuntimeHooks.warn("hud-widgets",failure);}RuntimeNotices.paint(graphics,w,h);}}catch(Throwable failure){RuntimeHooks.warn("hud-render",failure);}
     }
     private static int number(Object n){return n instanceof Number?((Number)n).intValue():0;}
     static void draw(Object graphics,int width,int height,boolean editor,String selected)throws Exception{

@@ -1,4 +1,4 @@
-# HUD editor and Centuria Workshop — runtime 1.10.1
+# HUD editor and Centuria Workshop — runtime 1.11.0
 
 The original FPS/CPS/ping/keystrokes editor now includes 15 widgets, a snap grid and a searchable Workshop with favorites, Crosshair Studio and portable profiles. Existing HUD files migrate without changing the original four elements. New widgets start disabled.
 
@@ -31,3 +31,7 @@ The shipped editor uses the modern Fabric rendering path. Minecraft 1.21.1 was t
 ![Client Features panel](images/client-features.png)
 
 ![Pause-menu Client Features shortcut](images/pause-client-features.png)
+
+## Runtime 1.11.0 — recovery and confirmations
+
+Centuria settings saves now preserve a bounded local history. Saved feature changes, crosshair visibility and applied profiles show brief top-center confirmations while the gameplay HUD is visible. Failed feature saves leave the active toggle unchanged. The launcher exposes history and diagnostic checks in **Help & recovery**; see [recovery details](RECOVERY.md).

@@ -24,6 +24,7 @@ final class UiIcon {
     }
     static StackPane of(String name,double size){
         String[] paths=switch(name){
+            case "support"->new String[]{"M21 12 A9 9 0 1 1 3 12 A9 9 0 1 1 21 12 Z","M16 12 A4 4 0 1 1 8 12 A4 4 0 1 1 16 12 Z","M6 6 L9 9 M15 15 L18 18 M6 18 L9 15 M15 9 L18 6"};
             case "updates"->new String[]{"M5 3 H19 V21 H5 Z","M9 7 H15 M9 11 H15 M9 15 H13"};
             case "external"->new String[]{"M14 3 H21 V10 M21 3 L10 14","M11 4 H4 V21 H21 V14"};
             case "memory"->new String[]{"M6 6 H18 V18 H6 Z M9 9 H15 V15 H9 Z","M9 2 V6 M15 2 V6 M9 18 V22 M15 18 V22 M2 9 H6 M2 15 H6 M18 9 H22 M18 15 H22"};

@@ -1759,3 +1759,8 @@
 .client-update-card { -fx-padding: 8 8 10 8; -fx-spacing: 6; }
 .client-update-card .support-note { -fx-font-size: 10px; }
 .client-update-card .button { -fx-font-size: 11px; -fx-padding: 6 10; }
+
+/* Settings recovery history follows the selected launcher palette. */
+.support-history { -fx-background-color: -bg-inset; -fx-border-color: -border-soft; -fx-border-radius: 10; -fx-background-radius: 10; -fx-padding: 4; }
+.support-history .list-cell { -fx-background-color: transparent; -fx-text-fill: -text-2; -fx-padding: 7 10; }
+.support-history .list-cell:filled:selected { -fx-background-color: -accent-soft; -fx-text-fill: -text-1; -fx-background-radius: 6; }

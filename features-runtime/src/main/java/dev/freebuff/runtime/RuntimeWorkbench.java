@@ -108,8 +108,8 @@ public final class RuntimeWorkbench {
     private static void options(State s,String id){if(!flushSliders(s))return;s.mode=id.equals("crosshair")?"crosshair":"options";s.option=id;s.page=0;s.waiting=null;refresh(s);}
     private static void toggle(State s,String id){try{
         if(flag(id))RuntimeHooks.toggle(id);
-        else if(id.equals("crosshair")){CrosshairSettings c=RuntimeProfiles.crosshair();boolean old=c.enabled;c.enabled=!old;try{RuntimeProfiles.saveCrosshair();}catch(Exception e){c.enabled=old;throw e;}}
-        else{HudLayout.Element e=RuntimeHud.layout().elements.get(id);boolean old=e.enabled;e.enabled=!old;if(!RuntimeHud.save()){e.enabled=old;throw new java.io.IOException("HUD save failed");}}
+        else if(id.equals("crosshair")){CrosshairSettings c=RuntimeProfiles.crosshair();boolean old=c.enabled;c.enabled=!old;try{RuntimeProfiles.saveCrosshair();}catch(Exception e){c.enabled=old;throw e;}RuntimeNotices.feature(id,c.enabled);}
+        else{HudLayout.Element e=RuntimeHud.layout().elements.get(id);boolean old=e.enabled;e.enabled=!old;if(!RuntimeHud.save()){e.enabled=old;throw new java.io.IOException("HUD save failed");}RuntimeNotices.feature(id,e.enabled);}
         refresh(s);
     }catch(Exception e){error(s,e);}}
     private static void pager(final State s,final int pages)throws Exception{
@@ -126,7 +126,7 @@ public final class RuntimeWorkbench {
             final int setting=s.page*rows+i;int y=start+i*32;
             if(setting<6){Control control=button(s,l.x,y,fw,29,settingLabel(setting,c),setting==0?c.enabled:setting==3?c.outline:setting==4?c.dot:setting==5&&c.dynamic,new Runnable(){public void run(){try{
                 JsonObject before=c.toJson();switch(setting){case 0:c.enabled=!c.enabled;break;case 1:c.shape=CrosshairSettings.SHAPES[(Arrays.asList(CrosshairSettings.SHAPES).indexOf(c.shape)+1)%4];break;case 2:int index=0;for(int n=0;n<CrosshairSettings.COLORS.length;n++)if(CrosshairSettings.COLORS[n]==c.color)index=n;c.color=CrosshairSettings.COLORS[(index+1)%CrosshairSettings.COLORS.length];break;case 3:c.outline=!c.outline;break;case 4:c.dot=!c.dot;break;case 5:c.dynamic=!c.dynamic;break;}
-                try{RuntimeProfiles.saveCrosshair();}catch(Exception failure){restore(c,before);throw failure;}refresh(s);
+                try{RuntimeProfiles.saveCrosshair();}catch(Exception failure){restore(c,before);throw failure;}if(setting==0)RuntimeNotices.feature("crosshair",c.enabled);refresh(s);
             }catch(Exception e){error(s,e);}}});control.role=setting==1?"choice":setting==2?"color":"switch";
             }else slider(s,"crosshair."+setting,l.x,y,fw);
         }pager(s,pages);

@@ -24,7 +24,8 @@ public final class LaunchService {
     private final AccountStore accounts;
     private final ModpackManager packs;
     private final Set<String> inFlight = ConcurrentHashMap.newKeySet();
-    private Runnable openSettings,openAccounts;
+    private Runnable openSettings,openAccounts,openSupport;
+    public void supportNavigation(Runnable support){openSupport=support;}
     public void navigation(Runnable settings,Runnable accounts){openSettings=settings;openAccounts=accounts;}
     public javafx.beans.property.ObjectProperty<MicrosoftAccount> activeAccount(){return accounts.activeProperty();}
     public boolean busy(Modpack pack){return inFlight.contains(pack.name)||pack.sessionStart>0;}
@@ -44,6 +45,7 @@ public final class LaunchService {
      *         pack is already launching.
      */
     public boolean launch(Modpack pack, ConsolePane console) {
+        console.supportAction(openSupport);
         this.packs.visit(pack);
         MicrosoftAccount account = this.accounts.active();
         if (account == null) {
@@ -116,7 +118,7 @@ public final class LaunchService {
             pack.operation.set(false);
             console.setBusy(false);
             if(exit==0)console.setStatus(Lang.tr("ux.gameClosed"));
-            else {console.appendLine("[launcher] Minecraft exit code "+exit);console.failure("ux.failure.crash",()->launch(pack,console),openSettings,null);}
+            else {console.appendLine("[launcher] Minecraft exit code "+exit);String hint=dev.freebuff.launcher.support.SupportChecks.crashKey(packs.paths().modpackDir(pack.name));console.failure(hint.equals("support.crashNone")||hint.equals("support.crashUnreadable")?"ux.failure.crash":hint,()->launch(pack,console),openSettings,null);}
         }, "centuria-playtime-" + pack.name);
         watcher.setDaemon(true);
         watcher.start();

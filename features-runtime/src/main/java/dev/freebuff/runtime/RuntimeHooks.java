@@ -80,18 +80,18 @@ public final class RuntimeHooks {
     static void refreshConfig(){stamp=-1;reload();sprintLatch=false;sneakLatch=false;}
     public static synchronized void toggle(String name){
         try {
-            State.class.getField(name).setBoolean(state,!State.class.getField(name).getBoolean(state));
-            JsonObject json=Files.isRegularFile(config)?GSON.fromJson(new String(Files.readAllBytes(config),StandardCharsets.UTF_8),JsonObject.class):new JsonObject();
-            if(json==null)json=new JsonObject();for(Field field:State.class.getFields())json.addProperty(field.getName(),field.getBoolean(state));json.addProperty("togglesprint",state.toggleSprint);json.addProperty("togglesneak",state.toggleSneak);
-            Files.createDirectories(config.getParent());Path temp=Files.createTempFile(config.getParent(),"centuria-flags-",".tmp");
-            try{Files.write(temp,GSON.toJson(json).getBytes(StandardCharsets.UTF_8));Files.move(temp,config,StandardCopyOption.REPLACE_EXISTING);}finally{Files.deleteIfExists(temp);}
-            stamp=Files.getLastModifiedTime(config).toMillis();
-        }catch(Exception failure){warn("save",failure);}
+            Field field=State.class.getField(name);boolean next=!field.getBoolean(state);
+            JsonObject json=WorkshopFiles.read(configFile(),262144);
+            for(Field f:State.class.getFields())json.addProperty(f.getName(),f.getBoolean(state));
+            json.addProperty(name,next);json.addProperty("togglesprint",name.equals("toggleSprint")?next:state.toggleSprint);json.addProperty("togglesneak",name.equals("toggleSneak")?next:state.toggleSneak);
+            WorkshopFiles.write(config,json);field.setBoolean(state,next);stamp=Files.getLastModifiedTime(config).toMillis();RuntimeNotices.feature(name,next);
+        }catch(Exception failure){warn("save",failure);RuntimeNotices.show("save-failed",RuntimeUi.tr()?"Özellik kaydedilemedi":"Could not save feature");}
     }
     static synchronized void saveBindings(JsonObject bindings)throws Exception{
         if(config==null)throw new java.io.IOException("Feature configuration unavailable");
         JsonObject json=Files.isRegularFile(config)?GSON.fromJson(new String(Files.readAllBytes(config),StandardCharsets.UTF_8),JsonObject.class):new JsonObject();if(json==null)json=new JsonObject();json.add("keybinds",bindings);
-        Files.createDirectories(config.getParent());Path temp=Files.createTempFile(config.getParent(),"centuria-keys-",".tmp");try{Files.write(temp,GSON.toJson(json).getBytes(StandardCharsets.UTF_8));Files.move(temp,config,StandardCopyOption.REPLACE_EXISTING);}finally{Files.deleteIfExists(temp);}stamp=Files.getLastModifiedTime(config).toMillis();
+        WorkshopFiles.write(config,json);stamp=Files.getLastModifiedTime(config).toMillis();
+
     }
     public static void tick(Object instance){
         try {

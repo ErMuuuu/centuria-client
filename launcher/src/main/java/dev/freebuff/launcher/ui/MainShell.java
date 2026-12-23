@@ -52,6 +52,7 @@ public final class MainShell {
     private FeaturesView featuresView;
     private SettingsView settingsView;
     private UpdateLogView updateLogView;
+    private SupportView supportView;
 
     /** The view currently on stage (a re-show must not re-animate it). */
     private Region currentView;
@@ -80,6 +81,7 @@ public final class MainShell {
         // Secondary pages are constructed once, on first navigation.
         UiMotion.install(this.layerRoot,settings);
         launches.navigation(this::showSettings,this::showAccountTab);
+        launches.supportNavigation(this::showSupport);
 
         // --- sidebar ---------------------------------------------------------
         VBox sidebar = buildSidebar(settings, accounts);
@@ -177,7 +179,8 @@ public final class MainShell {
         shortcuts.setPadding(new Insets(0, 8, 6, 8));
         VBox bottom = new VBox(4, new UpdateControl(paths,()->modpacks.modpacks().stream().anyMatch(p->p.operation.get()||p.busy),locked->this.root.setDisable(locked)), ProxyControl.button(paths,layerRoot), shortcuts,
                 nav(this.accountView, "nav.account", this::showAccountTab),
-                nav(this.settingsView, "nav.settings", this::showSettings));
+                nav(this.settingsView, "nav.settings", this::showSettings),
+                nav(this.supportView, "nav.support", this::showSupport));
         bottom.setId("sidebar-bottom");
         sidebar.getChildren().setAll(brand, navigationScroll, bottom);
         return sidebar;
@@ -236,6 +239,8 @@ public final class MainShell {
         if(settingsView==null)settingsView=new SettingsView(settings,paths);
         showView(this.settingsView,"nav.settings");
     }
+
+    private void showSupport(){if(supportView==null)supportView=new SupportView(app,paths,settings,accounts,modpacks);showView(supportView,"nav.support");supportView.onShown();}
 
     private void showUpdates() {
         if (updateLogView == null) updateLogView = new UpdateLogView();

@@ -34,6 +34,8 @@ public final class ConsolePane extends VBox {
     /** Observer of the busy flag (dot state), fired on the FX thread. */
     private java.util.function.Consumer<Boolean> busyListener;
     private boolean busy;
+    private Runnable supportAction;
+    public void supportAction(Runnable action){supportAction=action;}
     private final javafx.scene.control.ProgressBar progress=new javafx.scene.control.ProgressBar();
     private final Label stage=new Label();
     private final javafx.scene.layout.FlowPane recovery=new javafx.scene.layout.FlowPane(8,8);
@@ -79,7 +81,7 @@ public final class ConsolePane extends VBox {
         status.textProperty().unbind();Lang.bind(status,key);
         if(statusListener!=null)statusListener.accept(status.getText());
         recovery.getChildren().clear();
-        action("ux.retry",retry);action("settings.title",settings);action("accounts.title",account);
+        action("ux.retry",retry);action("settings.title",settings);action("accounts.title",account);action("nav.support",supportAction);
         recovery.setVisible(true);
     }
     public void failure(dev.freebuff.launcher.auth.AuthException error,Runnable retry,Runnable settings,Runnable account) {

@@ -299,7 +299,7 @@ tasks.named('processResources') {
 sourceSets {
     regression {
         java.srcDir rootProject.file('tools/tests')
-        java.include 'GameUiBridgeCheck.java', 'DpapiTokenStoreCheck.java', 'UpdaterCheck.java', 'PackagedUpdateCheck.java', 'DesktopIdentityCheck.java', 'SessionOnlyAuthCheck.java', 'MemoryPolicyCheck.java'
+        java.include 'GameUiBridgeCheck.java', 'DpapiTokenStoreCheck.java', 'UpdaterCheck.java', 'PackagedUpdateCheck.java', 'DesktopIdentityCheck.java', 'SessionOnlyAuthCheck.java', 'MemoryPolicyCheck.java', 'SettingsBackupsCheck.java', 'SupportChecksCheck.java'
         compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
         runtimeClasspath += output + sourceSets.main.runtimeClasspath
     }
@@ -362,3 +362,8 @@ tasks.register('checkMemoryPolicy', JavaExec) {
     mainClass = 'dev.freebuff.launcher.config.MemoryPolicyCheck'
 }
 tasks.named('check') { dependsOn 'checkMemoryPolicy' }
+
+['SettingsBackupsCheck','SupportChecksCheck'].each { name ->
+    def task=tasks.register('run'+name,JavaExec){dependsOn tasks.named('regressionClasses');classpath=sourceSets.regression.runtimeClasspath;mainClass=name}
+    tasks.named('check'){dependsOn task}
+}

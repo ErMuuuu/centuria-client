@@ -35,7 +35,7 @@ public final class RuntimeProfiles {
         for(int i=0;i<3;i++){existed[i]=Files.exists(files[i],LinkOption.NOFOLLOW_LINKS);previous[i]=WorkshopFiles.read(files[i],262144);}
         int written=0;try{for(;written<3;written++)WorkshopFiles.write(files[written],next[written]);}
         catch(Exception failure){for(int i=written-1;i>=0;i--)try{if(existed[i])WorkshopFiles.write(files[i],previous[i]);else Files.deleteIfExists(files[i]);}catch(Exception rollback){failure.addSuppressed(rollback);}throw failure;}
-        RuntimeHud.replace(HudLayout.fromJson(next[0]));crosshair=CrosshairSettings.fromJson(next[1]);failed=false;RuntimeHooks.refreshConfig();
+        RuntimeHud.replace(HudLayout.fromJson(next[0]));crosshair=CrosshairSettings.fromJson(next[1]);failed=false;RuntimeHooks.refreshConfig();RuntimeNotices.show("profile",(RuntimeUi.tr()?"Profil uygulandı: ":"Profile applied: ")+clean.get("name").getAsString());
     }
     private static JsonObject preferences()throws Exception{
         if(preferences==null){preferences=WorkshopFiles.read(directory().resolve("centuria-workbench.json"),65536);if(!preferences.has("favorites"))preferences.add("favorites",new JsonArray());}
