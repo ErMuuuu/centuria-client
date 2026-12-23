@@ -19,6 +19,11 @@ public final class SettingsBackupsCheck {
    Files.writeString(file,"[]");rejects(()->SettingsBackups.snapshot(file));
    try{Path link=root.resolve("linked");Files.createSymbolicLink(link,root);rejects(()->SettingsBackups.snapshot(link.resolve("centuria-hud.json")));}catch(UnsupportedOperationException|java.nio.file.FileSystemException unsupported){System.out.println("Symlink creation unavailable on this test host; remaining cases still run.");}
    require(Files.readString(account).contains("private-test-value"),"No credential file read or modified by recovery");
+   Path pack=root.resolve("launcher-pack");Path flags=pack.resolve("config/centuriafeatures.json");
+   dev.freebuff.launcher.game.CenturiaFeaturesConfig.write(pack,"togglesprint",true);require(Files.readString(flags).contains("toggleSprint"),"Launcher updates runtime alias");
+   dev.freebuff.launcher.game.CenturiaFeaturesConfig.write(pack,"fullbright",true);require(SettingsBackups.list(flags).size()==1,"Launcher feature save creates history");
+   String before=Files.readString(flags);rejects(()->dev.freebuff.launcher.game.CenturiaFeaturesConfig.write(pack,"unknown",true));require(Files.readString(flags).equals(before),"Unknown feature does not alter settings");
+   Files.writeString(flags,"broken launcher JSON");rejects(()->dev.freebuff.launcher.game.CenturiaFeaturesConfig.write(pack,"fullbright",false));require(Files.readString(flags).equals("broken launcher JSON"),"Launcher preserves damaged config and reports save failure");
    System.out.println("PASS: "+checks+" bounded settings history, retention, deduplication, recovery, undo and private-file exclusion checks");
   }finally{try(var paths=Files.walk(root)){for(Path p:paths.sorted(Comparator.reverseOrder()).toList())Files.deleteIfExists(p);}}
  }

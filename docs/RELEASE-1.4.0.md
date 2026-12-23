@@ -17,6 +17,6 @@ Windows packages remain unsigned. NixOS uses its separate runtime archive. `SHA2
 
 ## Validation
 
-The release workflow requires launcher/runtime regressions, native Windows/Linux updater and data-preservation checks, desktop integration, packaged light/dark startup, and NixOS runtime checks before publication. New regression coverage exercises bounded backup retention, restoration/undo, corrupt and oversized files, metadata audits, diagnostic privacy, notification timing/layout and transactional feature saves. Local Linux checks also exercise the real recovery UI in both themes and Minecraft rendering with isolated test data.
+The release workflow requires launcher/runtime regressions, native Windows/Linux updater and data-preservation checks, desktop integration, packaged light/dark startup, and NixOS runtime checks before publication. New regression coverage exercises bounded backup retention, restoration/undo, corrupt and oversized files, metadata audits, diagnostic privacy, notification timing/layout and transactional feature saves. Local Linux checks also exercise the real recovery UI in both themes and Minecraft 1.21.1/26.3 rendering with isolated test data. In both game versions, notifications rendered, feature saves created history, and all four crosshair shapes plus disabled/third-person/F1/pause visibility checks passed.
 
 Successful CI does not establish compatibility with every modpack, graphics driver or desktop. Real-account sign-in and consumer Windows gameplay are not part of CI.

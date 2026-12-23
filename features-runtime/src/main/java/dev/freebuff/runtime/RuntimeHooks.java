@@ -89,7 +89,7 @@ public final class RuntimeHooks {
     }
     static synchronized void saveBindings(JsonObject bindings)throws Exception{
         if(config==null)throw new java.io.IOException("Feature configuration unavailable");
-        JsonObject json=Files.isRegularFile(config)?GSON.fromJson(new String(Files.readAllBytes(config),StandardCharsets.UTF_8),JsonObject.class):new JsonObject();if(json==null)json=new JsonObject();json.add("keybinds",bindings);
+        JsonObject json=WorkshopFiles.read(config,262144);json.add("keybinds",bindings);
         WorkshopFiles.write(config,json);stamp=Files.getLastModifiedTime(config).toMillis();
 
     }

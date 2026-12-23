@@ -50,23 +50,26 @@ public final class CenturiaFeaturesConfig {
     }
 
     /** Writes {@code value} for {@code id}, creating the file when needed. */
-    public static void write(Path packDir, String id, boolean value) {
-        JsonObject json = new JsonObject();
+    public static synchronized void write(Path packDir, String id, boolean value) throws IOException {
+        if (!TOGGLE_IDS.contains(id)) throw new IOException("Unknown built-in feature");
         Path file = file(packDir);
-        if (Files.exists(file)) {
-            try {
-                json = Json.parse(Files.readString(file)).getAsJsonObject();
-            } catch (Exception ignored) {
-                // Recreate from scratch on corruption.
-            }
+        dev.freebuff.centuria.config.SettingsBackups.snapshot(file);
+        JsonObject json = new JsonObject();
+        if (Files.exists(file, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+            try { json = Json.parse(Files.readString(file)).getAsJsonObject(); }
+            catch (RuntimeException invalid) { throw new IOException("Invalid feature settings", invalid); }
         }
         json.addProperty(id, value);
+        // Runtime and launcher accept both aliases; update them together.
+        if (id.equals("togglesprint")) json.addProperty("toggleSprint", value);
+        if (id.equals("togglesneak")) json.addProperty("toggleSneak", value);
+        Files.createDirectories(file.getParent());
+        Path temp = Files.createTempFile(file.getParent(), "centuria-flags-", ".tmp");
         try {
-            Files.createDirectories(file.getParent());
-            Files.writeString(file, Json.gson().toJson(json));
-        } catch (IOException ignored) {
-            // Read-only dir: the toggle stays launcher-session local.
-        }
+            Files.writeString(temp, Json.gson().toJson(json));
+            try { Files.move(temp, file, java.nio.file.StandardCopyOption.ATOMIC_MOVE, java.nio.file.StandardCopyOption.REPLACE_EXISTING); }
+            catch (java.nio.file.AtomicMoveNotSupportedException unsupported) { Files.move(temp, file, java.nio.file.StandardCopyOption.REPLACE_EXISTING); }
+        } finally { Files.deleteIfExists(temp); }
     }
 
     private static Path file(Path packDir) {
