@@ -19,7 +19,8 @@ final class UpdateLogView extends VBox {
         intro.setWrapText(true);
         intro.getStyleClass().add("empty-hint");
         VBox entries = new VBox(16,
-                entry("updates.v140", "updates.current", "updates.v140Date", "v140", 4),
+                entry("updates.v141", "updates.current", "updates.v141Date", "v141", 4),
+                entry("updates.v140", "updates.release", "updates.v140Date", "v140", 4),
                 entry("updates.v132", "updates.release", "updates.v132Date", "v132", 3),
                 entry("updates.v131", "updates.release", "updates.v131Date", "v131", 3),
                 entry("updates.v130", "updates.release", "updates.v130Date", "v130", 7),

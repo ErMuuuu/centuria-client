@@ -12,8 +12,9 @@ import org.objectweb.asm.MethodVisitor;
 public final class RuntimeUi implements Opcodes {
     private static final Map<Object,Map<Object,Runnable>> legacyActions=new WeakHashMap<Object,Map<Object,Runnable>>();
     private static Class<?> generated;
+    private static final ThreadLocal<String> requestedTitle=new ThreadLocal<String>();
     private static boolean customPainting;
-    private static final class MenuState {boolean bindings,mods,updates,hud;int page;String waiting,message="";}
+    private static final class MenuState {boolean bindings,mods,updates,hud,skin;int page;String waiting,message="";}
     private static final Map<Object,MenuState> menus=new WeakHashMap<Object,MenuState>();
     private static MenuState menu(Object screen){MenuState state=menus.get(screen);if(state==null){state=new MenuState();menus.put(screen,state);}return state;}
     private static final Map<Object,Object[]> controls=new WeakHashMap<Object,Object[]>();
@@ -47,6 +48,7 @@ public final class RuntimeUi implements Opcodes {
     static void openFeatures(Object parent)throws Exception{
         if(generated==null)generated=screenClass();Object screen=generated.getConstructor(Object.class).newInstance(parent);open(screen);
     }
+    static void openSkinStudio(Object parent)throws Exception{if(generated==null)generated=screenClass();Object screen;requestedTitle.set("Skin Studio");try{screen=generated.getConstructor(Object.class).newInstance(parent);}finally{requestedTitle.remove();}menu(screen).skin=true;RuntimeSkinStudio.configure(screen);open(screen);}
     static void openUpdates(Object parent){
         try{if(generated==null)generated=screenClass();Object screen=generated.getConstructor(Object.class).newInstance(parent);menu(screen).updates=true;open(screen);}
         catch(Exception unavailable){RuntimeHooks.warn("pause-update-log",unavailable);}
@@ -60,6 +62,7 @@ public final class RuntimeUi implements Opcodes {
     }
     public static void populate(final Object screen){
         try{
+            if(menu(screen).skin){RuntimeSkinStudio.populate(screen);return;}
             if(menu(screen).hud){RuntimeHudEditor.populate(screen);return;}
             if(menu(screen).updates){populateUpdates(screen);return;}
             if(menu(screen).mods){populateMods(screen);return;}
@@ -96,7 +99,7 @@ public final class RuntimeUi implements Opcodes {
         if(result==null){Class<?> literal=RuntimeHooks.type("net.minecraft.class_2585","net.minecraft.text.LiteralText","net.minecraft.network.chat.TextComponent");if(literal!=null)result=literal.getConstructor(String.class).newInstance(value);}
         if(result==null)throw new ReflectiveOperationException("No literal text factory");return result;
     }
-    public static Object title(){try{return text("Client Features");}catch(Exception failure){throw new IllegalStateException(failure);}}
+    public static Object title(){try{return text(requestedTitle.get()==null?"Client Features":requestedTitle.get());}catch(Exception failure){throw new IllegalStateException(failure);}}
     static Object button(Object screen,int id,int x,int y,int width,int height,String label,final Runnable action)throws Exception{
         Class<?> type=RuntimeHooks.legacy?RuntimeHooks.type("net.minecraft.class_356","net.minecraft.client.gui.widget.ButtonWidget"):RuntimeHooks.type("net.minecraft.class_4185","net.minecraft.client.gui.widget.ButtonWidget","net.minecraft.client.gui.components.Button");
         if(type==null)throw new ClassNotFoundException("Minecraft button widget");
@@ -146,7 +149,7 @@ public final class RuntimeUi implements Opcodes {
         else RuntimeHooks.call(button,new String[]{"method_25355","setMessage"},text(value));
     }
     public static boolean legacyClick(Object screen,Object button){Map<Object,Runnable> actions=legacyActions.get(screen);if(actions==null)return false;Runnable action=actions.get(button);if(action==null)return false;action.run();return true;}
-    public static void back(Object screen){try{if(menu(screen).hud&&!RuntimeHudEditor.finish(screen))return;if(!RuntimeWorkbench.finish(screen))return;Object parent=screen.getClass().getField("centuriaParent").get(screen);legacyActions.remove(screen);controls.remove(screen);menus.remove(screen);open(parent);}catch(Exception failure){RuntimeHooks.warn("screen-back",failure);}}
+    public static void back(Object screen){try{if(menu(screen).skin&&!RuntimeSkinStudio.finish(screen))return;if(menu(screen).hud&&!RuntimeHudEditor.finish(screen))return;if(!RuntimeWorkbench.finish(screen))return;Object parent=screen.getClass().getField("centuriaParent").get(screen);legacyActions.remove(screen);controls.remove(screen);menus.remove(screen);open(parent);}catch(Exception failure){RuntimeHooks.warn("screen-back",failure);}}
     private static void open(Object screen)throws Exception{
         try{RuntimeHooks.call(RuntimeHooks.client,new String[]{"method_1507","method_2928","setScreen","displayGuiScreen"},screen);}
         catch(NoSuchMethodException shifted){RuntimeHooks.call(RuntimeHooks.get(RuntimeHooks.client,"gui"),new String[]{"setScreen"},screen);}
@@ -196,6 +199,7 @@ public final class RuntimeUi implements Opcodes {
     public static boolean paint(Object screen,Object graphics,int mouseX,int mouseY,float delta){
         try{
             if(graphics==null)return false;
+            if(menu(screen).skin)return RuntimeSkinStudio.paint(screen,graphics,mouseX,mouseY);
             if(menu(screen).hud)return RuntimeHudEditor.paint(screen,graphics,mouseX,mouseY);
             if(menu(screen).updates)return paintUpdates(screen,graphics,mouseX,mouseY);
             if(menu(screen).mods)return paintMods(screen,graphics,mouseX,mouseY);
@@ -289,7 +293,7 @@ public final class RuntimeUi implements Opcodes {
     private static void footer(Painter p,Object g,Object font,int x,int y,int width,String text,int mx,int my)throws Exception{p.fill(g,x,y,x+width,y+24,mx>=x&&mx<x+width&&my>=y&&my<y+24?0xFF3C4857:0xFF28323D);p.text(g,font,text,x+(width-p.width(font,text))/2,y+8,0xFFDBE2EB);}
     static void rebuild(Object screen){try{if(RuntimeHooks.legacy){Object list=RuntimeHooks.get(screen,"field_1232","buttons","buttonList");if(list instanceof List)((List<?>)list).clear();}else RuntimeHooks.call(screen,new String[]{"clearWidgets","clearChildren","method_37067"});populate(screen);}catch(Exception failure){RuntimeHooks.warn("features-rebuild",failure);}}
     public static int eventKey(Object event){Object value=RuntimeHooks.callQuiet(event,new String[]{"key","keyCode","getKey"});return value instanceof Number?((Number)value).intValue():-1;}
-    public static boolean capture(Object screen,int raw){MenuState state=menu(screen);if(state.hud)return RuntimeHudEditor.key(screen,raw);if(!RuntimeHooks.legacy&&RuntimeWorkbench.key(screen,raw))return true;if(state.waiting==null)return false;String key=RuntimeBindings.fromRaw(raw);if("KEY_ESCAPE".equals(key)){state.waiting=null;state.message="";return true;}if("KEY_BACKSPACE".equals(key)||"KEY_DELETE".equals(key))key="UNBOUND";if("zoom".equals(state.waiting)&&"KEY_LALT".equals(key)){state.message=tr()?"Sol Alt pencere değiştirmek için ayrıldı.":"Left Alt is reserved for switching windows.";return true;}if(key==null){state.message=tr()?"Bir klavye tuşu seç.":"Choose a keyboard key.";return true;}try{if(RuntimeBindings.bind(state.waiting,key)){state.waiting=null;state.message=tr()?"Tuş kaydedildi.":"Key saved.";}else state.message=tr()?"Bu tuş başka bir özelliğe atanmış.":"That key is already assigned.";}catch(Exception failure){state.message=tr()?"Tuş kaydedilemedi.":"Could not save keys.";}return true;}
+    public static boolean capture(Object screen,int raw){MenuState state=menu(screen);if(state.skin)return RuntimeSkinStudio.key(screen);if(state.hud)return RuntimeHudEditor.key(screen,raw);if(!RuntimeHooks.legacy&&RuntimeWorkbench.key(screen,raw))return true;if(state.waiting==null)return false;String key=RuntimeBindings.fromRaw(raw);if("KEY_ESCAPE".equals(key)){state.waiting=null;state.message="";return true;}if("KEY_BACKSPACE".equals(key)||"KEY_DELETE".equals(key))key="UNBOUND";if("zoom".equals(state.waiting)&&"KEY_LALT".equals(key)){state.message=tr()?"Sol Alt pencere değiştirmek için ayrıldı.":"Left Alt is reserved for switching windows.";return true;}if(key==null){state.message=tr()?"Bir klavye tuşu seç.":"Choose a keyboard key.";return true;}try{if(RuntimeBindings.bind(state.waiting,key)){state.waiting=null;state.message=tr()?"Tuş kaydedildi.":"Key saved.";}else state.message=tr()?"Bu tuş başka bir özelliğe atanmış.":"That key is already assigned.";}catch(Exception failure){state.message=tr()?"Tuş kaydedilemedi.":"Could not save keys.";}return true;}
     static final ClassValue<Painter> PAINTERS=new ClassValue<Painter>(){protected Painter computeValue(Class<?> type){return new Painter(type);}};
     static final class Painter {
         final Method fill,text;boolean shadows;private Method width;private Class<?> fontType;
